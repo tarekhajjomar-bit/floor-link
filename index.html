@@ -1091,6 +1091,10 @@ body > .voice-fab{height:44px; min-width:44px; border-radius:var(--r-lg); paddin
 @media (prefers-reduced-motion: reduce){ *, *::before, *::after{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
 
 /* ==/FL-V2-CSS== */
+
+/* filters wrap onto a second line instead of scrolling sideways, so no select is ever cut off */
+.filters{flex-wrap:wrap; overflow:visible;}
+.filters select{flex:1 1 150px; min-width:0;}
 </style>
 </head>
 <body>
@@ -1106,7 +1110,7 @@ body > .voice-fab{height:44px; min-width:44px; border-radius:var(--r-lg); paddin
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v50</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v51</span>
       </div>
     </div>
     <div class="header-controls">
