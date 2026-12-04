@@ -1205,6 +1205,77 @@ body{font-feature-settings:"tnum" 1, "cv11" 1;}
 :root[data-season="xmas"] #flNav button.active::after{background:color-mix(in srgb, var(--teal) 13%, transparent);}
 :root[data-season="xmas"] .auth-wrap .card{border-top:3px solid #fff; box-shadow:var(--shadow-card), 0 -1px 0 #fff;}
 @media (prefers-reduced-motion:reduce){ .xm-snow i, .xm-lights b{animation:none !important;} }
+
+/* =====================================================================
+   v4: "life" layer — section hero, tinted stats, empty-state art,
+   and a richer dark theme (the flat grey-on-black felt basic).
+   ===================================================================== */
+.fl-hero{
+  position:relative; overflow:hidden; border-radius:22px; padding:20px 20px 18px; margin-bottom:14px; color:#fff; isolation:isolate;
+  background:radial-gradient(120% 150% at 100% 0%, color-mix(in srgb,var(--teal) 55%, #fff) 0%, transparent 58%), linear-gradient(135deg, var(--teal-deep), var(--teal));
+  box-shadow:0 18px 34px -20px color-mix(in srgb,var(--teal-deep) 85%, #000), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.fl-hero::after{content:""; position:absolute; z-index:-1; inset:0; background:
+  radial-gradient(circle at 12% 120%, rgba(255,255,255,.14) 0 38%, transparent 39%),
+  radial-gradient(circle at 92% -20%, rgba(255,255,255,.10) 0 30%, transparent 31%);}
+.fl-hero small{display:block; font-size:12px; font-weight:600; opacity:.8; margin-bottom:6px;}
+.fl-hero h2{font-size:23px; line-height:1.15; font-weight:800; letter-spacing:-.025em; margin:0; max-width:78%;}
+.fl-hero p{margin:6px 0 0; font-size:13px; opacity:.85; max-width:78%; line-height:1.4;}
+.fl-hero svg{position:absolute; z-index:-1; inset-inline-end:10px; bottom:6px; width:112px; height:112px; fill:none; stroke:#fff; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; opacity:.5;}
+:root[data-brand="omar"] .fl-hero{background:radial-gradient(120% 150% at 100% 0%, #4a4136 0%, transparent 60%), linear-gradient(135deg,#171513,#2c2722); box-shadow:0 18px 34px -20px #000, inset 0 1px 0 rgba(255,255,255,.12);}
+:root[data-season="xmas"] .fl-hero::before{content:""; position:absolute; inset:0; z-index:-1; opacity:.55;
+  background-image:radial-gradient(circle at 20px 24px,#fff 1.6px,transparent 2.6px),radial-gradient(circle at 80px 70px,#fff 1.2px,transparent 2.2px),radial-gradient(circle at 130px 16px,#fff 2px,transparent 3px);
+  background-size:150px 100px; animation:xm-fall-a 11s linear infinite;}
+@media (prefers-reduced-motion:reduce){ .fl-hero::before{animation:none !important;} }
+@media (min-width:900px){ .fl-hero{padding:26px 28px;} .fl-hero h2{font-size:28px;} .fl-hero svg{width:150px; height:150px;} }
+
+.stat-row .stat{position:relative; overflow:hidden; padding-top:14px;}
+.stat-row .stat::before{content:""; position:absolute; top:0; inset-inline:0; height:3px; background:var(--green);}
+.stat-row .stat:nth-child(2)::before{background:var(--amber);} .stat-row .stat:nth-child(2) b{color:var(--amber);}
+.stat-row .stat:nth-child(3)::before{background:var(--red);} .stat-row .stat:nth-child(3) b{color:var(--red);}
+.empty::before{
+  content:""; display:block; width:72px; height:72px; margin:0 auto 12px;
+  background:color-mix(in srgb,var(--teal) 70%, var(--surface));
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 40l8-20h36l8 20v14a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z'/%3E%3Cpath d='M10 40h16l3 6h14l3-6h16'/%3E%3Cpath d='M30 12v-4M42 12v-4M20 14l-3-3M52 14l3-3'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 40l8-20h36l8 20v14a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z'/%3E%3Cpath d='M10 40h16l3 6h14l3-6h16'/%3E%3Cpath d='M30 12v-4M42 12v-4M20 14l-3-3M52 14l3-3'/%3E%3C/svg%3E") center/contain no-repeat;
+  opacity:.55;
+}
+/* section cards get a small coloured spine so a long form reads as steps, not one grey slab */
+main .card > .section-title:first-child{display:flex; align-items:center; gap:10px;}
+main .card > .section-title:first-child::before{content:""; flex:none; width:4px; height:18px; border-radius:2px; background:var(--teal);}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]){--paper:#0E1013; --paper-2:#1B1E23; --surface:#171A1E; --line:#2D3238; --line-soft:#24282D; --ink:#F3F4F6; --ink-soft:#B3BAC2; --ink-dim:#848C95;}
+:root:not([data-theme="light"]) body{background:radial-gradient(110% 38% at 50% 0%, color-mix(in srgb,var(--teal) 20%, transparent), transparent 72%), var(--paper); background-attachment:fixed;}
+:root:not([data-theme="light"]) .card, :root:not([data-theme="light"]) .stat, :root:not([data-theme="light"]) .log-card{background:linear-gradient(180deg, color-mix(in srgb,#fff 3.5%, var(--surface)), var(--surface)); border-color:rgba(255,255,255,.07); box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 14px 32px -20px rgba(0,0,0,.8);}
+:root:not([data-theme="light"]) #subtabbar, :root:not([data-theme="light"]) .fb-tabs{background:#1D2025 !important;}
+:root:not([data-theme="light"]) #subtabbar .tab-btn.active, :root:not([data-theme="light"]) .fb-tabs .tab-btn.active{background:#2B3036; color:#fff;}
+:root:not([data-theme="light"]) #flNav{background:rgba(18,20,23,.88);}
+:root:not([data-theme="light"]) #flNav button.active, :root:not([data-theme="light"]) #deptbar .tab-btn.active{color:color-mix(in srgb,var(--teal) 40%, #fff);}
+:root:not([data-theme="light"]) #flNav button.active::after{background:color-mix(in srgb,var(--teal) 30%, transparent);}
+:root:not([data-theme="light"]) .chip{background:#1D2025; color:var(--ink-soft);}
+:root:not([data-theme="light"]) .chip.chip-ok.sel{background:color-mix(in srgb,var(--green) 22%, #101214); color:#fff; border-color:var(--green);}
+:root:not([data-theme="light"]) .chip.chip-issue.sel{background:color-mix(in srgb,var(--red) 24%, #101214); color:#fff; border-color:var(--red);}
+:root:not([data-theme="light"]) .chip.chip-shift.sel{background:color-mix(in srgb,var(--teal) 32%, #101214); color:#fff; border-color:color-mix(in srgb,var(--teal) 75%, #fff);}
+:root:not([data-theme="light"]) .field input, :root:not([data-theme="light"]) .field select, :root:not([data-theme="light"]) .field textarea, :root:not([data-theme="light"]) .oi-input{background:#101216 !important;}
+:root:not([data-theme="light"]) .btn-secondary{background:#22262B;}
+:root:not([data-theme="light"]) .empty{background:transparent; border-color:#2D3238;}
+}
+
+:root[data-theme="dark"]{--paper:#0E1013; --paper-2:#1B1E23; --surface:#171A1E; --line:#2D3238; --line-soft:#24282D; --ink:#F3F4F6; --ink-soft:#B3BAC2; --ink-dim:#848C95;}
+:root[data-theme="dark"] body{background:radial-gradient(110% 38% at 50% 0%, color-mix(in srgb,var(--teal) 20%, transparent), transparent 72%), var(--paper); background-attachment:fixed;}
+:root[data-theme="dark"] .card, :root[data-theme="dark"] .stat, :root[data-theme="dark"] .log-card{background:linear-gradient(180deg, color-mix(in srgb,#fff 3.5%, var(--surface)), var(--surface)); border-color:rgba(255,255,255,.07); box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 14px 32px -20px rgba(0,0,0,.8);}
+:root[data-theme="dark"] #subtabbar, :root[data-theme="dark"] .fb-tabs{background:#1D2025 !important;}
+:root[data-theme="dark"] #subtabbar .tab-btn.active, :root[data-theme="dark"] .fb-tabs .tab-btn.active{background:#2B3036; color:#fff;}
+:root[data-theme="dark"] #flNav{background:rgba(18,20,23,.88);}
+:root[data-theme="dark"] #flNav button.active, :root[data-theme="dark"] #deptbar .tab-btn.active{color:color-mix(in srgb,var(--teal) 40%, #fff);}
+:root[data-theme="dark"] #flNav button.active::after{background:color-mix(in srgb,var(--teal) 30%, transparent);}
+:root[data-theme="dark"] .chip{background:#1D2025; color:var(--ink-soft);}
+:root[data-theme="dark"] .chip.chip-ok.sel{background:color-mix(in srgb,var(--green) 22%, #101214); color:#fff; border-color:var(--green);}
+:root[data-theme="dark"] .chip.chip-issue.sel{background:color-mix(in srgb,var(--red) 24%, #101214); color:#fff; border-color:var(--red);}
+:root[data-theme="dark"] .chip.chip-shift.sel{background:color-mix(in srgb,var(--teal) 32%, #101214); color:#fff; border-color:color-mix(in srgb,var(--teal) 75%, #fff);}
+:root[data-theme="dark"] .field input, :root[data-theme="dark"] .field select, :root[data-theme="dark"] .field textarea, :root[data-theme="dark"] .oi-input{background:#101216 !important;}
+:root[data-theme="dark"] .btn-secondary{background:#22262B;}
+:root[data-theme="dark"] .empty{background:transparent; border-color:#2D3238;}
 </style>
 </head>
 <body>
@@ -1220,7 +1291,7 @@ body{font-feature-settings:"tnum" 1, "cv11" 1;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v52</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v53</span>
       </div>
     </div>
     <div class="header-controls">
@@ -8940,6 +9011,45 @@ boot();
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) build(); });
   var rt; window.addEventListener("resize", function(){ clearTimeout(rt); rt = setTimeout(build, 200); });
   try{ window.dispatchEvent(new Event("resize")); }catch(e){}
+})();
+</script>
+<script>
+/* Section hero (greeting + brand art). Purely visual: inserted above whatever the app rendered into #main. */
+(function(){
+  var ART = {
+    deptHandoverBtn:'<svg viewBox="0 0 120 120"><rect x="28" y="20" width="64" height="84" rx="8"/><path d="M48 20v-6h24v6M42 50h36M42 66h36M42 82h22"/><circle cx="92" cy="92" r="16"/><path d="M92 82v10l7 4"/></svg>',
+    deptMerchBtn:'<svg viewBox="0 0 120 120"><path d="M14 30h92M14 68h92M14 106h92"/><rect x="22" y="12" width="20" height="18" rx="2"/><rect x="50" y="6" width="24" height="24" rx="2"/><rect x="82" y="14" width="16" height="16" rx="2"/><rect x="26" y="48" width="26" height="20" rx="2"/><rect x="62" y="42" width="18" height="26" rx="2"/><rect x="24" y="84" width="18" height="22" rx="2"/><rect x="52" y="90" width="30" height="16" rx="2"/></svg>',
+    deptExpiryBtn:'<svg viewBox="0 0 120 120"><rect x="16" y="24" width="88" height="82" rx="10"/><path d="M16 46h88M40 14v20M80 14v20"/><circle cx="60" cy="78" r="16"/><path d="M60 68v10l7 4"/></svg>',
+    deptDeliveryBtn:'<svg viewBox="0 0 120 120"><path d="M10 34h62v50H10zM72 50h22l16 18v16H72"/><circle cx="30" cy="92" r="10"/><circle cx="90" cy="92" r="10"/></svg>',
+    deptAccountsBtn:'<svg viewBox="0 0 120 120"><circle cx="46" cy="40" r="16"/><path d="M14 98c0-18 14-30 32-30s32 12 32 30"/><circle cx="86" cy="46" r="12"/><path d="M80 70c16 0 26 10 26 26"/></svg>',
+    deptFeedbackBtn:'<svg viewBox="0 0 120 120"><path d="M16 24h72a8 8 0 0 1 8 8v40a8 8 0 0 1-8 8H50L30 98V80H16a8 8 0 0 1-8-8V32a8 8 0 0 1 8-8z"/><path d="M60 56l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/></svg>',
+    deptAttendanceBtn:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="44"/><path d="M60 34v28l18 10"/></svg>',
+    deptJobBtn:'<svg viewBox="0 0 120 120"><rect x="14" y="36" width="92" height="64" rx="10"/><path d="M44 36V24a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v12M14 64h92"/></svg>',
+    deptKitchenBtn:'<svg viewBox="0 0 120 120"><path d="M34 70v32h52V70"/><path d="M30 72a20 20 0 1 1 6-38 22 22 0 0 1 44 0 20 20 0 1 1 10 38z"/></svg>'
+  };
+  var main = document.getElementById("main"); if(!main) return;
+  function ensure(){
+    var chip = document.getElementById("userChip");
+    var act = document.querySelector("#deptbar .tab-btn.active");
+    var first = main.firstElementChild;
+    var ok = chip && chip.style.display !== "none" && act && main.children.length;
+    if(!ok){ if(first && first.classList.contains("fl-hero")) first.remove(); return; }
+    if(first && first.classList.contains("fl-hero")) return;
+    var ar = document.documentElement.dir === "rtl" || document.documentElement.lang === "ar";
+    var h = new Date().getHours();
+    var name = (chip.title || chip.textContent || "").trim().split(/\s+/)[0] || "";
+    var greet = ar ? (h < 12 ? "صباح الخير" : "مساء الخير") : (h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening");
+    var xm = document.documentElement.getAttribute("data-season") === "xmas";
+    var date = ""; try{ date = new Date().toLocaleDateString(ar ? "ar-LB" : "en-GB", {weekday:"long", day:"numeric", month:"long"}); }catch(e){}
+    var label = (act.textContent || "").replace(/\d+\s*$/, "").trim();
+    var el = document.createElement("section"); el.className = "fl-hero";
+    el.innerHTML = '<small>' + date + '</small><h2></h2><p></p>' + (ART[act.id] || "");
+    el.querySelector("h2").textContent = greet + (name ? ", " + name : "");
+    el.querySelector("p").textContent = label + (xm ? (ar ? " · كل عام وأنتم بخير" : " · Merry Christmas") : "");
+    main.insertBefore(el, first);
+  }
+  try{ new MutationObserver(ensure).observe(main, {childList:true}); }catch(e){}
+  ensure();
 })();
 </script>
 </body>
