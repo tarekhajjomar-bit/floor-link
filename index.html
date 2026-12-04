@@ -1276,6 +1276,31 @@ main .card > .section-title:first-child::before{content:""; flex:none; width:4px
 :root[data-theme="dark"] .field input, :root[data-theme="dark"] .field select, :root[data-theme="dark"] .field textarea, :root[data-theme="dark"] .oi-input{background:#101216 !important;}
 :root[data-theme="dark"] .btn-secondary{background:#22262B;}
 :root[data-theme="dark"] .empty{background:transparent; border-color:#2D3238;}
+
+/* ---- staff birthdays ---- */
+.fl-bday{position:relative; overflow:hidden; isolation:isolate; border-radius:22px; padding:16px; margin-bottom:12px; display:flex; align-items:center; gap:14px; color:#3a1608;
+  background:linear-gradient(135deg,#FFE6A8,#FFC9B8 70%,#FFB7C5); box-shadow:0 18px 34px -22px rgba(180,60,40,.7), inset 0 1px 0 rgba(255,255,255,.6);}
+.fl-bday::before{content:""; position:absolute; inset:0; z-index:-1; opacity:.9;
+  background-image:radial-gradient(circle at 12px 14px,#E11D2E 3px,transparent 3.5px),radial-gradient(circle at 54px 40px,#1E88E5 3px,transparent 3.5px),radial-gradient(circle at 96px 12px,#43A047 3px,transparent 3.5px),radial-gradient(circle at 130px 52px,#F9A825 3.5px,transparent 4px),radial-gradient(circle at 76px 70px,#8E24AA 3px,transparent 3.5px);
+  background-size:150px 84px;}
+.bday-stack{display:flex; flex:none; padding-inline-start:8px;}
+.bday-ph{flex:none; width:68px; height:68px; margin-inline-start:-14px; border-radius:50%; padding:3px; display:block;
+  background:conic-gradient(#F9A825,#E11D2E,#8E24AA,#1E88E5,#43A047,#F9A825); box-shadow:0 6px 16px -6px rgba(0,0,0,.4);}
+.bday-ph:first-child{margin-inline-start:0;}
+.bday-ph img, .bday-ph .ini{width:100%; height:100%; border-radius:50%; border:3px solid #fff; object-fit:cover; display:flex; align-items:center; justify-content:center; background:#E4D7C6; font-size:24px; font-weight:800; color:#6b4a2e;}
+.bday-txt{min-width:0;}
+.fl-bday small{display:block; font-size:12px; font-weight:700; opacity:.75;}
+.fl-bday h3{margin:2px 0 0; font-size:19px; line-height:1.2; font-weight:800; letter-spacing:-.02em; color:#3a1608; overflow-wrap:anywhere;}
+.fl-bday p{margin:4px 0 0; font-size:13px; opacity:.85; line-height:1.35;}
+.acct-bday{display:grid; grid-template-columns:auto 1fr; gap:8px 12px; align-items:center; margin-top:10px; padding:10px 12px; border-radius:12px; background:var(--paper); border:1px solid var(--line-soft);}
+.acct-bday-label{font-size:12px; font-weight:700; color:var(--ink-soft);}
+.acct-bday-fields{display:flex; gap:6px;}
+.acct-bday-fields select{flex:1; min-width:0; min-height:38px; border:1px solid var(--line); border-radius:10px; background:var(--surface); padding:0 8px; font-size:14px;}
+.acct-bday-photo{grid-column:1 / -1; display:flex; align-items:center; gap:12px;}
+.bday-av{width:40px; height:40px; border-radius:50%; overflow:hidden; background:var(--teal-tint); display:flex; align-items:center; justify-content:center; flex:none; font-weight:700; color:var(--teal-deep);}
+.bday-av img{width:100%; height:100%; object-fit:cover;}
+.acct-info .bday-av{display:flex; margin:0; font-size:16px; color:var(--teal-deep);}
+.acct-info .acct-bday-label{display:block; margin:0; font-size:12px;}
 </style>
 </head>
 <body>
@@ -1291,7 +1316,7 @@ main .card > .section-title:first-child::before{content:""; flex:none; width:4px
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v53</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v54</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1560,6 +1585,9 @@ en:{
   merchPhotoBlocked:"Photo upload needs edit access on this device. Ask an editor to submit this visit, or open it from a device with edit access.",
 
   deptAccountsLabel:"Accounts",
+  bdayLabel:"Birthday", bdayDay:"Day", bdayMonth:"Month", bdayPhotoAdd:"Add photo", bdayPhotoChange:"Change photo",
+  bdayPhotoRemove:"Remove photo", bdaySaved:"Birthday saved", bdayToday:"Today we are celebrating", bdayOf:"%s's birthday",
+  bdayYours:"Happy birthday, %s!", bdayWish:"Happy birthday from all of us", bdayWishYou:"Wishing you a wonderful day from the whole team",
   loginTitle:"Log in", loginSub:"Enter your account to continue.",
   signupTitle:"Create account", signupSub:"Set up your account to start using the app.",
   usernameLabel:"Username", usernamePh:"e.g. ahmad.k",
@@ -1946,6 +1974,9 @@ ar:{
   merchPhotoBlocked:"رفع الصور يتطلب صلاحية تعديل على هذا الجهاز. اطلب من شخص لديه صلاحية تعديل إرسال هذه الزيارة، أو افتحها من جهاز لديه صلاحية تعديل.",
 
   deptAccountsLabel:"الحسابات",
+  bdayLabel:"عيد الميلاد", bdayDay:"اليوم", bdayMonth:"الشهر", bdayPhotoAdd:"أضف صورة", bdayPhotoChange:"غيّر الصورة",
+  bdayPhotoRemove:"شيل الصورة", bdaySaved:"انحفظ عيد الميلاد", bdayToday:"اليوم منحتفل", bdayOf:"عيد ميلاد %s",
+  bdayYours:"كل سنة وإنت طيب يا %s!", bdayWish:"كل سنة وإنتو طيبين، من كل الفريق", bdayWishYou:"بتمنالك يوم حلو من كل الفريق",
   loginTitle:"تسجيل الدخول", loginSub:"أدخل حسابك للمتابعة.",
   signupTitle:"إنشاء حساب", signupSub:"جهّز حسابك حتى تبلش تستخدم التطبيق.",
   usernameLabel:"اسم المستخدم", usernamePh:"مثال: ahmad.k",
@@ -5892,6 +5923,83 @@ function deptLabel(deptId){
   return d ? (S.lang==="ar"?d.ar:d.en) : "";
 }
 
+
+/* ---------- Staff birthdays (day + month only, no year) ---------- */
+function bdayMonthName(m){
+  try{ return new Date(2000, m-1, 1).toLocaleDateString(S.lang === "ar" ? "ar-LB" : "en-GB", {month:"long"}); }catch(e){ return String(m); }
+}
+function safePhotoUrl(u){ return (typeof u === "string" && /^https:\/\//.test(u)) ? u : ""; }
+function bdayFirstName(u){ return String((u && u.fullName) || "").trim().split(/\s+/)[0] || ""; }
+function bdayAvatarHtml(u){
+  var url = safePhotoUrl(u.photoUrl);
+  return url ? '<img src="'+esc(url)+'" alt="" loading="lazy">' : '<span class="ini">'+esc(String(bdayFirstName(u)).charAt(0).toUpperCase())+'</span>';
+}
+function bdayEditorHtml(u){
+  var days = '<option value="">'+esc(t("bdayDay"))+'</option>', months = '<option value="">'+esc(t("bdayMonth"))+'</option>', i;
+  for(i = 1; i <= 31; i++) days += '<option value="'+i+'"'+(u.birthDay === i ? " selected" : "")+'>'+i+'</option>';
+  for(i = 1; i <= 12; i++) months += '<option value="'+i+'"'+(u.birthMonth === i ? " selected" : "")+'>'+esc(bdayMonthName(i))+'</option>';
+  var url = safePhotoUrl(u.photoUrl);
+  return '<div class="acct-bday" data-bday-row="'+u.id+'">' +
+    '<span class="acct-bday-label">'+esc(t("bdayLabel"))+'</span>' +
+    '<div class="acct-bday-fields">' +
+      '<select data-bday-day="'+u.id+'" aria-label="'+esc(t("bdayDay"))+'">'+days+'</select>' +
+      '<select data-bday-month="'+u.id+'" aria-label="'+esc(t("bdayMonth"))+'">'+months+'</select>' +
+    '</div>' +
+    '<div class="acct-bday-photo">' +
+      '<span class="bday-av">'+bdayAvatarHtml(u)+'</span>' +
+      '<label class="link-btn">'+esc(t(url ? "bdayPhotoChange" : "bdayPhotoAdd"))+'<input type="file" accept="image/*" data-bday-photo="'+u.id+'" style="display:none;"></label>' +
+      (url ? '<button type="button" class="link-btn" style="color:var(--red);" data-bday-photo-rm="'+u.id+'">'+esc(t("bdayPhotoRemove"))+'</button>' : '') +
+    '</div>' +
+  '</div>';
+}
+function shrinkAvatar(file){
+  return new Promise(function(resolve){
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      try{
+        var side = Math.min(img.naturalWidth, img.naturalHeight), out = Math.min(480, side);
+        var c = document.createElement("canvas"); c.width = out; c.height = out;
+        c.getContext("2d").drawImage(img, (img.naturalWidth-side)/2, (img.naturalHeight-side)/2, side, side, 0, 0, out, out);
+        c.toBlob(function(b){ URL.revokeObjectURL(url); resolve(b && b.size ? b : file); }, "image/jpeg", 0.86);
+      }catch(e){ URL.revokeObjectURL(url); resolve(file); }
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+function saveBirthday(id){
+  var row = document.querySelector('[data-bday-row="'+id+'"]'); if(!row) return;
+  var d = parseInt(row.querySelector("[data-bday-day]").value, 10), m = parseInt(row.querySelector("[data-bday-month]").value, 10);
+  var upd;
+  if(d && m){ upd = {birthDay:d, birthMonth:m}; }
+  else if(!d && !m){ upd = {birthDay:firebase.firestore.FieldValue.delete(), birthMonth:firebase.firestore.FieldValue.delete()}; }
+  else return;   // wait until both are chosen
+  S.db.doc("users/"+id).update(upd).then(function(){ toast(t("bdaySaved")); }).catch(function(){ toast(t("connError")); });
+}
+// Who should see a birthday card today: the celebrant's own branch (managers/admins see every branch).
+function birthdayCelebrants(){
+  var me = S.currentUser; if(!me || !S.usersLoaded) return [];
+  var now = new Date(), dd = now.getDate(), mm = now.getMonth()+1;
+  var mine = me.company ? [me.company] : (me.companies || []);
+  var all = (me.role === "manager" || me.role === "admin");
+  return S.users.filter(function(u){
+    if(u.disabled || u.birthDay !== dd || u.birthMonth !== mm) return false;
+    if(all || u.id === me.id) return true;
+    return !!u.company && mine.indexOf(u.company) >= 0;
+  });
+}
+function birthdayCardHtml(){
+  var list = birthdayCelebrants(); if(!list.length) return "";
+  var me = S.currentUser, meIn = list.some(function(u){ return u.id === me.id; });
+  var names = list.map(bdayFirstName);
+  var who = names.length > 1 ? names.slice(0,-1).join(S.lang === "ar" ? "، " : ", ") + (S.lang === "ar" ? " و" : " & ") + names[names.length-1] : names[0];
+  var title = (names.length === 1 && meIn) ? t("bdayYours").replace("%s", who) : t("bdayOf").replace("%s", who);
+  var sub = (names.length === 1 && meIn) ? t("bdayWishYou") : t("bdayWish");
+  var av = list.slice(0,3).map(function(u){ return '<span class="bday-ph">'+bdayAvatarHtml(u)+'</span>'; }).join("");
+  return '<section class="fl-bday"><div class="bday-stack">'+av+'</div><div class="bday-txt"><small>'+esc(t("bdayToday"))+'</small><h3>'+esc(title)+'</h3><p>'+esc(sub)+'</p></div></section>';
+}
+window.flBirthdayHtml = birthdayCardHtml;
+
 function acctRow(u){
   var roleOpts = ["supervisor","merchandiser","admin","delivery","viewer"].map(function(r){
     return '<option value="'+r+'"'+(u.role===r?" selected":"")+'>'+roleBadgeLabel(r)+'</option>';
@@ -5908,6 +6016,7 @@ function acctRow(u){
       ((u.role === "merchandiser" || u.role === "supervisor") && u.company ? '<span>'+t("company")+': '+esc(companyName(u.company))+'</span>' : '') +
       '<span>'+t("colLastLogin")+': '+lastLogin+'</span>' +
       (u.role === "viewer" ? viewerAccessHtml(u.id, u.companies || [], u.deliveryBranches || []) : '') +
+      bdayEditorHtml(u) +
     '</div>' +
     '<div class="acct-actions">' +
       '<select class="acct-role-select" data-role-select="'+u.id+'"'+(isSelf?" disabled":"")+'>'+roleOpts+'</select>' +
@@ -5993,6 +6102,25 @@ function wireAccounts(){
       var target = S.users.filter(function(u){ return u.id === id; })[0];
       if(this.value === "viewer" && target && !(target.companies && target.companies.length)){ upd.companies = ["omar_mina","omar_abrin"]; }
       S.db.doc("users/"+id).update(upd).then(function(){ toast(t("accountUpdated")); }).catch(function(){ toast(t("connError")); });
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-bday-day],[data-bday-month]"), function(sel){
+    sel.onchange = function(){ saveBirthday(this.getAttribute("data-bday-day") || this.getAttribute("data-bday-month")); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-bday-photo]"), function(inp){
+    inp.onchange = function(){
+      var id = this.getAttribute("data-bday-photo"), file = this.files && this.files[0];
+      if(!file || !S.assets) return;
+      // No expiresInSeconds on purpose: a profile photo is permanent (stored under catalog/, never auto-deleted).
+      shrinkAvatar(file).then(function(blob){ return S.assets.upload(blob); }).then(function(res){
+        return S.db.doc("users/"+id).update({photoUrl:res.url});
+      }).then(function(){ toast(t("bdaySaved")); }).catch(function(){ toast(t("connError")); });
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-bday-photo-rm]"), function(btn){
+    btn.onclick = function(){
+      S.db.doc("users/"+btn.getAttribute("data-bday-photo-rm")).update({photoUrl:firebase.firestore.FieldValue.delete()})
+        .then(function(){ toast(t("bdaySaved")); }).catch(function(){ toast(t("connError")); });
     };
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-toggle-disable]"), function(btn){
@@ -9032,9 +9160,10 @@ boot();
     var chip = document.getElementById("userChip");
     var act = document.querySelector("#deptbar .tab-btn.active");
     var first = main.firstElementChild;
+    var have = main.querySelector(":scope > .fl-hero");
     var ok = chip && chip.style.display !== "none" && act && main.children.length;
-    if(!ok){ if(first && first.classList.contains("fl-hero")) first.remove(); return; }
-    if(first && first.classList.contains("fl-hero")) return;
+    if(!ok){ [].forEach.call(main.querySelectorAll(":scope > .fl-hero, :scope > .fl-bday"), function(e){ e.remove(); }); return; }
+    if(have) return;
     var ar = document.documentElement.dir === "rtl" || document.documentElement.lang === "ar";
     var h = new Date().getHours();
     var name = (chip.title || chip.textContent || "").trim().split(/\s+/)[0] || "";
@@ -9047,6 +9176,7 @@ boot();
     el.querySelector("h2").textContent = greet + (name ? ", " + name : "");
     el.querySelector("p").textContent = label + (xm ? (ar ? " · كل عام وأنتم بخير" : " · Merry Christmas") : "");
     main.insertBefore(el, first);
+    try{ var bd = window.flBirthdayHtml ? window.flBirthdayHtml() : ""; if(bd) el.insertAdjacentHTML("beforebegin", bd); }catch(e){}
   }
   try{ new MutationObserver(ensure).observe(main, {childList:true}); }catch(e){}
   ensure();
