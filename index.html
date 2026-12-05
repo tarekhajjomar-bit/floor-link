@@ -1551,6 +1551,18 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
 .mn-text{margin:0 0 10px; font-size:14.5px; line-height:1.5; white-space:pre-wrap;}
 .mn-ok{width:100%; padding:10px;} .mgr-lbl{display:block; font-size:13px; font-weight:700; margin-bottom:6px;}
 .mn-inline{margin:8px 0 0; padding:8px 10px; border-radius:10px; background:color-mix(in srgb,var(--amber) 12%,var(--surface)); font-size:14px; white-space:pre-wrap;}
+
+.idea-card{margin:0 0 12px; padding:12px 14px; border-radius:16px; border:1px solid var(--line); background:var(--surface);}
+.idea-head{display:flex; justify-content:space-between; align-items:center; width:100%; padding:0; border:0; background:none; color:inherit; font:inherit; font-size:15px; cursor:pointer;} .idea-head.static{cursor:default;}
+.idea-count{font-size:12.5px; font-weight:700; padding:2px 10px; border-radius:999px; background:var(--paper-2); color:var(--ink-soft);} .idea-count.hot{background:var(--red); color:#fff;}
+.idea-sub{margin:4px 0 10px; font-size:13px; color:var(--ink-soft);}
+.idea-item{margin-top:10px; padding-top:10px; border-top:1px dashed var(--line);} .idea-item.mine{border-top-style:solid;}
+.idea-meta{font-size:12.5px; color:var(--ink-soft); display:flex; flex-wrap:wrap; gap:4px; align-items:center;}
+.idea-text{margin:6px 0; font-size:14.5px; line-height:1.5; white-space:pre-wrap;} .idea-rep{margin:4px 0 0; font-size:13.5px; padding:6px 10px; border-radius:10px; background:var(--paper-2);}
+.idea-chip{display:inline-block; font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:999px; background:var(--paper-2); color:var(--ink-soft);}
+.idea-chip.seen{background:color-mix(in srgb,var(--amber) 18%,var(--surface)); color:var(--amber);} .idea-chip.adopted{background:color-mix(in srgb,var(--green) 16%,var(--surface)); color:var(--green);}
+.idea-reply{width:100%; margin:4px 0 8px; font:inherit; font-size:14px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:inherit;}
+.idea-acts{display:flex; gap:8px; align-items:center; flex-wrap:wrap;} .idea-acts .btn{width:auto; padding:8px 14px;}
 </style>
 </head>
 <body>
@@ -1566,7 +1578,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v72</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v73</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1759,6 +1771,7 @@ en:{
   pendingBadge:"Pending", approvedBadge:"Approved", issuesBadge:"Issues flagged", reviewedBadge:"Approved",
   viewDetails:"Details", hideDetails:"Hide",
   markReviewed:"Approve", reviewed:"Approved by manager",
+  ideaTitle:"Got an idea?", ideaSub:"Something that would make the work easier or the shop better — tell the manager. Good ideas get adopted and thanked.", ideaBtn:"Send an idea", ideaPh:"Write your idea in a few lines…", ideaSend:"Send to the manager", ideaSent:"Thank you! Your idea was sent.", ideaCat_shelves:"Shelves", ideaCat_customers:"Customers", ideaCat_team:"Team & work", ideaCat_other:"Other", ideaStNew:"Sent", ideaStSeen:"Seen", ideaStAdopted:"Adopted — thank you!", ideaMgrReply:"Manager", ideaBoxTitle:"Ideas box", ideaNewWord:"new", ideaNone:"No ideas yet.", ideaAdopt:"Adopt", ideaMarkSeen:"Mark seen", ideaReplyPh:"Short reply or thanks (the employee will see it)…", ideaDelConfirm:"Delete this idea?",
   mgrNotePh:"Write what to fix or keep doing — they'll see it on their next handover…", mgrNoteLbl:"Note for the team", mnTitle:"Note from the manager", mnSub:"On your handover", mnGotIt:"Got it — I'll sort it",
   saveNote:"Save note",
   photos:"Photos",
@@ -2158,6 +2171,7 @@ ar:{
   pendingBadge:"قيد الانتظار", approvedBadge:"مكتمل", issuesBadge:"مشاكل موسومة", reviewedBadge:"تمت الموافقة",
   viewDetails:"التفاصيل", hideDetails:"إخفاء",
   markReviewed:"موافقة", reviewed:"تمت الموافقة من المدير",
+  ideaTitle:"عندك فكرة؟", ideaSub:"أي شي بيسهّل الشغل أو بيحسّن المحل — خبّر المدير. الأفكار الحلوة بتنعتمد وبتنشكر.", ideaBtn:"ابعت فكرة", ideaPh:"اكتب فكرتك بكم سطر…", ideaSend:"ابعتها للمدير", ideaSent:"يسلمو! وصلت فكرتك.", ideaCat_shelves:"الرفوف", ideaCat_customers:"الزباين", ideaCat_team:"الفريق والشغل", ideaCat_other:"غير هيك", ideaStNew:"انبعتت", ideaStSeen:"انشافت", ideaStAdopted:"انعتمدت — يعطيك العافية!", ideaMgrReply:"المدير", ideaBoxTitle:"صندوق الأفكار", ideaNewWord:"جديدة", ideaNone:"ما في أفكار لسا.", ideaAdopt:"اعتمدها", ideaMarkSeen:"شفتها", ideaReplyPh:"رد قصير أو شكر (بيوصل للموظف)…", ideaDelConfirm:"بدك تمسح هالفكرة؟",
   mgrNotePh:"اكتب شو لازم يصلحوا أو يكملوا عليه — بتظهرلهم بالهاندأوفر الجاية…", mgrNoteLbl:"ملاحظة للفريق", mnTitle:"ملاحظة من المدير", mnSub:"على هاندأوفرك", mnGotIt:"تمام، رح صلّحها",
   saveNote:"حفظ الملاحظة",
   photos:"الصور",
@@ -2744,6 +2758,7 @@ var S = {
   trackFilters: {company:"", employee:"", category:""},
   trackContext: null,
   quickShortages: [],
+  suggestions: [], suggestionsLoaded: false, ideasOpen: false, ideaModal: null,
   quickShortagesLoaded: false,
   quickShortageModal: null,
   accountModal: null,
@@ -2907,6 +2922,7 @@ function ensureSubs(){
   if(mode === "handover"){
     startSub("sessions", subscribeOpenHandoverSessions);
     startSub("shelfw", subscribeShelfWeek);
+    if(dash) startSub("ideas", subscribeSuggestions);
     if(dash){ startSub("logs", subscribeLogs); if(mgr) startSub("shortages", subscribeQuickShortages); }
   } else if(mode === "merch" && dash){
     startSub("merch", subscribeMerchLogs);
@@ -4965,11 +4981,97 @@ document.addEventListener("click", function(e){
   Array.prototype.forEach.call(cards, function(c){ c.parentNode.removeChild(c); });
   if(S.hsSlides) hsFit();
 });
+/* ---------- Suggestion box (Dec 2026): staff send ideas to the manager; the manager marks them seen / adopted and can reply ---------- */
+var IDEA_CATS = ["shelves","customers","team","other"];
+function subscribeSuggestions(){
+  if(!S.db || !S.currentUser) return;
+  var q = S.db.collection("suggestions");
+  q = isManagerUser() ? q.orderBy("createdAt","desc").limit(200) : q.where("byId","==",S.currentUser.id);
+  q.onSnapshot(function(snap){
+    S.suggestions = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data() || {}); })
+      .sort(function(a, b){ return String(b.createdAt || "").localeCompare(String(a.createdAt || "")); });
+    S.suggestionsLoaded = true;
+    if(S.appMode === "handover" && S.view === "dashboard" && !S.ideaModal) renderDashboard();
+  }, function(){ S.suggestionsLoaded = true; subRetry("ideas"); });
+}
+function ideaStatusChip(st){
+  var k = st === "adopted" ? "ideaStAdopted" : st === "seen" ? "ideaStSeen" : "ideaStNew";
+  return '<span class="idea-chip '+(st || "new")+'">'+(st === "adopted" ? "🌟 " : "")+esc(t(k))+'</span>';
+}
+function ideasCardHtml(){
+  var u = S.currentUser;
+  if(!u || isViewerUser() || u.role === "kitchen") return "";
+  var list = S.suggestions || [];
+  if(isManagerUser()){
+    var nNew = list.filter(function(x){ return (x.status || "new") === "new"; }).length;
+    var h = '<div class="idea-card"><button type="button" class="idea-head" data-idea-toggle="1"><span>💡 <b>'+esc(t("ideaBoxTitle"))+'</b></span>' +
+      '<span class="idea-count'+(nNew ? " hot" : "")+'">'+(nNew ? nNew+" "+esc(t("ideaNewWord")) : list.length)+'</span></button>';
+    if(S.ideasOpen){
+      if(!list.length) h += '<p class="hint">'+esc(t("ideaNone"))+'</p>';
+      list.slice(0, 40).forEach(function(x){
+        var st = x.status || "new";
+        h += '<div class="idea-item"><div class="idea-meta"><b>'+esc(x.byName || "—")+'</b> · '+esc(companyName(x.company))+' · '+esc(fmtDate(x.createdAt))+
+          (x.cat ? ' · '+esc(t("ideaCat_"+x.cat)) : '')+' '+ideaStatusChip(st)+'</div>' +
+          '<p class="idea-text">'+esc(x.text)+'</p>' +
+          '<textarea class="idea-reply" rows="2" data-idea-reply="'+esc(x.id)+'" placeholder="'+esc(t("ideaReplyPh"))+'">'+esc(x.reply || "")+'</textarea>' +
+          '<div class="idea-acts">' +
+            '<button type="button" class="btn btn-primary" data-idea-act="adopted" data-id="'+esc(x.id)+'">🌟 '+esc(t("ideaAdopt"))+'</button>' +
+            (st === "new" ? '<button type="button" class="btn btn-secondary" data-idea-act="seen" data-id="'+esc(x.id)+'">'+esc(t("ideaMarkSeen"))+'</button>' : '') +
+            '<button type="button" class="link-btn" data-idea-del="'+esc(x.id)+'">'+esc(t("deleteEntry"))+'</button>' +
+          '</div></div>';
+      });
+    }
+    return h + '</div>';
+  }
+  var h2 = '<div class="idea-card"><div class="idea-head static"><span>💡 <b>'+esc(t("ideaTitle"))+'</b></span></div><p class="idea-sub">'+esc(t("ideaSub"))+'</p>' +
+    '<button type="button" class="btn btn-secondary" data-idea-open="1">'+esc(t("ideaBtn"))+'</button>';
+  list.slice(0, 3).forEach(function(x){
+    h2 += '<div class="idea-item mine">'+ideaStatusChip(x.status || "new")+'<p class="idea-text">'+esc(x.text)+'</p>' +
+      (x.reply ? '<p class="idea-rep"><b>'+esc(t("ideaMgrReply"))+':</b> '+esc(x.reply)+'</p>' : '') + '</div>';
+  });
+  return h2 + '</div>';
+}
+function openIdeaModal(){ S.ideaModal = {text:"", cat:"other"}; renderIdeaModal(); }
+function closeIdeaModal(){ S.ideaModal = null; document.getElementById("modalHost").innerHTML = ""; }
+function renderIdeaModal(){
+  var host = document.getElementById("modalHost"), m = S.ideaModal;
+  if(!m){ host.innerHTML = ""; return; }
+  host.innerHTML = '<div class="modal-overlay" id="ideaOverlay"><div class="modal-sheet">' +
+    '<div class="modal-head"><h2>💡 '+esc(t("ideaTitle"))+'</h2><button type="button" class="modal-close" id="ideaClose">'+ICONS.close+'</button></div>' +
+    '<div class="chip-row" style="margin-bottom:10px;">'+IDEA_CATS.map(function(c){ return '<button type="button" class="chip'+(m.cat === c ? " sel" : "")+'" data-idea-cat="'+c+'">'+esc(t("ideaCat_"+c))+'</button>'; }).join("")+'</div>' +
+    '<div class="field"><textarea id="ideaText" rows="5" maxlength="800" placeholder="'+esc(t("ideaPh"))+'">'+esc(m.text)+'</textarea></div>' +
+    '<button type="button" class="btn btn-primary" id="ideaSend">'+esc(t("ideaSend"))+'</button></div></div>';
+  document.getElementById("ideaClose").onclick = closeIdeaModal;
+  document.getElementById("ideaOverlay").onclick = function(e){ if(e.target.id === "ideaOverlay") closeIdeaModal(); };
+  var ta = document.getElementById("ideaText"); ta.oninput = function(){ m.text = this.value; }; ta.focus();
+  Array.prototype.forEach.call(host.querySelectorAll("[data-idea-cat]"), function(b){
+    b.onclick = function(){ m.cat = this.getAttribute("data-idea-cat"); Array.prototype.forEach.call(host.querySelectorAll("[data-idea-cat]"), function(x){ x.classList.toggle("sel", x === b); }); };
+  });
+  document.getElementById("ideaSend").onclick = function(){
+    var txt = m.text.trim(), u = S.currentUser; if(!txt || !u) return;
+    var btn = this; btn.disabled = true;
+    saveOrQueue("suggestions", {text: txt, cat: m.cat, byId: u.id, byName: u.fullName || u.username || "", company: u.company || "", status: "new", createdAt: new Date().toISOString()}, function(queued){
+      toast(queued ? t("offlineSavedToast") : t("ideaSent"));
+      closeIdeaModal();
+    });
+  };
+}
+document.addEventListener("click", function(e){
+  var tg = e.target.closest ? e.target.closest("[data-idea-open],[data-idea-toggle],[data-idea-act],[data-idea-del]") : null; if(!tg || !S.db) return;
+  if(tg.hasAttribute("data-idea-open")){ openIdeaModal(); return; }
+  if(tg.hasAttribute("data-idea-toggle")){ S.ideasOpen = !S.ideasOpen; renderDashboard(); return; }
+  if(!isManagerUser()) return;
+  if(tg.hasAttribute("data-idea-del")){ if(confirm(t("ideaDelConfirm"))) S.db.doc("suggestions/"+tg.getAttribute("data-idea-del")).delete().catch(function(){ toast(t("connError")); }); return; }
+  var id = tg.getAttribute("data-id"), ta = document.querySelector('[data-idea-reply="'+id+'"]');
+  S.db.doc("suggestions/"+id).update({status: tg.getAttribute("data-idea-act"), reply: ta ? ta.value.trim() : "", reviewedAt: new Date().toISOString(), reviewedBy: S.currentUser.fullName || ""})
+    .then(function(){ toast(t("savedToast")); }).catch(function(){ toast(t("connError")); });
+});
 function renderDashboard(){
   ensureSubs();
   var html = "";
 
   html += mgrNotesHtml();
+  html += ideasCardHtml();
   html += shelfWeekCardHtml();
   html += renderOpenShortagesBoard();
 

@@ -156,6 +156,20 @@ service cloud.firestore {
       allow write: if canWrite();
     }
 
+    // ---------------- suggestions (idea box, Dec 2026) ----------------
+    // Staff send ideas to the manager; each person reads only their own. The manager reads all,
+    // marks them seen / adopted, replies and deletes.
+    match /suggestions/{id} {
+      allow read: if isManager() || (isStaff() && !isViewer() && resource.data.byId == request.auth.uid);
+      allow create: if canWrite()
+                    && request.resource.data.byId == request.auth.uid
+                    && request.resource.data.status == 'new'
+                    && request.resource.data.text is string
+                    && request.resource.data.text.size() > 0
+                    && request.resource.data.text.size() <= 800;
+      allow update, delete: if isManager();
+    }
+
     // ---------------- handover_sessions ----------------
     // Backs the dual-presence confirmation gate in Floor Link: before a
     // "handover" entry can be filled in, the outgoing supervisor starts a
