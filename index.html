@@ -1348,6 +1348,41 @@ main .card > .section-title:has(.q-ico)::before{display:none;}
 @keyframes ico-bounce{0%{transform:scale(.8)} 60%{transform:scale(1.18)} 100%{transform:scale(1)}}
 @keyframes ico-shake{0%,100%{transform:translateX(0)} 25%{transform:translateX(-3px)} 50%{transform:translateX(3px)} 75%{transform:translateX(-2px)}}
 @media (prefers-reduced-motion:reduce){ .cat.just *, .story.grow *{animation:none !important;} }
+
+/* ---- expiry: urgency made visible ---- */
+.exp-sum{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px;}
+.exp-tile{--c:var(--green); position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px 4px 10px; border-radius:var(--r-card);
+  background:var(--surface); border:1px solid var(--line-soft); box-shadow:var(--shadow-card); text-align:center;}
+.exp-tile.lv-expired{--c:var(--red);} .exp-tile.lv-soon{--c:#E8730C;} .exp-tile.lv-near{--c:#C99A0A;} .exp-tile.lv-ok{--c:var(--green);}
+.exp-ic{width:30px; height:30px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--c); background:color-mix(in srgb,var(--c) 14%,transparent);}
+.exp-ic svg{width:18px; height:18px;}
+.exp-tile b{font-size:22px; line-height:1.1; letter-spacing:-.02em; color:var(--c); font-variant-numeric:tabular-nums; margin-top:4px;}
+.exp-tile small{font-size:11px; font-weight:650; color:var(--ink-soft);}
+.exp-tile:not(.has) b{color:var(--ink-dim); } .exp-tile:not(.has) .exp-ic{color:var(--ink-dim); background:var(--paper-2);}
+.exp-tile.lv-expired.has{border-color:color-mix(in srgb,var(--red) 45%,var(--line-soft)); animation:exp-glow 2s ease-in-out infinite;}
+.exp-banner{display:flex; align-items:center; gap:10px; padding:11px 14px; margin:-4px 0 12px; border-radius:14px; font-size:13.5px; font-weight:650; line-height:1.35;
+  color:#fff; background:linear-gradient(135deg,#B3261E,var(--red)); box-shadow:0 10px 22px -14px var(--red);}
+.exp-banner svg{width:22px; height:22px; flex:none; animation:exp-wobble 2.6s ease-in-out infinite;}
+@keyframes exp-glow{0%,100%{box-shadow:var(--shadow-card), 0 0 0 0 color-mix(in srgb,var(--red) 35%,transparent);} 50%{box-shadow:var(--shadow-card), 0 0 0 6px color-mix(in srgb,var(--red) 0%,transparent);}}
+@keyframes exp-wobble{0%,86%,100%{transform:rotate(0)} 90%{transform:rotate(-12deg)} 94%{transform:rotate(10deg)} 98%{transform:rotate(-5deg)}}
+.exp-b{display:inline-flex; align-items:center; gap:5px; white-space:nowrap;}
+.exp-b svg{width:13px; height:13px; flex:none;}
+.exp-b.lv-expired, .exp-b.lv-today{background:var(--red); color:#fff; border-color:transparent;}
+.exp-b.lv-soon{background:color-mix(in srgb,#E8730C 18%,var(--surface)); color:#B35400;}
+.exp-b.lv-near{background:color-mix(in srgb,#C99A0A 20%,var(--surface)); color:#7D5F00;}
+.exp-b.lv-ok{background:color-mix(in srgb,var(--green) 14%,var(--surface)); color:var(--green);}
+:root[data-theme="dark"] .exp-b.lv-soon{color:#FFB066;} :root[data-theme="dark"] .exp-b.lv-near{color:#F2CD5C;}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .exp-b.lv-soon{color:#FFB066;} :root:not([data-theme="light"]) .exp-b.lv-near{color:#F2CD5C;} }
+.exp-b.lv-expired svg{animation:exp-wobble 2.6s ease-in-out infinite;}
+.exp-card{border-inline-start:4px solid transparent;}
+.exp-card.lv-expired, .exp-card.lv-today{border-inline-start-color:var(--red);}
+.exp-card.lv-soon{border-inline-start-color:#E8730C;} .exp-card.lv-near{border-inline-start-color:#C99A0A;}
+.exp-card.lv-expired .item-thumb, .exp-card.lv-today .item-thumb{box-shadow:0 0 0 2px var(--red);}
+.exp-card.lv-expired .info b{color:var(--red);}
+@media (prefers-reduced-motion:reduce){ .exp-tile.has, .exp-banner svg, .exp-b svg{animation:none !important;} }
+.exp-b::before{display:none !important;}
+.exp-card .log-head .info b{white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; line-height:1.25;}
+.exp-card .log-head-right{gap:6px;}
 </style>
 </head>
 <body>
@@ -1363,7 +1398,7 @@ main .card > .section-title:has(.q-ico)::before{display:none;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v56</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v57</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1632,6 +1667,8 @@ en:{
   merchPhotoBlocked:"Photo upload needs edit access on this device. Ask an editor to submit this visit, or open it from a device with edit access.",
 
   deptAccountsLabel:"Accounts",
+  expSumExpired:"Expired", expSumSoon:"Urgent", expSumNear:"Coming up", expSumOk:"Fresh", expAgo:"Expired %d d ago",
+  expBanner1:"1 item is already expired — pull it from the shelf", expBannerN:"%d items are already expired — pull them from the shelf",
   storyCash:"Cash", storyInv:"Stock", storyClean:"Clean", storyProgress:"%d of %t areas checked", storyDoneOk:"All areas checked — all clear", storyDoneIssues:"All areas checked — some issues to report",
   bdayLabel:"Birthday", bdayDay:"Day", bdayMonth:"Month", bdayPhotoAdd:"Add photo", bdayPhotoChange:"Change photo",
   bdayPhotoRemove:"Remove photo", bdaySaved:"Birthday saved", bdayToday:"Today we are celebrating", bdayOf:"%s's birthday",
@@ -2022,6 +2059,8 @@ ar:{
   merchPhotoBlocked:"رفع الصور يتطلب صلاحية تعديل على هذا الجهاز. اطلب من شخص لديه صلاحية تعديل إرسال هذه الزيارة، أو افتحها من جهاز لديه صلاحية تعديل.",
 
   deptAccountsLabel:"الحسابات",
+  expSumExpired:"منتهي", expSumSoon:"عاجل", expSumNear:"قريباً", expSumOk:"سليم", expAgo:"منتهي من %d يوم",
+  expBanner1:"في صنف منتهي الصلاحية — اسحبو من الرف", expBannerN:"في %d صنف منتهي الصلاحية — اسحبوهن من الرف",
   storyCash:"الصندوق", storyInv:"المخزون", storyClean:"النظافة", storyProgress:"%d من %t أقسام مفحوصة", storyDoneOk:"كل الأقسام مفحوصة — كله تمام", storyDoneIssues:"كل الأقسام مفحوصة — في ملاحظات للتبليغ",
   bdayLabel:"عيد الميلاد", bdayDay:"اليوم", bdayMonth:"الشهر", bdayPhotoAdd:"أضف صورة", bdayPhotoChange:"غيّر الصورة",
   bdayPhotoRemove:"شيل الصورة", bdaySaved:"انحفظ عيد الميلاد", bdayToday:"اليوم منحتفل", bdayOf:"عيد ميلاد %s",
@@ -4678,7 +4717,7 @@ function logCard(l){
 
     body += '</div>';
   }
-  return '<div class="log-card'+(open?" open":"")+'">'+head+body+'</div>';
+  return '<div class="log-card exp-card lv-'+expiryLevel(d)+(open?" open":"")+'">'+head+body+'</div>';
 }
 
 function catLogBlock(label, cat){
@@ -7231,7 +7270,7 @@ function complianceReport(periodDays){
 
 function renderTrackedDashboard(){
   ensureSubs();
-  var html = delReqCardHtml() + pullsCardHtml();
+  var html = expirySummaryHtml() + delReqCardHtml() + pullsCardHtml();
 
   if(isManagerUser() || isViewerUser()){
     var eList = alertItems();
@@ -7454,6 +7493,38 @@ function itemDiscountKind(l){
   var p = S.pulls.filter(function(x){ return x.itemId === l.id && x.status === "done" && (x.kind === "half" || x.kind === "cost"); })[0];
   return p ? p.kind : "";
 }
+
+/* ---------- Expiry urgency (visual layer over computeDaysLeft) ---------- */
+function expiryLevel(d){
+  if(d < 0) return "expired";
+  if(d === 0) return "today";
+  var thr = S.thresholds.length ? S.thresholds.slice().sort(function(a,b){return a-b;}) : [7];
+  if(d <= thr[0]) return "soon";
+  if(d <= thr[thr.length-1]) return "near";
+  return "ok";
+}
+var EXP_SVG = {
+  expired:'<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  today:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',
+  soon:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',
+  near:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  ok:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'
+};
+function expIcon(lvl){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+EXP_SVG[lvl]+'</svg>'; }
+function expiryBadgeHtml(d){
+  var lvl = expiryLevel(d), tag = daysLeftTag(d);
+  var label = d < 0 ? t("expAgo").replace("%d", Math.abs(d)) : tag.label;
+  return '<span class="badge exp-b lv-'+lvl+'">'+expIcon(lvl)+'<span>'+esc(label)+'</span></span>';
+}
+function expirySummaryHtml(){
+  var list = filteredTrackedItems(); if(!list.length) return "";
+  var c = {expired:0, soon:0, near:0, ok:0};
+  list.forEach(function(l){ var lv = expiryLevel(computeDaysLeft(l.expiryDate)); c[lv === "today" ? "expired" : lv]++; });
+  function tile(lv, key, n){ return '<div class="exp-tile lv-'+lv+(n ? " has" : "")+'"><span class="exp-ic">'+expIcon(lv)+'</span><b>'+n+'</b><small>'+t(key)+'</small></div>'; }
+  var out = '<div class="exp-sum">' + tile("expired","expSumExpired",c.expired) + tile("soon","expSumSoon",c.soon) + tile("near","expSumNear",c.near) + tile("ok","expSumOk",c.ok) + '</div>';
+  if(c.expired) out += '<div class="exp-banner">'+expIcon("expired")+'<span>'+esc(c.expired === 1 ? t("expBanner1") : t("expBannerN").replace("%d", c.expired))+'</span></div>';
+  return out;
+}
 function trackedItemCard(l, inAlerts){
   var open = !!(inAlerts ? S.alertExpanded : S.trackExpanded)[l.id];
   var d = computeDaysLeft(l.expiryDate);
@@ -7466,7 +7537,7 @@ function trackedItemCard(l, inAlerts){
       (itemDiscountKind(l) ? '<span><span class="badge badge-pending">'+t(itemDiscountKind(l) === "cost" ? "itemCostNote" : "itemHalfNote")+'</span></span>' : '') +
       (l.deleteRequest ? '<span style="color:var(--red);">'+t("delReqPending")+'</span>' : '') +
     '</div>' +
-    '<div class="log-head-right"><span class="badge '+tag.cls+'">'+tag.label+'</span><span class="log-chevron">'+ICONS.chevron+'</span></div>' +
+    '<div class="log-head-right">'+expiryBadgeHtml(d)+'<span class="log-chevron">'+ICONS.chevron+'</span></div>' +
   '</div>';
 
   var body = "";
