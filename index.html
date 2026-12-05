@@ -1301,6 +1301,19 @@ main .card > .section-title:first-child::before{content:""; flex:none; width:4px
 .bday-av img{width:100%; height:100%; object-fit:cover;}
 .acct-info .bday-av{display:flex; margin:0; font-size:16px; color:var(--teal-deep);}
 .acct-info .acct-bday-label{display:block; margin:0; font-size:12px;}
+.del-note{display:block; margin-top:6px; padding:8px 10px; border-radius:10px; background:var(--paper); border-inline-start:3px solid var(--amber); font-size:13px; line-height:1.4; overflow-wrap:anywhere;}
+
+/* question icons */
+.q-ico{--tone:#4b5563; flex:none; width:32px; height:32px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center;
+  color:var(--tone); background:color-mix(in srgb, var(--tone) 14%, transparent);}
+.q-ico svg{width:18px; height:18px;}
+.q-ico.q-lg{width:40px; height:40px; border-radius:12px;} .q-ico.q-lg svg{width:23px; height:23px;}
+.t-amber{--tone:#C77700;} .t-yellow{--tone:#B8860B;} .t-green{--tone:#3E8E41;} .t-orange{--tone:#E0662B;}
+.t-brown{--tone:#9A6233;} .t-blue{--tone:#2F6FD0;} .t-teal{--tone:#14917F;} .t-purple{--tone:#8A4FD0;}
+.check-row-label{display:flex; align-items:center; gap:10px;}
+.cat-head h3, .req-block-head h3{display:flex; align-items:center; gap:12px;}
+[data-dr-reason]{border-radius:14px !important; padding:10px 14px !important; min-height:0 !important; line-height:1.35;}
+[data-dr-reason].sel{border-color:var(--teal) !important; background:var(--teal-tint) !important; box-shadow:inset 0 0 0 1px var(--teal) !important; color:var(--ink) !important;}
 </style>
 </head>
 <body>
@@ -1316,7 +1329,7 @@ main .card > .section-title:first-child::before{content:""; flex:none; width:4px
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v54</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v55</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1441,7 +1454,7 @@ en:{
   delReqSoldH:"Nothing of this item is left in the store, customers bought it all.",
   delReqDiscount:"Sold on discount", delReqDiscountH:"We put it on offer or half price and it sold out.",
   delReqReturned:"Returned to the supplier", delReqReturnedH:"The supplier took it back (return or exchange).",
-  delReqOther:"Other reason", delReqOtherH:"None of the above — tell the manager in person why.", delReqGone:"We no longer carry it", delReqGoneH:"We stopped selling this item (not available anymore).", delReqMistake:"Added by mistake / duplicate", delReqMistakeH:"The item was scanned wrong, or it is entered twice.",
+  delReqOther:"Other reason", delReqOtherH:"None of the above — write the reason below.", delReqNoteLabel:"Write the reason", delReqNotePh:"Example: the product was damaged in the fridge", delReqNoteNeed:"Please write the reason first", delReqGone:"We no longer carry it", delReqGoneH:"We stopped selling this item (not available anymore).", delReqMistake:"Added by mistake / duplicate", delReqMistakeH:"The item was scanned wrong, or it is entered twice.",
   delReqSend:"Send request", delReqSent:"Request sent to the manager.", delReqPick:"Please pick a reason.",
   delReqPending:"Deletion requested", delReqBy:"by", delReqWaiting:"waiting for the manager's approval",
   delReqCardTitle:"Deletion requests", delReqApprove:"Approve & delete", delReqReject:"Reject", delReqRejectConfirm:"Reject this request? The item stays.",
@@ -1830,7 +1843,7 @@ ar:{
   delReqSoldH:"ما بقي منه شي بالمحل، الزباين اشتروه كله.",
   delReqDiscount:"انباع بخصم / عرض", delReqDiscountH:"حطيناه عرض أو نص السعر وخلص.",
   delReqReturned:"رجع للمورّد", delReqReturnedH:"المورّد أخده مرتجع أو بدّله.",
-  delReqOther:"سبب تاني", delReqOtherH:"ولا وحد من الأسباب فوق — احكي للمدير شو السبب.", delReqGone:"ما عاد نبيعه", delReqGoneH:"وقفنا نبيع هالصنف (ما عاد موجود عنا).", delReqMistake:"انضاف بالغلط / مكرر", delReqMistakeH:"انعمل له سكان غلط، أو مسجّل مرتين.",
+  delReqOther:"سبب تاني", delReqOtherH:"ولا وحد من الأسباب فوق — اكتب السبب تحت.", delReqNoteLabel:"اكتب السبب", delReqNotePh:"مثال: المنتج انكسر بالبراد", delReqNoteNeed:"اكتب السبب أول", delReqGone:"ما عاد نبيعه", delReqGoneH:"وقفنا نبيع هالصنف (ما عاد موجود عنا).", delReqMistake:"انضاف بالغلط / مكرر", delReqMistakeH:"انعمل له سكان غلط، أو مسجّل مرتين.",
   delReqSend:"إرسال الطلب", delReqSent:"انبعت الطلب للمدير.", delReqPick:"يرجى اختيار السبب.",
   delReqPending:"مطلوب حذفه", delReqBy:"من", delReqWaiting:"بانتظار موافقة المدير",
   delReqCardTitle:"طلبات الحذف", delReqApprove:"موافقة وحذف", delReqReject:"رفض", delReqRejectConfirm:"رفض هالطلب؟ الصنف بيضل.",
@@ -2354,6 +2367,26 @@ function mergeForeignDraft(f, draft, role){
     changed = true;
   });
   return changed;
+}
+
+/* ---------- Question icons (visual cues next to checklist rows and area headings) ---------- */
+var Q_ICON = {
+  chicken:['amber','<path d="M15 4c3.5-.5 6 3 4.5 6.2-1 2-3 3-5 2.8L10.5 17a2.5 2.5 0 1 1-3.5-3.5l4-4C10.8 7.5 12 5 15 4z"/>'],
+  cheese:['yellow','<path d="M3 18l18-7V5L3 12z"/><path d="M3 12v6h18v-7"/><circle cx="14" cy="14" r="1"/><circle cx="8" cy="15.5" r=".9"/>'],
+  olives:['green','<ellipse cx="12" cy="13.5" rx="5.5" ry="7"/><circle cx="12" cy="13.5" r="1.8"/><path d="M12 6.5c0-2 1-3.5 3.5-3.5"/>'],
+  eggs:['orange','<path d="M12 3c3.5 0 6 6 6 10a6 6 0 0 1-12 0c0-4 2.5-10 6-10z"/>'],
+  breadSelfService:['brown','<path d="M4 11a4 4 0 0 1 3-6h10a4 4 0 0 1 3 6v8H4z"/><path d="M9 11v3M13 11v3M17 11v3"/>'],
+  arranged:['blue','<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>'],
+  clean:['teal','<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4"/>'],
+  boxes:['brown','<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'],
+  bags:['purple','<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'],
+  shaved:['teal','<circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.5 2.5 2 4 2s3-.5 4-2M9 9.5h.01M15 9.5h.01"/>'],
+  hair:['purple','<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/>'],
+  uniform:['blue','<path d="M8 3L3 6l2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/>']
+};
+function qIco(key, big){
+  var d = Q_ICON[key]; if(!d) return "";
+  return '<span class="q-ico t-'+d[0]+(big ? ' q-lg' : '')+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d[1]+'</svg></span>';
 }
 var COUNTER_ITEMS = [
   {key:"shaved", labelKey:"counterShaved"},
@@ -3291,7 +3324,7 @@ function reqPhotoBlock(key, role){
     var rows = REQUIRED_CHECKLIST_ITEMS.map(function(item){
       var val = cl[item.key];
       return '<div class="check-row">' +
-        '<span class="check-row-label">'+t(item.labelKey)+'</span>' +
+        '<span class="check-row-label">'+qIco(item.key)+'<span>'+t(item.labelKey)+'</span></span>' +
         '<div class="chip-row" style="gap:6px;">' +
           '<button type="button" class="chip chip-yn chip-ok'+(val===true?" sel":"")+'" data-reqcheck="'+role+'|'+key+'|'+item.key+'|yes">'+t("yesLabel")+'</button>' +
           '<button type="button" class="chip chip-yn chip-issue'+(val===false?" sel":"")+'" data-reqcheck="'+role+'|'+key+'|'+item.key+'|no">'+t("noLabel")+'</button>' +
@@ -3305,7 +3338,7 @@ function reqPhotoBlock(key, role){
   }
   return '' +
   '<div class="req-block" data-req="'+key+'">' +
-    '<div class="req-block-head"><h3>'+t(key)+'</h3><span class="req-tag">'+t("requiredTag")+'</span></div>' +
+    '<div class="req-block-head"><h3>'+qIco(key, true)+'<span>'+t(key)+'</span></h3><span class="req-tag">'+t("requiredTag")+'</span></div>' +
     body +
     noteHtml +
   '</div>';
@@ -3332,7 +3365,7 @@ function catBlock(key, titleKey, subKey, f){
 
   return '' +
   '<div class="cat" data-cat="'+key+'">' +
-    '<div class="cat-head"><h3>'+t(titleKey)+'</h3></div>' +
+    '<div class="cat-head"><h3>'+qIco(key, true)+'<span>'+t(titleKey)+'</span></h3></div>' +
     '<p class="section-sub" style="margin-bottom:10px;">'+t(subKey)+'</p>' +
     '<div class="chip-row">' +
       '<button type="button" class="chip chip-ok'+okSel+'" data-cat-status="'+key+':ok">'+t("statusOk")+'</button>' +
@@ -3523,7 +3556,7 @@ function renderForm(){
         '<div class="field"><label>'+t("counterName")+'</label><input type="text" data-counter-name="'+i+'" value="'+esc(r.name)+'"'+(canCounter?'':' disabled')+'></div>' +
         '<div class="check-list">' +
         COUNTER_ITEMS.map(function(it){
-          return '<div class="check-row"><span class="check-row-label">'+t(it.labelKey)+'</span>'+yn(it.key)+'</div>';
+          return '<div class="check-row"><span class="check-row-label">'+qIco(it.key)+'<span>'+t(it.labelKey)+'</span></span>'+yn(it.key)+'</div>';
         }).join("") +
         '</div>' +
         (counterRowHasNo(r) ? '<div class="field" style="margin-top:10px;"><label>'+t("counterNoteLabel")+'</label><textarea data-counter-note="'+i+'"'+(canCounter?'':' disabled')+'>'+esc(r.note)+'</textarea></div>' : '') +
@@ -4498,7 +4531,7 @@ function logCard(l){
               var v = checklist[item.key];
               var tag = v === true ? '<span class="badge badge-approved">'+t("yesLabel")+'</span>' :
                         v === false ? '<span class="badge badge-issues">'+t("noLabel")+'</span>' : "";
-              return '<div class="check-row"><span class="check-row-label">'+t(item.labelKey)+'</span>'+tag+'</div>';
+              return '<div class="check-row"><span class="check-row-label">'+qIco(item.key)+'<span>'+t(item.labelKey)+'</span></span>'+tag+'</div>';
             }).join("") +
           '</div>';
         }
@@ -7272,7 +7305,7 @@ var DEL_REASONS = [
 function isSupervisorUser(){ return !!(S.currentUser && S.currentUser.role === "supervisor"); }
 function delReasonLabel(id){ var r = DEL_REASONS.filter(function(x){ return x.id === id; })[0]; return r ? t(r.labelKey) : (id || "—"); }
 function openDelReqModal(id){
-  S.delReq = {id:id, reason:""};
+  S.delReq = {id:id, reason:"", note:""};
   renderDelReqModal();
 }
 function closeDelReqModal(){ S.delReq = null; document.getElementById("modalHost").innerHTML = ""; }
@@ -7286,20 +7319,29 @@ function renderDelReqModal(){
     '<div class="check-list">' + DEL_REASONS.map(function(r){
       return '<button type="button" class="chip'+(S.delReq.reason===r.id?" sel":"")+'" data-dr-reason="'+r.id+'" style="display:block; width:100%; text-align:start; margin-bottom:8px;"><b style="display:block;">'+t(r.labelKey)+'</b><span style="display:block; font-size:12px; font-weight:400; opacity:.75; margin-top:2px; white-space:normal;">'+t(r.hintKey)+'</span></button>';
     }).join("") + '</div>' +
+    (S.delReq.reason === "other" ? '<div class="field" style="margin-top:4px;"><label for="drNote">'+t("delReqNoteLabel")+'</label>' +
+      '<textarea id="drNote" rows="3" maxlength="300" placeholder="'+esc(t("delReqNotePh"))+'">'+esc(S.delReq.note || "")+'</textarea></div>' : '') +
     '<button type="button" class="btn btn-primary" id="drSend" style="margin-top:6px;">'+t("delReqSend")+'</button>' +
   '</div></div>';
   document.getElementById("drClose").onclick = closeDelReqModal;
   document.getElementById("drOverlay").onclick = function(e){ if(e.target.id === "drOverlay") closeDelReqModal(); };
   Array.prototype.forEach.call(host.querySelectorAll("[data-dr-reason]"), function(b){
-    b.onclick = function(){ S.delReq.reason = this.getAttribute("data-dr-reason"); renderDelReqModal(); };
+    b.onclick = function(){ S.delReq.reason = this.getAttribute("data-dr-reason"); S.delReq.focusNote = (S.delReq.reason === "other"); renderDelReqModal(); };
   });
+  var noteEl = document.getElementById("drNote");
+  if(noteEl){ noteEl.oninput = function(){ S.delReq.note = this.value; }; if(S.delReq.focusNote){ S.delReq.focusNote = false; noteEl.focus(); } }
   document.getElementById("drSend").onclick = function(){
     if(!S.delReq.reason){ toast(t("delReqPick")); return; }
+    var note = (S.delReq.reason === "other") ? String(S.delReq.note || "").trim().slice(0, 300) : "";
+    if(S.delReq.reason === "other" && !note){ toast(t("delReqNoteNeed")); if(noteEl) noteEl.focus(); return; }
     var u = S.currentUser, id = S.delReq.id, reason = S.delReq.reason, nowIso = new Date().toISOString();
+    var req = {reason:reason, by:{userId:u.id, fullName:u.fullName}, at:nowIso};
+    var hist = {action:"delete_requested", reason:reason, userId:u.id, username:u.username||"", fullName:u.fullName, at:nowIso};
+    if(note){ req.note = note; hist.note = note; }
     S.db.doc("expiry_items/"+id).update({
-      deleteRequest: {reason:reason, by:{userId:u.id, fullName:u.fullName}, at:nowIso},
+      deleteRequest: req,
       deleteRequestPending: true,
-      history: firebase.firestore.FieldValue.arrayUnion({action:"delete_requested", reason:reason, userId:u.id, username:u.username||"", fullName:u.fullName, at:nowIso})
+      history: firebase.firestore.FieldValue.arrayUnion(hist)
     }).then(function(){ closeDelReqModal(); toast(t("delReqSent")); }).catch(function(err){ console.error("Delete request failed:", err); toast(t("connError")); });
   };
 }
@@ -7328,6 +7370,7 @@ function delReqCardHtml(){
         '<div style="flex:1; min-width:0;"><b style="font-size:13px; display:block;">'+esc(l.productName)+'</b>' +
           '<span class="hint">'+esc(companyName(l.company))+' · '+esc(l.qty)+'</span>' +
           '<span class="hint" style="display:block;">'+esc(delReasonLabel(r.reason))+'</span>' +
+          (r.note ? '<span class="del-note">'+esc(r.note)+'</span>' : '') +
           '<span class="hint" style="display:block;">'+t("delReqBy")+' '+esc((r.by||{}).fullName||"—")+' · '+fmtDateTime(r.at)+'</span>' +
           '<div style="display:flex; gap:8px; margin-top:8px;">' +
             '<button type="button" class="btn btn-danger" data-dr-approve="'+l.id+'" style="flex:1;">'+t("delReqApprove")+'</button>' +
@@ -7369,7 +7412,7 @@ function trackedItemCard(l, inAlerts){
     body += '<div class="log-cat"><div class="log-cat-head"><b>'+t("historyTitle")+'</b></div>';
     (l.history||[]).forEach(function(h){
       var actionLabel = h.action === "created" ? t("historyCreated") : h.action === "deleted" ? t("historyDeleted") :
-        h.action === "delete_requested" ? (t("historyDelReq")+" — "+delReasonLabel(h.reason)) : h.action === "delete_rejected" ? t("historyDelRejected") :
+        h.action === "delete_requested" ? (t("historyDelReq")+" — "+delReasonLabel(h.reason)+(h.note ? ": "+h.note : "")) : h.action === "delete_rejected" ? t("historyDelRejected") :
         h.action === "category_changed" ? (t("historyCategoryChanged")+" "+deptLabel(h.category)) :
         (t("historyQtyUpdate")+" "+h.qty);
       body += '<p class="log-note">'+actionLabel+' — '+esc(h.fullName||h.username||"—")+' · '+fmtDateTime(h.at)+'</p>';
@@ -7388,7 +7431,7 @@ function trackedItemCard(l, inAlerts){
     }
 
     if(l.deleteRequest){
-      body += '<p class="hint" style="margin-top:10px; color:var(--red);">'+t("delReqPending")+' — '+esc(delReasonLabel(l.deleteRequest.reason))+' ('+t("delReqBy")+' '+esc((l.deleteRequest.by||{}).fullName||"—")+') · '+t("delReqWaiting")+'</p>';
+      body += '<p class="hint" style="margin-top:10px; color:var(--red);">'+t("delReqPending")+' — '+esc(delReasonLabel(l.deleteRequest.reason))+(l.deleteRequest.note ? ': “'+esc(l.deleteRequest.note)+'”' : '')+' ('+t("delReqBy")+' '+esc((l.deleteRequest.by||{}).fullName||"—")+') · '+t("delReqWaiting")+'</p>';
     } else if(isSupervisorUser()){
       body += '<button type="button" class="btn btn-secondary" data-delreq-new="'+l.id+'" style="margin-top:10px;">'+t("delReqBtn")+'</button>';
     }
