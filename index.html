@@ -1486,6 +1486,27 @@ body .hs-slide .card, :root[data-theme="dark"] .hs-slide .card{background:transp
 .hs-bstack .bday-ph{width:60px; height:60px;}
 .hs-bline{font-style:normal; font-size:13.5px; font-weight:800; color:#B3261E; margin-top:2px;}
 @media (prefers-reduced-motion:reduce){.hs-slide.from-next,.hs-slide.from-prev,.hs-slide .hs-art{animation:none !important;}}
+
+/* ===== Clear departments ===== */
+.cb-card{background:linear-gradient(135deg,#FFF3D0,#FFE1D2 70%,#FFD3DC); color:#3a1608; border-radius:var(--r-card); padding:14px 14px 10px; margin-bottom:12px; box-shadow:0 14px 28px -20px rgba(180,60,40,.7); position:relative; overflow:hidden;}
+.cb-head{display:flex; align-items:center; gap:12px; margin-bottom:8px;}
+.cb-head b{display:block; font-size:16px; font-weight:800;} .cb-head small{display:block; font-size:12px; opacity:.75; line-height:1.35;}
+.cb-trophy{flex:none; width:44px; height:44px; border-radius:14px; background:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; box-shadow:0 6px 14px -8px rgba(0,0,0,.4); animation:ico-bounce .7s cubic-bezier(.2,1.4,.4,1);}
+.cb-row{display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid rgba(58,22,8,.12);}
+.cb-ph{width:46px; height:46px; margin:0; flex:none;}
+.cb-info{min-width:0; flex:1;} .cb-info b{display:block; font-size:14.5px; font-weight:780;} .cb-info span{display:block; font-size:12px; opacity:.75; line-height:1.3;}
+.cb-ok{font-size:12px; font-weight:800; color:#1B6B2F; background:rgba(67,160,71,.18); padding:5px 10px; border-radius:999px; white-space:nowrap;}
+.cb-open{font-size:12px; font-weight:800; color:#8A4B00; background:rgba(249,168,37,.28); padding:5px 10px; border-radius:999px; white-space:nowrap;}
+.cb-need{margin-top:8px; padding-top:6px;} .cb-need small{font-size:12px; font-weight:750; opacity:.7;}
+.cb-own{margin-top:6px; padding:8px 10px; border-radius:12px; background:rgba(255,255,255,.6); font-size:13px; font-weight:650;}
+#cbCelebrate{position:fixed; inset:0; z-index:10000; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:24px;}
+#cbCelebrate .cb-pop{position:relative; background:linear-gradient(135deg,#FFF3D0,#FFD3DC); color:#3a1608; border-radius:26px; padding:26px 22px 20px; text-align:center; max-width:340px; width:100%; animation:hs-pop .6s cubic-bezier(.2,1.3,.4,1);}
+#cbCelebrate .cb-big{display:inline-block; width:92px; height:92px; margin:0 0 10px;}
+#cbCelebrate h3{margin:0 0 6px; font-size:20px; font-weight:800;} #cbCelebrate p{margin:0 0 16px; font-size:14px; opacity:.85; line-height:1.4;}
+.cb-conf{position:absolute; inset:0; overflow:hidden; pointer-events:none;}
+.cb-conf i{position:absolute; top:-12px; width:9px; height:14px; border-radius:2px; animation:cb-fall 2.6s linear infinite;}
+@keyframes cb-fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.cb-conf i,.cb-trophy{animation:none;}}
 </style>
 </head>
 <body>
@@ -1501,7 +1522,7 @@ body .hs-slide .card, :root[data-theme="dark"] .hs-slide .card{background:transp
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v65</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v66</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1745,6 +1766,7 @@ en:{
   photoRateLimited:"Too many photos uploading at once right now. Wait about a minute, then tap ↻ to try again.",
   sigRateLimited:"Too many photos uploading at once right now. Wait about a minute, then tap Submit again.",
   shelfZ1:"Food zone shelves", shelfZ2:"Non-food zone shelves", shelfZ3:"Juice fridge", shelfExtra:"Optional close-up (a problem or detail)", camTipShelf:"Whole shelf in frame · about 1.5 m away · straight on · hold steady", camBlur:"Blurry. Hold the phone steady and shoot again.", camDark:"Too dark. Move to better light and shoot again.", camBright:"Too bright. Change the angle and shoot again.", camMaxShelf:"Maximum reached — keep only the clearest shots.", shelfCountLbl:"%d photos · at least %m, up to %x", shelfMinErr:"Photograph the shelves with at least %m clear photos (food zone, non-food zone, juice fridge).",
+  cbTitle:"Clear departments", cbSub:"Nothing under a month left — discounted, followed up and sold.", cbClear:"Nothing under a month", cbNeed:"Needs a push", cbOpen:"%d under a month", cbYours:"Your department has %d items under a month — discount them, follow up, and sell them.", cbCongrats:"Your department is clear!", cbCongratsSub:"Nothing left under a month. That is real follow-through.", cbOk:"Thanks",
   camGallery:"Gallery", camShoot:"Take photo", camDone:"Done", camTaken:"taken", camUnavailable:"The camera couldn't open inside the app. Allow camera access, or use the phone camera.", camUsePhone:"Use phone camera",
   reqPhotosBlocked:"Photo upload needs edit access on this device, so these required photos can't be captured here. Ask an editor to submit this handover, or open it from a device with edit access.",
   deptHandoverLabel:"Shift Handover", deptMerchLabel:"Merchandising",
@@ -2141,6 +2163,7 @@ ar:{
   photoRateLimited:"في ضغط كبير على رفع الصور هلأ (كتير صور عم ترفع بنفس الوقت). انتظر دقيقة تقريباً وبعدين اضغط ↻.",
   sigRateLimited:"في ضغط كبير على رفع الصور هلأ (كتير صور عم ترفع بنفس الوقت). انتظر دقيقة تقريباً وبعدين اضغط إرسال.",
   shelfZ1:"رفوف منطقة الفود", shelfZ2:"رفوف منطقة النون فود", shelfZ3:"براد العصير", shelfExtra:"صورة إضافية اختيارية (مشكلة أو تفصيل)", camTipShelf:"الرف كله بالإطار · من حوالي متر ونص · مستقيم · ثبّت الموبايل", camBlur:"الصورة مهزوزة. ثبّت الموبايل وصوّر تاني.", camDark:"الإضاءة ضعيفة. قرّب من ضو وصوّر تاني.", camBright:"الصورة محروقة من الضو. غيّر الزاوية وصوّر تاني.", camMaxShelf:"وصلت الحد الأقصى — خلّي أوضح الصور بس.", shelfCountLbl:"%d صور · على الأقل %m وأكتر شي %x", shelfMinErr:"صوّر الرفوف بـ%m صور واضحة على الأقل (منطقة الفود، النون فود، براد العصير).",
+  cbTitle:"أقسام نضيفة", cbSub:"ما بقي شي أقل من شهر — انعمل عليه خصم وانتابع وانباع.", cbClear:"ما في شي أقل من شهر", cbNeed:"بدها متابعة", cbOpen:"%d أقل من شهر", cbYours:"بقسمك %d أغراض أقل من شهر — اعمل عليهم خصم وتابعهم لحد ما ينباعوا.", cbCongrats:"قسمك نضيف!", cbCongratsSub:"ما بقي عندك شي أقل من شهر. هيدي متابعة حقيقية.", cbOk:"يسلموا",
   camGallery:"المعرض", camShoot:"التقاط", camDone:"تم", camTaken:"صور", camUnavailable:"لم تفتح الكاميرا داخل التطبيق. اسمح باستخدام الكاميرا، أو استعمل كاميرا التلفون.", camUsePhone:"كاميرا التلفون",
   reqPhotosBlocked:"رفع الصور يتطلب صلاحية تعديل على هذا الجهاز، لذا لا يمكن التقاط هذه الصور الإلزامية من هنا. اطلب من شخص لديه صلاحية تعديل إرسال هذا التسليم، أو افتحه من جهاز لديه صلاحية تعديل.",
   deptHandoverLabel:"تسليم الوردية", deptMerchLabel:"المارشندايزينج",
@@ -6917,6 +6940,7 @@ function subscribeTrackedItems(){
   S.db.collection("expiry_items").orderBy("expiryDate","asc").limit(500).onSnapshot(function(snap){
     S.trackedItems = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data() || {}); });
     S.trackedItemsLoaded = true;
+    cbCheckCelebrate();
     if(S.appMode === "expiry" && S.view === "dashboard") renderTrackedDashboard();
   }, function(){ S.trackedItemsLoaded = true; subRetry("items"); });
 }
@@ -7576,7 +7600,7 @@ function complianceReport(periodDays){
 
 function renderTrackedDashboard(){
   ensureSubs();
-  var html = expirySummaryHtml() + delReqCardHtml() + pullsCardHtml();
+  var html = expirySummaryHtml() + clearBoardHtml() + delReqCardHtml() + pullsCardHtml();
 
   if(isManagerUser() || isViewerUser()){
     var eList = alertItems();
@@ -7821,6 +7845,59 @@ function expiryBadgeHtml(d){
   var lvl = expiryLevel(d), tag = daysLeftTag(d);
   var label = d < 0 ? t("expAgo").replace("%d", Math.abs(d)) : tag.label;
   return '<span class="badge exp-b lv-'+lvl+'">'+expIcon(lvl)+'<span>'+esc(label)+'</span></span>';
+}
+/* ---------- Clear departments ----------
+   A department (one merchandiser's section in one branch) is "clear" when it has tracked items and none of them is
+   under a month from expiry or still marked as discounted — i.e. everything near the date was discounted, followed up and sold.
+   Worked out only from the live item list, so it needs no new data. */
+var CLEAR_DAYS = 30;
+function cbUnits(){
+  if(!S.usersLoaded) return [];
+  return S.users.filter(function(u){ return u.role === "merchandiser" && !u.disabled && u.department && u.company; }).map(function(u){
+    var items = S.trackedItems.filter(function(l){ return l.company === u.company && l.category === u.department; });
+    var open = items.filter(function(l){ return computeDaysLeft(l.expiryDate) < CLEAR_DAYS || !!itemDiscountKind(l); }).length;
+    return {user:u, total:items.length, open:open, clear:items.length > 0 && open === 0};
+  });
+}
+function cbRow(u, right){
+  return '<div class="cb-row"><span class="bday-ph cb-ph">'+bdayAvatarHtml(u.user)+'</span>' +
+    '<div class="cb-info"><b>'+esc(bdayFirstName(u.user))+'</b><span>'+esc(deptLabel(u.user.department))+' · '+esc(companyName(u.user.company))+'</span></div>'+right+'</div>';
+}
+function clearBoardHtml(){
+  if(!S.trackedItemsLoaded) return "";
+  var units = cbUnits(), me = S.currentUser, mgr = isManagerUser();
+  var myCos = me ? (me.company ? [me.company] : (me.companies || [])) : [];
+  var clear = units.filter(function(u){ return u.clear && (mgr || (me && (u.user.id === me.id || myCos.indexOf(u.user.company) >= 0))); });
+  var need = mgr ? units.filter(function(u){ return u.open > 0; }).sort(function(a,b){ return b.open - a.open; }) : [];
+  var own = (!mgr && me) ? units.filter(function(u){ return u.user.id === me.id && u.open > 0; })[0] : null;
+  if(!clear.length && !need.length && !own) return "";
+  var out = '<div class="cb-card">';
+  if(clear.length){
+    out += '<div class="cb-head"><span class="cb-trophy">🏆</span><div><b>'+t("cbTitle")+'</b><small>'+t("cbSub")+'</small></div></div>' +
+      clear.map(function(u){ return cbRow(u, '<span class="cb-ok">✓ '+t("cbClear")+'</span>'); }).join("");
+  }
+  if(own) out += '<div class="cb-own">'+esc(t("cbYours").replace("%d", own.open))+'</div>';
+  if(need.length) out += '<div class="cb-need"><small>'+t("cbNeed")+'</small>' + need.map(function(u){ return cbRow(u, '<span class="cb-open">'+esc(t("cbOpen").replace("%d", u.open))+'</span>'); }).join("") + '</div>';
+  return out + '</div>';
+}
+/* One-time celebration on the merchandiser's own phone the moment their department becomes clear. */
+function cbCheckCelebrate(){
+  try{
+    var me = S.currentUser; if(!me || me.role !== "merchandiser" || !S.trackedItemsLoaded || !S.usersLoaded) return;
+    var u = cbUnits().filter(function(x){ return x.user.id === me.id; })[0]; if(!u || u.total === 0) return;
+    var key = "fl_clear_" + me.id, prev = localStorage.getItem(key), now = u.clear ? "1" : "0";
+    localStorage.setItem(key, now);
+    if(prev === "0" && now === "1") cbCelebrate(u.user);
+  }catch(e){}
+}
+function cbCelebrate(user){
+  if(document.getElementById("cbCelebrate")) return;
+  var el = document.createElement("div"); el.id = "cbCelebrate";
+  var conf = ""; for(var i = 0; i < 26; i++){ conf += '<i style="left:'+((i*37)%100)+'%; animation-delay:'+((i%9)*0.12)+'s; background:'+["#E11D2E","#F9A825","#1E88E5","#43A047","#8E24AA"][i%5]+'"></i>'; }
+  el.innerHTML = '<div class="cb-conf">'+conf+'</div><div class="cb-pop"><span class="bday-ph cb-big">'+bdayAvatarHtml(user)+'</span><h3>🏆 '+esc(t("cbCongrats"))+'</h3><p>'+esc(t("cbCongratsSub"))+'</p><button type="button" class="btn btn-primary">'+esc(t("cbOk"))+'</button></div>';
+  document.body.appendChild(el);
+  var close = function(){ if(el.parentNode) el.parentNode.removeChild(el); };
+  el.onclick = close; setTimeout(close, 9000);
 }
 function expirySummaryHtml(){
   var list = filteredTrackedItems(); if(!list.length) return "";
@@ -9251,6 +9328,7 @@ function subscribeViewerData(){
   perCompany("expiry_items", function(list){
     S.trackedItems = list.sort(function(a, b){ return String(a.expiryDate || "").localeCompare(String(b.expiryDate || "")); });
     S.trackedItemsLoaded = true;
+    cbCheckCelebrate();
     if(S.appMode === "expiry" && S.view === "dashboard") renderTrackedDashboard();
   });
 }
