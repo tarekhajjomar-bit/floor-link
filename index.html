@@ -1563,6 +1563,9 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
 .idea-chip.seen{background:color-mix(in srgb,var(--amber) 18%,var(--surface)); color:var(--amber);} .idea-chip.adopted{background:color-mix(in srgb,var(--green) 16%,var(--surface)); color:var(--green);}
 .idea-reply{width:100%; margin:4px 0 8px; font:inherit; font-size:14px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:inherit;}
 .idea-acts{display:flex; gap:8px; align-items:center; flex-wrap:wrap;} .idea-acts .btn{width:auto; padding:8px 14px;}
+
+.idea-hdr{position:relative; width:34px; min-width:34px; height:34px; padding:0; border-radius:var(--r-md,10px); border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.06); color:#fff; font-size:16px; line-height:1; cursor:pointer;}
+.idea-hdr[data-n]::after{content:attr(data-n); position:absolute; top:-5px; inset-inline-end:-5px; min-width:17px; height:17px; padding:0 4px; border-radius:9px; background:var(--red); color:#fff; font-size:10.5px; font-weight:700; line-height:17px; text-align:center; box-shadow:0 0 0 2px var(--teal-deep);}
 </style>
 </head>
 <body>
@@ -1578,7 +1581,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v74</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v75</span>
       </div>
     </div>
     <div class="header-controls">
@@ -2918,6 +2921,7 @@ function ensureSubs(){
   if(!S.db || !S.currentUser || isViewerUser()) return;   // viewers use subscribeViewerData()
   var mgr = isManagerUser(), mode = S.appMode, dash = S.view === "dashboard";
   startSub("voice", subscribeVoice);
+  if(S.currentUser.role !== "kitchen") startSub("ideas", subscribeSuggestions);
   if(isManagerUser() && mode === "accounts") startSub("userPrivate", subscribeUserPrivate);
   if(mode === "handover"){
     startSub("sessions", subscribeOpenHandoverSessions);
@@ -4993,8 +4997,24 @@ function subscribeSuggestions(){
     S.suggestions = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data() || {}); })
       .sort(function(a, b){ return String(b.createdAt || "").localeCompare(String(a.createdAt || "")); });
     S.suggestionsLoaded = true;
-    if(!S.ideaModal) ideasRerender();
+    if(S.ideaModal && S.ideaModal.mgr) renderIdeaModal(); else if(!S.ideaModal) ideasRerender();
+    ideaBtnUpdate();
   }, function(){ S.suggestionsLoaded = true; subRetry("ideas"); });
+}
+/* Header button (next to the mic) so the idea box is reachable from every screen, not only the dashboards. */
+function ideaBtnUpdate(){
+  var show = !!(S.currentUser && S.db && !isViewerUser() && S.currentUser.role !== "kitchen" && S.currentUser.approved !== false);
+  var b = document.getElementById("ideaHdrBtn");
+  if(!show){ if(b) b.remove(); return; }
+  if(!b){
+    b = document.createElement("button"); b.type = "button"; b.id = "ideaHdrBtn"; b.className = "idea-hdr"; b.textContent = "💡";
+    b.onclick = function(){ if(isManagerUser()){ S.ideaModal = {mgr:true}; renderIdeaModal(); } else openIdeaModal(); };
+    var slot = document.getElementById("hdrVoiceSlot") || document.querySelector(".header-controls");
+    if(!slot) return; slot.insertBefore(b, slot.firstChild);
+  }
+  b.setAttribute("aria-label", t(isManagerUser() ? "ideaBoxTitle" : "ideaTitle"));
+  var n = isManagerUser() ? (S.suggestions || []).filter(function(x){ return (x.status || "new") === "new"; }).length : 0;
+  if(n) b.setAttribute("data-n", n); else b.removeAttribute("data-n");
 }
 function ideasRerender(){
   if(S.view !== "dashboard") return;
@@ -5006,15 +5026,15 @@ function ideaStatusChip(st){
   var k = st === "adopted" ? "ideaStAdopted" : st === "seen" ? "ideaStSeen" : "ideaStNew";
   return '<span class="idea-chip '+(st || "new")+'">'+(st === "adopted" ? "🌟 " : "")+esc(t(k))+'</span>';
 }
-function ideasCardHtml(){
+function ideasCardHtml(force){
   var u = S.currentUser;
   if(!u || isViewerUser() || u.role === "kitchen") return "";
   var list = S.suggestions || [];
   if(isManagerUser()){
     var nNew = list.filter(function(x){ return (x.status || "new") === "new"; }).length;
-    var h = '<div class="idea-card"><button type="button" class="idea-head" data-idea-toggle="1"><span>💡 <b>'+esc(t("ideaBoxTitle"))+'</b></span>' +
+    var h = '<div class="idea-card"><button type="button" class="idea-head'+(force ? " static" : "")+'"'+(force ? "" : ' data-idea-toggle="1"')+'><span>💡 <b>'+esc(t("ideaBoxTitle"))+'</b></span>' +
       '<span class="idea-count'+(nNew ? " hot" : "")+'">'+(nNew ? nNew+" "+esc(t("ideaNewWord")) : list.length)+'</span></button>';
-    if(S.ideasOpen){
+    if(force || S.ideasOpen){
       if(!list.length) h += '<p class="hint">'+esc(t("ideaNone"))+'</p>';
       list.slice(0, 40).forEach(function(x){
         var st = x.status || "new";
@@ -5044,6 +5064,12 @@ function closeIdeaModal(){ S.ideaModal = null; document.getElementById("modalHos
 function renderIdeaModal(){
   var host = document.getElementById("modalHost"), m = S.ideaModal;
   if(!m){ host.innerHTML = ""; return; }
+  if(m.mgr){
+    host.innerHTML = '<div class="modal-overlay" id="ideaOverlay"><div class="modal-sheet"><div class="modal-head"><h2>💡 '+esc(t("ideaBoxTitle"))+'</h2><button type="button" class="modal-close" id="ideaClose">'+ICONS.close+'</button></div>'+ideasCardHtml(true)+'</div></div>';
+    document.getElementById("ideaClose").onclick = closeIdeaModal;
+    document.getElementById("ideaOverlay").onclick = function(e){ if(e.target.id === "ideaOverlay") closeIdeaModal(); };
+    return;
+  }
   host.innerHTML = '<div class="modal-overlay" id="ideaOverlay"><div class="modal-sheet">' +
     '<div class="modal-head"><h2>💡 '+esc(t("ideaTitle"))+'</h2><button type="button" class="modal-close" id="ideaClose">'+ICONS.close+'</button></div>' +
     '<div class="chip-row" style="margin-bottom:10px;">'+IDEA_CATS.map(function(c){ return '<button type="button" class="chip'+(m.cat === c ? " sel" : "")+'" data-idea-cat="'+c+'">'+esc(t("ideaCat_"+c))+'</button>'; }).join("")+'</div>' +
@@ -7585,6 +7611,7 @@ function voiceAudLabel(aud, person){
   return c ? (S.lang === "ar" ? c.ar : c.en) : aud;
 }
 function renderVoiceUi(){
+  try{ ideaBtnUpdate(); }catch(e){}
   var fab = document.getElementById("voiceFab");
   var show = !!(S.currentUser && S.db && !isViewerUser());
   var mgr = isManagerUser(), n = mgr ? 0 : voiceUnheard().length;
