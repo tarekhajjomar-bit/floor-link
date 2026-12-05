@@ -95,6 +95,8 @@ const N = require("./notify-lib");
 const TZ = "Asia/Beirut";
 const sched = (name, cron, fn) => { exports[name] = onSchedule({ schedule: cron, timeZone: TZ, timeoutSeconds: 300 }, async () => { await fn(); }); };
 sched("expiryCheck", "0 7,16 * * *", N.checkExpiry);
+// Pull / discount requests: first push right away, then a reminder every 30 min until the assignee finishes (every 10 min check).
+sched("expiryPulls", "every 10 minutes", N.checkExpiryPulls);
 sched("merchandiserReminder", "0 10 * * *", N.merchandiserReminder);
 sched("supervisorReminder", "0 20 * * *", N.checkSupervisorReminders);
 sched("expirySummary", "0 21 * * *", N.sendDailyExpirySummary);

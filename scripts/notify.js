@@ -338,7 +338,11 @@ async function merchandiserReminder() {
  *  - just done    → managers and the branch's supervisors are told it was pulled, and by whom.
  *  Runs inside the existing 10-minute "handover" job, so a new request can take up to
  *  ~10-15 minutes to produce the push; the in-app lock itself is instant. */
-const PULL_REMIND_EVERY_MS = 55 * 60 * 1000;
+// The assignee keeps getting a reminder until the pull / discount is done: every 30 minutes,
+// except overnight (Beirut 23:00-07:00) so staff who are off shift aren't woken up.
+const PULL_REMIND_EVERY_MS = 30 * 60 * 1000;
+const beirutHour = () => Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Beirut" }).format(new Date())) % 24;
+const pullQuietHours = () => { const h = beirutHour(); return h >= 23 || h < 7; };
 async function checkExpiryPulls() {
   const now = Date.now();
   const open = await db.collection("expiry_pulls").where("status", "==", "open").get();
@@ -362,7 +366,7 @@ async function checkExpiryPulls() {
       await doc.ref.update({ notifiedCreate: true, lastRemindAt: admin.firestore.Timestamp.now() });
     } else {
       const last = d.lastRemindAt && d.lastRemindAt.toMillis ? d.lastRemindAt.toMillis() : 0;
-      if (now - last >= PULL_REMIND_EVERY_MS) {
+      if (now - last >= PULL_REMIND_EVERY_MS && !pullQuietHours()) {
         const mine = await getTokens({ userId: d.assigneeId });
         await sendToTokens(
           mine, half ? "⏰ لسا ما نفّذت طلب تخفيض الصنف" : "⏰ لسا ما سحبت الصنف",

@@ -324,34 +324,39 @@ async function merchandiserReminder() {
  *  - just done    → managers and the branch's supervisors are told it was pulled, and by whom.
  *  Runs inside the existing 10-minute "handover" job, so a new request can take up to
  *  ~10-15 minutes to produce the push; the in-app lock itself is instant. */
-const PULL_REMIND_EVERY_MS = 55 * 60 * 1000;
+// The assignee keeps getting a reminder until the pull / discount is done: every 30 minutes,
+// except overnight (Beirut 23:00-07:00) so staff who are off shift aren't woken up.
+const PULL_REMIND_EVERY_MS = 30 * 60 * 1000;
+const beirutHour = () => Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Beirut" }).format(new Date())) % 24;
+const pullQuietHours = () => { const h = beirutHour(); return h >= 23 || h < 7; };
 async function checkExpiryPulls() {
   const now = Date.now();
   const open = await db.collection("expiry_pulls").where("status", "==", "open").get();
   for (const doc of open.docs) {
     const d = doc.data();
     const what = `${d.productName || "صنف"} — ${branchName(d.company)}`;
+    const half = d.kind === "half" || d.kind === "cost", cost = d.kind === "cost";
     if (!d.notifiedCreate) {
       const mine = await getTokens({ userId: d.assigneeId });
       const sups = await getTokens({ role: "supervisor", company: d.company });
       await sendToTokens(
-        mine, "🚨 مطلوب سحب صنف من الرف",
-        `${what}${d.note ? "\n" + d.note : ""}\nالتطبيق مقفول لحد ما تسحبه وتصوّر الرف.`,
+        mine, half ? (cost ? "🏷️ مطلوب تنزيل الصنف على الكوست" : "🏷️ مطلوب تخفيض 50% (هاف برايس)") : "🚨 مطلوب سحب صنف من الرف",
+        `${what}${d.note ? "\n" + d.note : ""}\n${half ? "التطبيق مقفول لحد ما " + (cost ? "تنزّله على الكوست" : "تخفّضه") + " وتصوّر " + (d.proofKind === "shelf" ? (cost ? "الصنف على الرف بسعر الكوست." : "الصنف على الرف بنص السعر.") : (cost ? "ورقة Special Offer بسعر الكوست." : "ورقة Special Offer هاف برايس.")) : "التطبيق مقفول لحد ما تسحبه وتصوّر الرف."}`,
         { type: "expiry-pull", id: doc.id }
       );
       await sendToTokens(
-        sups.filter((t) => !mine.includes(t)), "📋 طلب سحب صنف (للعلم)",
+        sups.filter((t) => !mine.includes(t)), half ? (cost ? "📋 طلب تنزيل على الكوست (للعلم)" : "📋 طلب تخفيض 50% (للعلم)") : "📋 طلب سحب صنف (للعلم)",
         `${what}\nالمسؤول: ${d.assigneeName || "—"}${d.note ? "\n" + d.note : ""}`,
         { type: "expiry-pull", id: doc.id }
       );
       await doc.ref.update({ notifiedCreate: true, lastRemindAt: admin.firestore.Timestamp.now() });
     } else {
       const last = d.lastRemindAt && d.lastRemindAt.toMillis ? d.lastRemindAt.toMillis() : 0;
-      if (now - last >= PULL_REMIND_EVERY_MS) {
+      if (now - last >= PULL_REMIND_EVERY_MS && !pullQuietHours()) {
         const mine = await getTokens({ userId: d.assigneeId });
         await sendToTokens(
-          mine, "⏰ لسا ما سحبت الصنف",
-          `${what}\nالتطبيق مقفول لحد ما تسحبه وتصوّر الرف.`,
+          mine, half ? "⏰ لسا ما نفّذت طلب تخفيض الصنف" : "⏰ لسا ما سحبت الصنف",
+          `${what}\nالتطبيق مقفول لحد ما ${half ? "تخفّضه وتصوّر" : "تسحبه وتصوّر الرف"}.`,
           { type: "expiry-pull", id: doc.id }
         );
         await doc.ref.update({ lastRemindAt: admin.firestore.Timestamp.now() });
@@ -367,8 +372,8 @@ async function checkExpiryPulls() {
       ...(await getTokens({ role: "supervisor", company: d.company }))
     ])];
     await sendToTokens(
-      toks, "✅ تم سحب الصنف",
-      `${d.productName || "صنف"} — ${branchName(d.company)}\nسحبه: ${who}`,
+      toks, d.kind === "cost" ? "✅ تم تنزيل الصنف على الكوست" : d.kind === "half" ? "✅ تم تخفيض الصنف 50%" : "✅ تم سحب الصنف",
+      `${d.productName || "صنف"} — ${branchName(d.company)}\n${(d.kind === "half" || d.kind === "cost") ? "نفّذه" : "سحبه"}: ${who}`,
       { type: "expiry-pull-done", id: doc.id }
     );
     await doc.ref.update({ notifiedDone: true });
@@ -429,4 +434,4 @@ async function sendTestNotification() {
   );
 }
 
-module.exports = { sendDailyExpirySummary, checkExpiry, checkSupervisorReminders, merchandiserReminder };
+module.exports = { sendDailyExpirySummary, checkExpiry, checkSupervisorReminders, merchandiserReminder, checkExpiryPulls };
