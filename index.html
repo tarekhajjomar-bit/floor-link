@@ -1554,7 +1554,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v69</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v70</span>
       </div>
     </div>
     <div class="header-controls">
@@ -3695,6 +3695,38 @@ function sigBlock(which, label, personName, ackKey){
   return '<div class="field"><label>'+label+'</label>'+body+'</div>';
 }
 
+/* One screen of a stepped form: illustrated banner + body + Back/Next (last step shows the given submit button). */
+function hsSlideHtml(sl, i, slides, submitHtml){
+  var d = Q_ICON[sl.ico] || ["teal",""];
+  var bl = sl.info ? birthdayCelebrants() : [];
+  var bdayLine = "", artHtml;
+  if(bl.length){
+    var bn = bl.map(bdayFirstName), meIn = bl.some(function(u){ return S.currentUser && u.id === S.currentUser.id; });
+    var bwho = bn.length > 1 ? bn.slice(0,-1).join(S.lang === "ar" ? "، " : ", ") + (S.lang === "ar" ? " و" : " & ") + bn[bn.length-1] : bn[0];
+    bdayLine = '<em class="hs-bline">🎂 ' + esc((bn.length === 1 && meIn) ? t("bdayYours").replace("%s", bwho) : t("bdayOf").replace("%s", bwho)) + '</em>';
+    artHtml = '<div class="hs-bstack" aria-hidden="true">' + bl.slice(0,3).map(function(u){ return '<span class="bday-ph">'+bdayAvatarHtml(u)+'</span>'; }).join("") + '</div>';
+  } else {
+    artHtml = '<div class="hs-art" aria-hidden="true"><i class="hs-dot a"></i><i class="hs-dot b"></i><i class="hs-dot c"></i>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+d[1]+'</svg></div>';
+  }
+  var banner = '<div class="hs-banner t-'+d[0]+(bl.length ? " has-bday" : "")+(sl.status === "ok" ? " st-ok" : sl.status === "issue" ? " st-issue" : "")+(sl.just ? " just" : "")+'">' +
+    artHtml +
+    '<div class="hs-bt"><b'+(sl.info ? ' id="hsInfoT"' : '')+'>'+esc(sl.title)+'</b><span'+(sl.info ? ' id="hsInfoS"' : '')+'>'+esc(sl.sub || "")+'</span>'+bdayLine+'</div>' +
+    '<span class="hs-count">'+(i+1)+'/'+slides.length+'</span></div>';
+  var last = i === slides.length - 1;
+  var nav = '<div class="hs-nav'+(last ? ' hs-last' : '')+'">' +
+    (i > 0 ? '<button type="button" class="btn btn-secondary hs-back" data-hs-step="-1">'+t("hsBack")+'</button>' : '<span></span>') +
+    (!last ? '<button type="button" class="btn btn-primary hs-next" data-hs-step="1">'+t("hsNext")+'</button>' : submitHtml) +
+  '</div>';
+  var wm = '<div class="hs-wm t-'+d[0]+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">'+d[1]+'</svg></div>';
+  return '<section class="hs-slide'+(i === S.hsStep ? " on" : "")+'" data-hs-i="'+i+'">'+wm+banner+'<div class="hs-body">'+sl.html+'</div>'+nav+'</section>';
+}
+function hsBarsHtml(slides){
+  return slides.map(function(sl, i){
+    var st = sl.status === "ok" ? " ok" : sl.status === "issue" ? " bad" : "";
+    return '<button type="button" class="hs-bar'+st+(i < S.hsStep ? " past" : i === S.hsStep ? " cur" : "")+'" data-hs-go="'+i+'" aria-label="'+esc(sl.title)+'"></button>';
+  }).join("");
+}
 function renderForm(){
   document.body.classList.remove("hs-lock");
   ensureSubs();
@@ -3855,6 +3887,7 @@ function renderForm(){
       html:'<div class="card">' + sigBlock("in", t("incomingSig"), f.incomingName) + '</div>'});
   }
 
+  if(S.hsOwner !== "handover"){ S.hsOwner = "handover"; S.hsStep = 0; }
   if(!(S.hsStep >= 0) || S.hsStep >= slides.length) S.hsStep = 0;
   S.hsSlides = slides.map(function(sl){ return sl.key; });
   var _bars = slides.map(function(sl, i){
@@ -3862,30 +3895,7 @@ function renderForm(){
     return '<button type="button" class="hs-bar'+st+(i < S.hsStep ? " past" : i === S.hsStep ? " cur" : "")+'" data-hs-go="'+i+'" aria-label="'+esc(sl.title)+'"></button>';
   }).join("");
   var _slidesHtml = slides.map(function(sl, i){
-    var d = Q_ICON[sl.ico] || ["teal",""];
-    var bl = sl.info ? birthdayCelebrants() : [];
-    var bdayLine = "", artHtml;
-    if(bl.length){
-      var bn = bl.map(bdayFirstName), meIn = bl.some(function(u){ return S.currentUser && u.id === S.currentUser.id; });
-      var bwho = bn.length > 1 ? bn.slice(0,-1).join(S.lang === "ar" ? "، " : ", ") + (S.lang === "ar" ? " و" : " & ") + bn[bn.length-1] : bn[0];
-      bdayLine = '<em class="hs-bline">🎂 ' + esc((bn.length === 1 && meIn) ? t("bdayYours").replace("%s", bwho) : t("bdayOf").replace("%s", bwho)) + '</em>';
-      artHtml = '<div class="hs-bstack" aria-hidden="true">' + bl.slice(0,3).map(function(u){ return '<span class="bday-ph">'+bdayAvatarHtml(u)+'</span>'; }).join("") + '</div>';
-    } else {
-      artHtml = '<div class="hs-art" aria-hidden="true"><i class="hs-dot a"></i><i class="hs-dot b"></i><i class="hs-dot c"></i>' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+d[1]+'</svg></div>';
-    }
-    var banner = '<div class="hs-banner t-'+d[0]+(bl.length ? " has-bday" : "")+(sl.status === "ok" ? " st-ok" : sl.status === "issue" ? " st-issue" : "")+(sl.just ? " just" : "")+'">' +
-      artHtml +
-      '<div class="hs-bt"><b'+(sl.info ? ' id="hsInfoT"' : '')+'>'+esc(sl.title)+'</b><span'+(sl.info ? ' id="hsInfoS"' : '')+'>'+esc(sl.sub || "")+'</span>'+bdayLine+'</div>' +
-      '<span class="hs-count">'+(i+1)+'/'+slides.length+'</span></div>';
-    var last = i === slides.length - 1;
-    var nav = '<div class="hs-nav'+(last ? ' hs-last' : '')+'">' +
-      (i > 0 ? '<button type="button" class="btn btn-secondary hs-back" data-hs-step="-1">'+t("hsBack")+'</button>' : '<span></span>') +
-      (!last ? '<button type="button" class="btn btn-primary hs-next" data-hs-step="1">'+t("hsNext")+'</button>' :
-        '<button type="submit" class="btn btn-primary hs-next" id="submitBtn">'+(f.submitting?t("submitting"):t("submit"))+'</button>') +
-    '</div>';
-    var wm = '<div class="hs-wm t-'+d[0]+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">'+d[1]+'</svg></div>';
-    return '<section class="hs-slide'+(i === S.hsStep ? " on" : "")+'" data-hs-i="'+i+'">'+wm+banner+'<div class="hs-body">'+sl.html+'</div>'+nav+'</section>';
+    return hsSlideHtml(sl, i, slides, '<button type="submit" class="btn btn-primary hs-next" id="submitBtn">'+(f.submitting?t("submitting"):t("submit"))+'</button>');
   }).join("");
   html = _formHead + '<div class="hs-head"><div class="hs-bars">'+_bars+'</div></div><div class="hs-track">'+_slidesHtml+'</div></form>';
 
@@ -3945,8 +3955,12 @@ function hsInfo(f){
   var kind = t("entry" + f.entryType.charAt(0).toUpperCase() + f.entryType.slice(1));
   return {title: who, sub: [companyName(f.company), kind, d, f.time].filter(Boolean).join(" · ")};
 }
+function hsInfoMerch(f){
+  var d = ""; try{ if(f.date){ d = new Date(f.date + "T12:00:00").toLocaleDateString(S.lang === "ar" ? "ar-LB" : "en-GB", {weekday:"short", day:"numeric", month:"short"}); } }catch(e){ d = f.date || ""; }
+  return {title: f.merchName || "—", sub: [companyName(f.company), d, f.time].filter(Boolean).join(" · ")};
+}
 function hsRefreshInfo(){
-  var f = S.form, i = hsInfo(f), a = document.getElementById("hsInfoT"), b = document.getElementById("hsInfoS");
+  var f = S.appMode === "merch" ? S.merchForm : S.form, i = S.appMode === "merch" ? hsInfoMerch(f) : hsInfo(f), a = document.getElementById("hsInfoT"), b = document.getElementById("hsInfoS");
   if(a) a.textContent = i.title; if(b) b.textContent = i.sub;
 }
 function shelfCountHtml(){
@@ -5246,6 +5260,7 @@ function merchSummaryHtml(list){
     tile("expired","mSumIssues",bad,'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>') + '</div>';
 }
 function renderMerchForm(){
+  document.body.classList.remove("hs-lock");
   var f = S.merchForm;
   var companyLocked = S.currentUser && S.currentUser.role === "merchandiser" && S.currentUser.company;
   var companyOpts = COMPANIES.map(function(c){
@@ -5309,69 +5324,60 @@ function renderMerchForm(){
     '</div>';
   }).join("");
 
-  var html = '<form id="merchForm">';
-  html += merchStoryHtml(f);
-  html += '<div class="card">' +
-    '<div class="section-title">'+qIco("merchInfoTitle")+'<span>'+t("merchInfoTitle")+'</span></div>' +
-    '<div class="section-sub">'+t("merchInfoSub")+'</div>' +
-    '<div class="field"><label>'+t("merchNameLabel")+'</label><input type="text" value="'+esc(f.merchName)+'" disabled></div>' +
-    companyField +
-    '<div class="grid-2">' +
-      '<div class="field"><label>'+t("date")+'</label><input type="date" id="m_date" value="'+esc(f.date)+'"></div>' +
-      '<div class="field"><label>'+t("time")+'</label><input type="time" id="m_time" value="'+esc(f.time)+'"></div>' +
-    '</div>' +
-  '</div>';
+  var mslides = [];
+  mslides.push({key:"info", ico:"merchInfoTitle", info:true, title:hsInfoMerch(f).title, sub:hsInfoMerch(f).sub, lb:"merchInfoTitle",
+    html:'<div class="card">' +
+      '<div class="field"><label>'+t("merchNameLabel")+'</label><input type="text" value="'+esc(f.merchName)+'" disabled></div>' +
+      companyField +
+      '<div class="grid-2">' +
+        '<div class="field"><label>'+t("date")+'</label><input type="date" id="m_date" value="'+esc(f.date)+'"></div>' +
+        '<div class="field"><label>'+t("time")+'</label><input type="time" id="m_time" value="'+esc(f.time)+'"></div>' +
+      '</div>' +
+    '</div>'});
+  mslides.push({key:"display", ico:"displayTitle", title:t("displayTitle"), sub:t("displaySub"), lb:"displayTitle", status:f.display.status, just:S.justCat === "mdisplay",
+    html:'<div class="card">' +
+      '<div class="chip-row">' +
+        '<button type="button" class="chip chip-ok'+okSel+'" data-mdisplay-status="ok">'+t("statusOk")+'</button>' +
+        '<button type="button" class="chip chip-issue'+issSel+'" data-mdisplay-status="issue">'+t("statusIssue")+'</button>' +
+      '</div>' +
+      '<div class="field" style="margin-top:10px;"><textarea placeholder="'+t("notesPh")+'" id="m_displayNotes">'+esc(f.display.notes)+'</textarea></div>' +
+      photoSection +
+    '</div>'});
+  mslides.push({key:"order", ico:"orderTitle", title:t("orderTitle"), sub:t("orderSub")+(f.hasOrder && f.orderItems.length ? " · "+f.orderItems.length+" "+t("itemsCountLabel") : ""), lb:"orderTitle",
+    html:'<div class="card">' +
+      '<label class="ack-row"><input type="checkbox" id="m_hasOrder"'+(f.hasOrder?" checked":"")+'><span>'+t("hasOrderLabel")+'</span></label>' +
+      (f.hasOrder ?
+        '<div style="margin-top:14px;">' +
+          '<button type="button" class="quick-fab-btn" id="m_scanItem" style="width:100%; justify-content:center; padding:13px;">'+ICONS.barcode+' '+t("scanItemBtn")+'</button>' +
+          (f.orderItems.length ? '<div style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">'+itemsHtml+'</div>' : '') +
+          '<button type="button" class="link-btn" id="m_addItem" style="margin-top:10px;">'+ICONS.plus+' '+t("addItemBtn")+'</button>' +
+        '</div>'
+      : '') +
+    '</div>'});
+  // Shortages are logged one at a time with the same "Quick shortage" button the supervisors use.
+  mslides.push({key:"shortages", ico:"shortagesTitle", title:t("shortagesTitle"), sub:t("shortagesSub"), lb:"shortagesTitle",
+    html:'<div class="card"><button type="button" class="quick-fab-btn" id="openQuickShortageBtn" style="width:100%; justify-content:center; padding:13px;">'+ICONS.plus+' '+t("quickShortageBtn")+'</button></div>'});
 
-  html += '<div class="card st-card'+(f.display.status === "ok" ? " st-ok" : f.display.status === "issue" ? " st-issue" : "")+(S.justCat === "mdisplay" ? " just" : "")+'">' +
-    '<div class="section-title">'+qIco("displayTitle")+'<span>'+t("displayTitle")+'</span></div>' +
-    '<div class="section-sub">'+t("displaySub")+'</div>' +
-    '<div class="chip-row">' +
-      '<button type="button" class="chip chip-ok'+okSel+'" data-mdisplay-status="ok">'+t("statusOk")+'</button>' +
-      '<button type="button" class="chip chip-issue'+issSel+'" data-mdisplay-status="issue">'+t("statusIssue")+'</button>' +
-    '</div>' +
-    '<div class="field" style="margin-top:10px;"><textarea placeholder="'+t("notesPh")+'" id="m_displayNotes">'+esc(f.display.notes)+'</textarea></div>' +
-    photoSection +
-  '</div>';
-
-  html += '<div class="card">' +
-    '<div style="display:flex; justify-content:space-between; align-items:center;">' +
-      '<div class="section-title" style="margin-bottom:0;">'+qIco("orderTitle")+'<span>'+t("orderTitle")+'</span></div>' +
-      (f.hasOrder && f.orderItems.length ? '<span class="badge badge-neutral">'+f.orderItems.length+' '+t("itemsCountLabel")+'</span>' : '') +
-    '</div>' +
-    '<div class="section-sub">'+t("orderSub")+'</div>' +
-    '<label class="ack-row"><input type="checkbox" id="m_hasOrder"'+(f.hasOrder?" checked":"")+'><span>'+t("hasOrderLabel")+'</span></label>' +
-    (f.hasOrder ?
-      '<div style="margin-top:14px;">' +
-        '<button type="button" class="quick-fab-btn" id="m_scanItem" style="width:100%; justify-content:center; padding:13px;">'+ICONS.barcode+' '+t("scanItemBtn")+'</button>' +
-        (f.orderItems.length ? '<div style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">'+itemsHtml+'</div>' : '') +
-        '<button type="button" class="link-btn" id="m_addItem" style="margin-top:10px;">'+ICONS.plus+' '+t("addItemBtn")+'</button>' +
-      '</div>'
-    : '') +
-  '</div>';
-
-  // Shortages are logged one at a time with the same "Quick shortage"
-  // button the supervisors use — each item lands in the shared
-  // quick_shortages list with a Resolved button, instead of being buried
-  // as one paragraph of free text inside this visit.
-  html += '<div class="card">' +
-    '<div class="section-title">'+qIco("shortagesTitle")+'<span>'+t("shortagesTitle")+'</span></div>' +
-    '<div class="section-sub">'+t("shortagesSub")+'</div>' +
-    '<button type="button" class="quick-fab-btn" id="openQuickShortageBtn" style="width:100%; justify-content:center; padding:13px;">'+ICONS.plus+' '+t("quickShortageBtn")+'</button>' +
-  '</div>';
-
-  html += '<button type="submit" class="btn btn-primary" id="merchSubmitBtn">'+(f.submitting?t("submitting"):t("merchSubmit"))+'</button>';
-  html += '</form>';
+  if(S.hsOwner !== "merch"){ S.hsOwner = "merch"; S.hsStep = 0; }
+  if(!(S.hsStep >= 0) || S.hsStep >= mslides.length) S.hsStep = 0;
+  S.hsSlides = mslides.map(function(sl){ return sl.key; });
+  var html = '<form id="merchForm"><div class="hs-head"><div class="hs-bars">'+hsBarsHtml(mslides)+'</div></div><div class="hs-track">' +
+    mslides.map(function(sl, i){ return hsSlideHtml(sl, i, mslides, '<button type="submit" class="btn btn-primary hs-next" id="merchSubmitBtn">'+(f.submitting?t("submitting"):t("merchSubmit"))+'</button>'); }).join("") +
+    '</div></form>';
 
   document.getElementById("main").innerHTML = html;
   wireMerchForm();
+  wireSlides();
+  document.body.classList.add("hs-lock");
+  hsFit(); setTimeout(hsFit, 250);
 }
 
 function wireMerchForm(){
   var f = S.merchForm;
   var mCompanySel = document.getElementById("m_company");
-  if(mCompanySel) mCompanySel.onchange = function(){ f.company = this.value; applyBrand(f.company); };
-  document.getElementById("m_date").onchange = function(){ f.date = this.value; };
-  document.getElementById("m_time").onchange = function(){ f.time = this.value; };
+  if(mCompanySel) mCompanySel.onchange = function(){ f.company = this.value; applyBrand(f.company); hsRefreshInfo(); };
+  document.getElementById("m_date").onchange = function(){ f.date = this.value; hsRefreshInfo(); };
+  document.getElementById("m_time").onchange = function(){ f.time = this.value; hsRefreshInfo(); };
   document.getElementById("m_displayNotes").oninput = function(){ f.display.notes = this.value; };
   document.getElementById("m_hasOrder").onchange = function(){ f.hasOrder = this.checked; renderMerchForm(); };
   var qsBtn = document.getElementById("openQuickShortageBtn");
