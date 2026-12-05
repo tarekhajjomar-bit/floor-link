@@ -158,9 +158,12 @@ service cloud.firestore {
 
     // ---------------- suggestions (idea box, Dec 2026) ----------------
     // Staff send ideas to the manager; each person reads only their own. The manager reads all,
-    // marks them seen / adopted, replies and deletes.
+    // marks them seen / adopted / worked / best of the quarter, replies and deletes.
+    // Ideas marked worked or best are visible to all staff (the hall of fame).
     match /suggestions/{id} {
-      allow read: if isManager() || (isStaff() && !isViewer() && resource.data.byId == request.auth.uid);
+      allow read: if isManager()
+                  || (isStaff() && !isViewer()
+                      && (resource.data.byId == request.auth.uid || resource.data.status in ['worked', 'rewarded']));
       allow create: if canWrite()
                     && request.resource.data.byId == request.auth.uid
                     && request.resource.data.status == 'new'

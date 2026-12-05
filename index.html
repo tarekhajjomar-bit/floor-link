@@ -1577,6 +1577,10 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
 .idea-ex-h{margin:12px 0 6px; font-size:13px; font-weight:700; color:var(--ink-soft);}
 .idea-ex{display:block; width:100%; text-align:start; margin:0 0 6px; padding:10px 12px; border-radius:12px; border:1px dashed var(--line); background:var(--paper-2); color:inherit; font:inherit; font-size:13.5px; line-height:1.4; cursor:pointer;}
 .idea-exs{max-height:34vh; overflow:auto; margin-bottom:10px;}
+
+.idea-board{margin-top:14px; padding-top:12px; border-top:1px solid var(--line);} .idea-board-i{margin-top:8px; padding:8px 10px; border-radius:12px; background:var(--paper-2);}
+.idea-board-i .idea-text{margin:4px 0 2px;} .idea-by{font-size:12.5px; color:var(--ink-soft);} .idea-q{font-size:11.5px; color:var(--ink-soft); font-weight:700;}
+.idea-chip.worked{background:color-mix(in srgb,var(--green) 16%,var(--surface)); color:var(--green);}
 </style>
 </head>
 <body>
@@ -1592,7 +1596,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v77</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v78</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1785,7 +1789,7 @@ en:{
   pendingBadge:"Pending", approvedBadge:"Approved", issuesBadge:"Issues flagged", reviewedBadge:"Approved",
   viewDetails:"Details", hideDetails:"Hide",
   markReviewed:"Approve", reviewed:"Approved by manager",
-  ideaTitle:"Got an idea?", ideaSub:"Something that would make the work easier or the shop better — tell the manager. Good ideas get adopted and thanked.", ideaBtn:"Send an idea", ideaPh:"Write your idea in a few lines…", ideaSend:"Send to the manager", ideaSent:"Thank you! Your idea was sent.", ideaCat_shelves:"Shelves", ideaCat_customers:"Customers", ideaCat_team:"Team & work", ideaCat_other:"Other", ideaStNew:"Sent", ideaStSeen:"Seen", ideaStAdopted:"Adopted — thank you!", ideaStRewarded:"It worked — reward earned!", ideaRewardTitle:"Your idea works? You win a reward!", ideaRewardText:"If your idea is put into action and succeeds for the shop: 1 day off or 1 extra paid day.", ideaWorked:"It worked — reward", ideaExTitle:"Not sure what to write? Tap an example to start from it:", ideaMgrReply:"Manager", ideaBoxTitle:"Ideas box", ideaNewWord:"new", ideaNone:"No ideas yet.", ideaAdopt:"Adopt", ideaMarkSeen:"Mark seen", ideaReplyPh:"Short reply or thanks (the employee will see it)…", ideaDelConfirm:"Delete this idea?",
+  ideaTitle:"Got an idea?", ideaSub:"Something that would make the work easier or the shop better — tell the manager. Good ideas get adopted and thanked.", ideaBtn:"Send an idea", ideaPh:"Write your idea in a few lines…", ideaSend:"Send to the manager", ideaSent:"Thank you! Your idea was sent.", ideaCat_shelves:"Shelves", ideaCat_customers:"Customers", ideaCat_team:"Team & work", ideaCat_other:"Other", ideaStNew:"Sent", ideaStSeen:"Seen", ideaStAdopted:"Adopted — thank you!", ideaStRewarded:"Best idea of the quarter!", ideaRewardTitle:"Best idea of the quarter wins a reward!", ideaRewardText:"Every adopted idea gets a thank-you. The best idea that was put into action and worked each quarter wins 1 day off or 1 extra paid day.", ideaStWorked:"It worked!", ideaWorkedBtn:"It worked", ideaBest:"Best idea of the quarter", ideaBoardTitle:"Hall of fame — ideas that worked", ideaExTitle:"Not sure what to write? Tap an example to start from it:", ideaMgrReply:"Manager", ideaBoxTitle:"Ideas box", ideaNewWord:"new", ideaNone:"No ideas yet.", ideaAdopt:"Adopt", ideaMarkSeen:"Mark seen", ideaReplyPh:"Short reply or thanks (the employee will see it)…", ideaDelConfirm:"Delete this idea?",
   mgrNotePh:"Write what to fix or keep doing — they'll see it on their next handover…", mgrNoteLbl:"Note for the team", mnTitle:"Note from the manager", mnSub:"On your handover", mnGotIt:"Got it — I'll sort it",
   saveNote:"Save note",
   photos:"Photos",
@@ -2185,7 +2189,7 @@ ar:{
   pendingBadge:"قيد الانتظار", approvedBadge:"مكتمل", issuesBadge:"مشاكل موسومة", reviewedBadge:"تمت الموافقة",
   viewDetails:"التفاصيل", hideDetails:"إخفاء",
   markReviewed:"موافقة", reviewed:"تمت الموافقة من المدير",
-  ideaTitle:"عندك فكرة؟", ideaSub:"أي شي بيسهّل الشغل أو بيحسّن المحل — خبّر المدير. الأفكار الحلوة بتنعتمد وبتنشكر.", ideaBtn:"ابعت فكرة", ideaPh:"اكتب فكرتك بكم سطر…", ideaSend:"ابعتها للمدير", ideaSent:"يسلمو! وصلت فكرتك.", ideaCat_shelves:"الرفوف", ideaCat_customers:"الزباين", ideaCat_team:"الفريق والشغل", ideaCat_other:"غير هيك", ideaStNew:"انبعتت", ideaStSeen:"انشافت", ideaStAdopted:"انعتمدت — يعطيك العافية!", ideaStRewarded:"نجحت — ربحت المكافأة!", ideaRewardTitle:"فكرتك نجحت؟ في مكافأة إلك!", ideaRewardText:"إذا فكرتك انطبقت ونجحت لصالح المحل: يوم إجازة أو يوم إضافي مدفوع.", ideaWorked:"نجحت — مكافأة", ideaExTitle:"مش عارف شو تكتب؟ دوس على مثال وعدّل عليه:", ideaMgrReply:"المدير", ideaBoxTitle:"صندوق الأفكار", ideaNewWord:"جديدة", ideaNone:"ما في أفكار لسا.", ideaAdopt:"اعتمدها", ideaMarkSeen:"شفتها", ideaReplyPh:"رد قصير أو شكر (بيوصل للموظف)…", ideaDelConfirm:"بدك تمسح هالفكرة؟",
+  ideaTitle:"عندك فكرة؟", ideaSub:"أي شي بيسهّل الشغل أو بيحسّن المحل — خبّر المدير. الأفكار الحلوة بتنعتمد وبتنشكر.", ideaBtn:"ابعت فكرة", ideaPh:"اكتب فكرتك بكم سطر…", ideaSend:"ابعتها للمدير", ideaSent:"يسلمو! وصلت فكرتك.", ideaCat_shelves:"الرفوف", ideaCat_customers:"الزباين", ideaCat_team:"الفريق والشغل", ideaCat_other:"غير هيك", ideaStNew:"انبعتت", ideaStSeen:"انشافت", ideaStAdopted:"انعتمدت — يعطيك العافية!", ideaStRewarded:"أفضل فكرة الربع!", ideaRewardTitle:"أفضل فكرة بالربع بتربح مكافأة!", ideaRewardText:"كل فكرة معتمدة بتنشكر. وأفضل فكرة انطبقت ونجحت بكل ربع بتربح يوم إجازة أو يوم إضافي مدفوع.", ideaStWorked:"نجحت!", ideaWorkedBtn:"نجحت", ideaBest:"أفضل فكرة الربع", ideaBoardTitle:"لوحة الشرف — أفكار نجحت", ideaExTitle:"مش عارف شو تكتب؟ دوس على مثال وعدّل عليه:", ideaMgrReply:"المدير", ideaBoxTitle:"صندوق الأفكار", ideaNewWord:"جديدة", ideaNone:"ما في أفكار لسا.", ideaAdopt:"اعتمدها", ideaMarkSeen:"شفتها", ideaReplyPh:"رد قصير أو شكر (بيوصل للموظف)…", ideaDelConfirm:"بدك تمسح هالفكرة؟",
   mgrNotePh:"اكتب شو لازم يصلحوا أو يكملوا عليه — بتظهرلهم بالهاندأوفر الجاية…", mgrNoteLbl:"ملاحظة للفريق", mnTitle:"ملاحظة من المدير", mnSub:"على هاندأوفرك", mnGotIt:"تمام، رح صلّحها",
   saveNote:"حفظ الملاحظة",
   photos:"الصور",
@@ -2772,7 +2776,7 @@ var S = {
   trackFilters: {company:"", employee:"", category:""},
   trackContext: null,
   quickShortages: [],
-  suggestions: [], suggestionsLoaded: false, ideasOpen: false, ideaModal: null,
+  suggestions: [], ideaBoard: [], suggestionsLoaded: false, ideasOpen: false, ideaModal: null,
   quickShortagesLoaded: false,
   quickShortageModal: null,
   accountModal: null,
@@ -5004,6 +5008,12 @@ function subscribeSuggestions(){
   if(!S.db || !S.currentUser) return;
   var q = S.db.collection("suggestions");
   q = isManagerUser() ? q.orderBy("createdAt","desc").limit(200) : q.where("byId","==",S.currentUser.id);
+  if(!isManagerUser()){
+    S.db.collection("suggestions").where("status","in",["worked","rewarded"]).onSnapshot(function(snap){
+      S.ideaBoard = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data() || {}); });
+      if(!S.ideaModal) ideasRerender();
+    }, function(){});
+  }
   q.onSnapshot(function(snap){
     S.suggestions = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data() || {}); })
       .sort(function(a, b){ return String(b.createdAt || "").localeCompare(String(a.createdAt || "")); });
@@ -5034,8 +5044,8 @@ function ideasRerender(){
   else if(S.appMode === "expiry") renderTrackedDashboard();
 }
 function ideaStatusChip(st){
-  var k = st === "rewarded" ? "ideaStRewarded" : st === "adopted" ? "ideaStAdopted" : st === "seen" ? "ideaStSeen" : "ideaStNew";
-  return '<span class="idea-chip '+(st || "new")+'">'+(st === "rewarded" ? "🏆 " : st === "adopted" ? "🌟 " : "")+esc(t(k))+'</span>';
+  var k = st === "rewarded" ? "ideaStRewarded" : st === "worked" ? "ideaStWorked" : st === "adopted" ? "ideaStAdopted" : st === "seen" ? "ideaStSeen" : "ideaStNew";
+  return '<span class="idea-chip '+(st || "new")+'">'+(st === "rewarded" ? "🏆 " : st === "worked" ? "✅ " : st === "adopted" ? "🌟 " : "")+esc(t(k))+'</span>';
 }
 function ideasCardHtml(force){
   var u = S.currentUser;
@@ -5054,8 +5064,9 @@ function ideasCardHtml(force){
           '<p class="idea-text">'+esc(x.text)+'</p>' +
           '<textarea class="idea-reply" rows="2" data-idea-reply="'+esc(x.id)+'" placeholder="'+esc(t("ideaReplyPh"))+'">'+esc(x.reply || "")+'</textarea>' +
           '<div class="idea-acts">' +
-            (st !== "adopted" && st !== "rewarded" ? '<button type="button" class="btn btn-primary" data-idea-act="adopted" data-id="'+esc(x.id)+'">🌟 '+esc(t("ideaAdopt"))+'</button>' : '') +
-            (st !== "rewarded" ? '<button type="button" class="btn btn-secondary" data-idea-act="rewarded" data-id="'+esc(x.id)+'">🏆 '+esc(t("ideaWorked"))+'</button>' : '') +
+            (st === "new" || st === "seen" ? '<button type="button" class="btn btn-primary" data-idea-act="adopted" data-id="'+esc(x.id)+'">🌟 '+esc(t("ideaAdopt"))+'</button>' : '') +
+            (st !== "worked" && st !== "rewarded" ? '<button type="button" class="btn btn-secondary" data-idea-act="worked" data-id="'+esc(x.id)+'">✅ '+esc(t("ideaWorkedBtn"))+'</button>' : '') +
+            (st !== "rewarded" ? '<button type="button" class="btn btn-secondary" data-idea-act="rewarded" data-id="'+esc(x.id)+'">🏆 '+esc(t("ideaBest"))+'</button>' : '') +
             (st === "new" ? '<button type="button" class="btn btn-secondary" data-idea-act="seen" data-id="'+esc(x.id)+'">'+esc(t("ideaMarkSeen"))+'</button>' : '') +
             '<button type="button" class="link-btn" data-idea-del="'+esc(x.id)+'">'+esc(t("deleteEntry"))+'</button>' +
           '</div></div>';
@@ -5064,7 +5075,7 @@ function ideasCardHtml(force){
     return h + '</div>';
   }
   var h2 = '<div class="idea-card"><div class="idea-head static"><span>💡 <b>'+esc(t("ideaTitle"))+'</b></span></div><p class="idea-sub">'+esc(t("ideaSub"))+'</p>' + ideaRewardHtml() +
-    '<button type="button" class="btn btn-primary" data-idea-open="1">'+esc(t("ideaBtn"))+'</button>';
+    '<button type="button" class="btn btn-primary" data-idea-open="1">'+esc(t("ideaBtn"))+'</button>' + ideaBoardHtml();
   list.slice(0, 3).forEach(function(x){
     h2 += '<div class="idea-item mine">'+ideaStatusChip(x.status || "new")+'<p class="idea-text">'+esc(x.text)+'</p>' +
       (x.reply ? '<p class="idea-rep"><b>'+esc(t("ideaMgrReply"))+':</b> '+esc(x.reply)+'</p>' : '') + '</div>';
@@ -5090,6 +5101,16 @@ function ideaExamplesHtml(cat){
   var list = (IDEA_EXAMPLES[S.lang === "ar" ? "ar" : "en"] || IDEA_EXAMPLES.en)[cat] || [];
   return '<p class="idea-ex-h">'+esc(t("ideaExTitle"))+'</p>' + list.map(function(x, i){
     return '<button type="button" class="idea-ex" data-idea-ex="'+i+'">'+esc(x)+'</button>'; }).join("");
+}
+function ideaBoardHtml(){
+  var list = (S.ideaBoard || []).slice().sort(function(a, b){
+    var ra = a.status === "rewarded" ? 1 : 0, rb = b.status === "rewarded" ? 1 : 0;
+    return rb - ra || String(b.reviewedAt || b.createdAt || "").localeCompare(String(a.reviewedAt || a.createdAt || ""));
+  }).slice(0, 5);
+  if(!list.length) return "";
+  return '<div class="idea-board"><b>🏆 '+esc(t("ideaBoardTitle"))+'</b>' + list.map(function(x){
+    return '<div class="idea-board-i"><div>'+ideaStatusChip(x.status)+(x.quarter ? ' <span class="idea-q">'+esc(x.quarter)+'</span>' : '')+'</div><p class="idea-text">'+esc(x.text)+'</p><span class="idea-by">— '+esc(x.byName || "")+'</span></div>';
+  }).join("") + '</div>';
 }
 function ideaRewardHtml(){
   return '<div class="idea-reward"><span class="idea-reward-ico">🏆</span><div><b>'+esc(t("ideaRewardTitle"))+'</b><span>'+esc(t("ideaRewardText"))+'</span></div></div>';
@@ -5146,7 +5167,8 @@ document.addEventListener("click", function(e){
   if(!isManagerUser()) return;
   if(tg.hasAttribute("data-idea-del")){ if(confirm(t("ideaDelConfirm"))) S.db.doc("suggestions/"+tg.getAttribute("data-idea-del")).delete().catch(function(){ toast(t("connError")); }); return; }
   var id = tg.getAttribute("data-id"), ta = document.querySelector('[data-idea-reply="'+id+'"]');
-  S.db.doc("suggestions/"+id).update({status: tg.getAttribute("data-idea-act"), reply: ta ? ta.value.trim() : "", reviewedAt: new Date().toISOString(), reviewedBy: S.currentUser.fullName || ""})
+  S.db.doc("suggestions/"+id).update(Object.assign({status: tg.getAttribute("data-idea-act"), reply: ta ? ta.value.trim() : "", reviewedAt: new Date().toISOString(), reviewedBy: S.currentUser.fullName || ""},
+      tg.getAttribute("data-idea-act") === "rewarded" ? {quarter: new Date().getFullYear() + "-Q" + (Math.floor(new Date().getMonth()/3) + 1)} : {}))
     .then(function(){ toast(t("savedToast")); }).catch(function(){ toast(t("connError")); });
 });
 function renderDashboard(){
