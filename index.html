@@ -1573,6 +1573,10 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
 @keyframes ideaPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,90,.7);}50%{box-shadow:0 0 0 8px rgba(255,214,90,0);}}
 .idea-hdr.pulse{animation:ideaPulse 1.6s ease-in-out 6; background:rgba(255,214,90,.25); border-color:rgba(255,214,90,.7);}
 @media (prefers-reduced-motion:reduce){.idea-hdr.pulse{animation:none;}}
+
+.idea-ex-h{margin:12px 0 6px; font-size:13px; font-weight:700; color:var(--ink-soft);}
+.idea-ex{display:block; width:100%; text-align:start; margin:0 0 6px; padding:10px 12px; border-radius:12px; border:1px dashed var(--line); background:var(--paper-2); color:inherit; font:inherit; font-size:13.5px; line-height:1.4; cursor:pointer;}
+.idea-exs{max-height:34vh; overflow:auto; margin-bottom:10px;}
 </style>
 </head>
 <body>
@@ -1588,7 +1592,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v76</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v77</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1781,7 +1785,7 @@ en:{
   pendingBadge:"Pending", approvedBadge:"Approved", issuesBadge:"Issues flagged", reviewedBadge:"Approved",
   viewDetails:"Details", hideDetails:"Hide",
   markReviewed:"Approve", reviewed:"Approved by manager",
-  ideaTitle:"Got an idea?", ideaSub:"Something that would make the work easier or the shop better — tell the manager. Good ideas get adopted and thanked.", ideaBtn:"Send an idea", ideaPh:"Write your idea in a few lines…", ideaSend:"Send to the manager", ideaSent:"Thank you! Your idea was sent.", ideaCat_shelves:"Shelves", ideaCat_customers:"Customers", ideaCat_team:"Team & work", ideaCat_other:"Other", ideaStNew:"Sent", ideaStSeen:"Seen", ideaStAdopted:"Adopted — thank you!", ideaStRewarded:"It worked — reward earned!", ideaRewardTitle:"Your idea works? You win a reward!", ideaRewardText:"If your idea is put into action and succeeds for the shop: 1 day off or 1 extra paid day.", ideaWorked:"It worked — reward", ideaMgrReply:"Manager", ideaBoxTitle:"Ideas box", ideaNewWord:"new", ideaNone:"No ideas yet.", ideaAdopt:"Adopt", ideaMarkSeen:"Mark seen", ideaReplyPh:"Short reply or thanks (the employee will see it)…", ideaDelConfirm:"Delete this idea?",
+  ideaTitle:"Got an idea?", ideaSub:"Something that would make the work easier or the shop better — tell the manager. Good ideas get adopted and thanked.", ideaBtn:"Send an idea", ideaPh:"Write your idea in a few lines…", ideaSend:"Send to the manager", ideaSent:"Thank you! Your idea was sent.", ideaCat_shelves:"Shelves", ideaCat_customers:"Customers", ideaCat_team:"Team & work", ideaCat_other:"Other", ideaStNew:"Sent", ideaStSeen:"Seen", ideaStAdopted:"Adopted — thank you!", ideaStRewarded:"It worked — reward earned!", ideaRewardTitle:"Your idea works? You win a reward!", ideaRewardText:"If your idea is put into action and succeeds for the shop: 1 day off or 1 extra paid day.", ideaWorked:"It worked — reward", ideaExTitle:"Not sure what to write? Tap an example to start from it:", ideaMgrReply:"Manager", ideaBoxTitle:"Ideas box", ideaNewWord:"new", ideaNone:"No ideas yet.", ideaAdopt:"Adopt", ideaMarkSeen:"Mark seen", ideaReplyPh:"Short reply or thanks (the employee will see it)…", ideaDelConfirm:"Delete this idea?",
   mgrNotePh:"Write what to fix or keep doing — they'll see it on their next handover…", mgrNoteLbl:"Note for the team", mnTitle:"Note from the manager", mnSub:"On your handover", mnGotIt:"Got it — I'll sort it",
   saveNote:"Save note",
   photos:"Photos",
@@ -2181,7 +2185,7 @@ ar:{
   pendingBadge:"قيد الانتظار", approvedBadge:"مكتمل", issuesBadge:"مشاكل موسومة", reviewedBadge:"تمت الموافقة",
   viewDetails:"التفاصيل", hideDetails:"إخفاء",
   markReviewed:"موافقة", reviewed:"تمت الموافقة من المدير",
-  ideaTitle:"عندك فكرة؟", ideaSub:"أي شي بيسهّل الشغل أو بيحسّن المحل — خبّر المدير. الأفكار الحلوة بتنعتمد وبتنشكر.", ideaBtn:"ابعت فكرة", ideaPh:"اكتب فكرتك بكم سطر…", ideaSend:"ابعتها للمدير", ideaSent:"يسلمو! وصلت فكرتك.", ideaCat_shelves:"الرفوف", ideaCat_customers:"الزباين", ideaCat_team:"الفريق والشغل", ideaCat_other:"غير هيك", ideaStNew:"انبعتت", ideaStSeen:"انشافت", ideaStAdopted:"انعتمدت — يعطيك العافية!", ideaStRewarded:"نجحت — ربحت المكافأة!", ideaRewardTitle:"فكرتك نجحت؟ في مكافأة إلك!", ideaRewardText:"إذا فكرتك انطبقت ونجحت لصالح المحل: يوم إجازة أو يوم إضافي مدفوع.", ideaWorked:"نجحت — مكافأة", ideaMgrReply:"المدير", ideaBoxTitle:"صندوق الأفكار", ideaNewWord:"جديدة", ideaNone:"ما في أفكار لسا.", ideaAdopt:"اعتمدها", ideaMarkSeen:"شفتها", ideaReplyPh:"رد قصير أو شكر (بيوصل للموظف)…", ideaDelConfirm:"بدك تمسح هالفكرة؟",
+  ideaTitle:"عندك فكرة؟", ideaSub:"أي شي بيسهّل الشغل أو بيحسّن المحل — خبّر المدير. الأفكار الحلوة بتنعتمد وبتنشكر.", ideaBtn:"ابعت فكرة", ideaPh:"اكتب فكرتك بكم سطر…", ideaSend:"ابعتها للمدير", ideaSent:"يسلمو! وصلت فكرتك.", ideaCat_shelves:"الرفوف", ideaCat_customers:"الزباين", ideaCat_team:"الفريق والشغل", ideaCat_other:"غير هيك", ideaStNew:"انبعتت", ideaStSeen:"انشافت", ideaStAdopted:"انعتمدت — يعطيك العافية!", ideaStRewarded:"نجحت — ربحت المكافأة!", ideaRewardTitle:"فكرتك نجحت؟ في مكافأة إلك!", ideaRewardText:"إذا فكرتك انطبقت ونجحت لصالح المحل: يوم إجازة أو يوم إضافي مدفوع.", ideaWorked:"نجحت — مكافأة", ideaExTitle:"مش عارف شو تكتب؟ دوس على مثال وعدّل عليه:", ideaMgrReply:"المدير", ideaBoxTitle:"صندوق الأفكار", ideaNewWord:"جديدة", ideaNone:"ما في أفكار لسا.", ideaAdopt:"اعتمدها", ideaMarkSeen:"شفتها", ideaReplyPh:"رد قصير أو شكر (بيوصل للموظف)…", ideaDelConfirm:"بدك تمسح هالفكرة؟",
   mgrNotePh:"اكتب شو لازم يصلحوا أو يكملوا عليه — بتظهرلهم بالهاندأوفر الجاية…", mgrNoteLbl:"ملاحظة للفريق", mnTitle:"ملاحظة من المدير", mnSub:"على هاندأوفرك", mnGotIt:"تمام، رح صلّحها",
   saveNote:"حفظ الملاحظة",
   photos:"الصور",
@@ -5067,11 +5071,42 @@ function ideasCardHtml(force){
   });
   return h2 + '</div>';
 }
+/* Example ideas, so staff see what kind of idea is meant. Tapping one fills the box (they can edit it or write their own). */
+var IDEA_EXAMPLES = {
+  en:{
+    shelves:["Put a small label on each shelf with the supplier's name.","Put the newest stock behind the old one in every fridge, oldest in front, so less expires.","Put a small step stool next to the juice fridge to reach the top shelf easily."],
+    customers:["Put a small notebook at the cashier where customers write what they couldn't find.","Hang a sheet at the entrance with today's offers.","Open a quick lane for customers with only a few items."],
+    team:["Do a 5-minute huddle before the shift to share the work.","Put a small board showing who is responsible for which section today.","Write 3 key points per section in a short handover sheet."],
+    other:["Give a small discount to customers who bring their own bag.","Make a corner for local Lebanese products.","Reuse empty cartons to pack delivery orders."]
+  },
+  ar:{
+    shelves:["نحط ستيكر صغير على كل رف عليه اسم المورّد.","نرتب البضاعة الجديدة ورا القديمة بكل براد (الأقدم قدام) لنقلل الإكسباير.","نحط سلّم صغير حد براد العصير لنوصل للرف العلوي بسهولة."],
+    customers:["نحط دفتر صغير عند الصندوق يكتبوا فيه الزباين شو ما لقوا.","نعلّق ورقة عند المدخل فيها عروض اليوم.","نفتح صندوق سريع للزبون اللي معه كم غرض بس."],
+    team:["نعمل اجتماع 5 دقايق قبل الدوام نوزّع فيه الشغل.","نحط لوحة صغيرة فيها مين مسؤول عن أي قسم اليوم.","نكتب 3 نقاط أساسية لكل قسم بورقة تسليم قصيرة."],
+    other:["نعطي خصم صغير للزبون اللي بيجيب كيسه معه.","نعمل ركن للمنتجات اللبنانية المحلية.","نستعمل الكرتون الفاضي لتغليف طلبات الدليفري."]
+  }
+};
+function ideaExamplesHtml(cat){
+  var list = (IDEA_EXAMPLES[S.lang === "ar" ? "ar" : "en"] || IDEA_EXAMPLES.en)[cat] || [];
+  return '<p class="idea-ex-h">'+esc(t("ideaExTitle"))+'</p>' + list.map(function(x, i){
+    return '<button type="button" class="idea-ex" data-idea-ex="'+i+'">'+esc(x)+'</button>'; }).join("");
+}
 function ideaRewardHtml(){
   return '<div class="idea-reward"><span class="idea-reward-ico">🏆</span><div><b>'+esc(t("ideaRewardTitle"))+'</b><span>'+esc(t("ideaRewardText"))+'</span></div></div>';
 }
 function openIdeaModal(){ S.ideaModal = {text:"", cat:"other"}; renderIdeaModal(); }
 function closeIdeaModal(){ S.ideaModal = null; document.getElementById("modalHost").innerHTML = ""; }
+function wireIdeaEx(host, m){
+  var box = host.querySelector("#ideaExs"); if(!box) return;
+  box.innerHTML = ideaExamplesHtml(m.cat);
+  Array.prototype.forEach.call(box.querySelectorAll("[data-idea-ex]"), function(b){
+    b.onclick = function(){
+      var list = (IDEA_EXAMPLES[S.lang === "ar" ? "ar" : "en"] || IDEA_EXAMPLES.en)[m.cat] || [];
+      m.text = list[parseInt(this.getAttribute("data-idea-ex"), 10)] || m.text;
+      var ta = host.querySelector("#ideaText"); if(ta){ ta.value = m.text; ta.focus(); }
+    };
+  });
+}
 function renderIdeaModal(){
   var host = document.getElementById("modalHost"), m = S.ideaModal;
   if(!m){ host.innerHTML = ""; return; }
@@ -5085,14 +5120,16 @@ function renderIdeaModal(){
     '<div class="modal-head"><h2>💡 '+esc(t("ideaTitle"))+'</h2><button type="button" class="modal-close" id="ideaClose">'+ICONS.close+'</button></div>' +
     ideaRewardHtml() +
     '<div class="chip-row" style="margin-bottom:10px;">'+IDEA_CATS.map(function(c){ return '<button type="button" class="chip'+(m.cat === c ? " sel" : "")+'" data-idea-cat="'+c+'">'+esc(t("ideaCat_"+c))+'</button>'; }).join("")+'</div>' +
-    '<div class="field"><textarea id="ideaText" rows="5" maxlength="800" placeholder="'+esc(t("ideaPh"))+'">'+esc(m.text)+'</textarea></div>' +
+    '<div class="field"><textarea id="ideaText" rows="4" maxlength="800" placeholder="'+esc(t("ideaPh"))+'">'+esc(m.text)+'</textarea></div>' +
+    '<div class="idea-exs" id="ideaExs">'+ideaExamplesHtml(m.cat)+'</div>' +
     '<button type="button" class="btn btn-primary" id="ideaSend">'+esc(t("ideaSend"))+'</button></div></div>';
   document.getElementById("ideaClose").onclick = closeIdeaModal;
   document.getElementById("ideaOverlay").onclick = function(e){ if(e.target.id === "ideaOverlay") closeIdeaModal(); };
   var ta = document.getElementById("ideaText"); ta.oninput = function(){ m.text = this.value; }; ta.focus();
   Array.prototype.forEach.call(host.querySelectorAll("[data-idea-cat]"), function(b){
-    b.onclick = function(){ m.cat = this.getAttribute("data-idea-cat"); Array.prototype.forEach.call(host.querySelectorAll("[data-idea-cat]"), function(x){ x.classList.toggle("sel", x === b); }); };
+    b.onclick = function(){ m.cat = this.getAttribute("data-idea-cat"); Array.prototype.forEach.call(host.querySelectorAll("[data-idea-cat]"), function(x){ x.classList.toggle("sel", x === b); }); wireIdeaEx(host, m); };
   });
+  wireIdeaEx(host, m);
   document.getElementById("ideaSend").onclick = function(){
     var txt = m.text.trim(), u = S.currentUser; if(!txt || !u) return;
     var btn = this; btn.disabled = true;
