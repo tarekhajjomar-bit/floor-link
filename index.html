@@ -1383,6 +1383,17 @@ main .card > .section-title:has(.q-ico)::before{display:none;}
 .exp-b::before{display:none !important;}
 .exp-card .log-head .info b{white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; line-height:1.25;}
 .exp-card .log-head-right{gap:6px;}
+
+/* ---- merchandising: life ---- */
+.exp-sum.m3{grid-template-columns:repeat(3,1fr);}
+.exp-tile.lv-info{--c:#2F6FD0;}
+.st-card{border-inline-start:4px solid transparent; transition:border-color .2s;}
+.st-card.st-ok{border-inline-start-color:var(--green);} .st-card.st-issue{border-inline-start-color:var(--red);}
+.card.st-card.st-ok .section-title .q-ico{--tone:var(--green);} .card.st-card.st-issue .section-title .q-ico{--tone:var(--red);}
+.card.st-card.just .chip.sel{animation:chip-pop .36s cubic-bezier(.2,1.4,.4,1);}
+.card.st-card.just.st-ok .section-title .q-ico{animation:ico-bounce .5s cubic-bezier(.2,1.4,.4,1);}
+.card.st-card.just.st-issue .section-title .q-ico{animation:ico-shake .45s;}
+@media (prefers-reduced-motion:reduce){ .card.st-card.just *{animation:none !important;} }
 </style>
 </head>
 <body>
@@ -1398,7 +1409,7 @@ main .card > .section-title:has(.q-ico)::before{display:none;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v57</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v58</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1667,6 +1678,8 @@ en:{
   merchPhotoBlocked:"Photo upload needs edit access on this device. Ask an editor to submit this visit, or open it from a device with edit access.",
 
   deptAccountsLabel:"Accounts",
+  mStoryDisplay:"Display", mStoryPhotos:"Photos", mStoryOrder:"Order", mStoryProgress:"%d of %t steps done", mStoryReady:"Visit is ready to submit",
+  mSumVisits:"Visits", mSumOk:"All clear", mSumIssues:"Issues",
   expSumExpired:"Expired", expSumSoon:"Urgent", expSumNear:"Coming up", expSumOk:"Fresh", expAgo:"Expired %d d ago",
   expBanner1:"1 item is already expired — pull it from the shelf", expBannerN:"%d items are already expired — pull them from the shelf",
   storyCash:"Cash", storyInv:"Stock", storyClean:"Clean", storyProgress:"%d of %t areas checked", storyDoneOk:"All areas checked — all clear", storyDoneIssues:"All areas checked — some issues to report",
@@ -2059,6 +2072,8 @@ ar:{
   merchPhotoBlocked:"رفع الصور يتطلب صلاحية تعديل على هذا الجهاز. اطلب من شخص لديه صلاحية تعديل إرسال هذه الزيارة، أو افتحها من جهاز لديه صلاحية تعديل.",
 
   deptAccountsLabel:"الحسابات",
+  mStoryDisplay:"العرض", mStoryPhotos:"الصور", mStoryOrder:"الطلبية", mStoryProgress:"%d من %t خطوات مخلّصة", mStoryReady:"الزيارة جاهزة للإرسال",
+  mSumVisits:"الزيارات", mSumOk:"تمام", mSumIssues:"ملاحظات",
   expSumExpired:"منتهي", expSumSoon:"عاجل", expSumNear:"قريباً", expSumOk:"سليم", expAgo:"منتهي من %d يوم",
   expBanner1:"في صنف منتهي الصلاحية — اسحبو من الرف", expBannerN:"في %d صنف منتهي الصلاحية — اسحبوهن من الرف",
   storyCash:"الصندوق", storyInv:"المخزون", storyClean:"النظافة", storyProgress:"%d من %t أقسام مفحوصة", storyDoneOk:"كل الأقسام مفحوصة — كله تمام", storyDoneIssues:"كل الأقسام مفحوصة — في ملاحظات للتبليغ",
@@ -2446,6 +2461,10 @@ function mergeForeignDraft(f, draft, role){
 
 /* ---------- Question icons (visual cues next to checklist rows and area headings) ---------- */
 var Q_ICON = {
+  merchInfoTitle:['purple','<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>'],
+  displayTitle:['blue','<path d="M3 5h18M3 12h18M3 19h18"/><rect x="5" y="5" width="4" height="7" transform="translate(0 -7)"/><rect x="11" y="12" width="5" height="7" transform="translate(0 -7)"/><rect x="6" y="12" width="5" height="7"/><rect x="14" y="14" width="5" height="5"/>'],
+  orderTitle:['orange','<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/>'],
+  shortagesTitle:['red','<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M12 9v4M12 16.5v.01"/>'],
   cash:['green','<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v.01M18 14.5v.01"/>'],
   inventory:['blue','<path d="M3 9l9-5 9 5v8l-9 5-9-5z"/><path d="M3 9l9 5 9-5M12 14v8"/><path d="M7.5 6.5l9 5"/>'],
   cleanliness:['teal','<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4M5 17v3M3.5 18.5h3"/>'],
@@ -4873,6 +4892,35 @@ function uploadOrderItemPhoto(idx, file){
   startPhotoUpload(item, renderMerchForm);
 }
 
+
+/* Merchandising visit: progress strip (display answer, photo, order) — visual only, never blocks submit. */
+function merchStoryHtml(f){
+  var st = f.display.status, hasPhoto = f.display.photos.length > 0, hasOrd = !!(f.hasOrder && f.orderItems.length);
+  var steps = [
+    ["displayTitle","mStoryDisplay", st === "ok" ? "ok" : st === "issue" ? "bad" : ""],
+    ["reqPhotosTitle","mStoryPhotos", hasPhoto ? "ok" : ""],
+    ["orderTitle","mStoryOrder", hasOrd ? "ok" : ""]
+  ];
+  var done = steps.filter(function(x){ return x[2]; }).length;
+  var ready = !!st && hasPhoto;
+  var dots = steps.map(function(x){
+    return '<div class="story-step'+(x[2] ? " "+x[2] : "")+'">'+qIco(x[0], true)+'<span class="story-lb">'+t(x[1])+'</span></div>';
+  }).join('<i class="story-line"></i>');
+  var msg = ready ? t("mStoryReady") : t("mStoryProgress").replace("%d", done).replace("%t", steps.length);
+  return '<div class="story'+(S.justCat ? " grow" : "")+(ready ? (st === "issue" ? " all-bad" : " all-ok") : "")+'">' +
+    '<div class="story-steps">'+dots+'</div><div class="story-bar"><i style="width:'+Math.round(done/steps.length*100)+'%"></i></div>' +
+    '<p class="story-msg">'+esc(msg)+'</p></div>';
+}
+function merchSummaryHtml(list){
+  if(!list.length) return "";
+  var ok = 0, bad = 0;
+  list.forEach(function(l){ var v = (l.display || {}).status; if(v === "ok") ok++; else if(v === "issue") bad++; });
+  function tile(lv, key, n, svg){ return '<div class="exp-tile lv-'+lv+(n ? " has" : "")+'"><span class="exp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+svg+'</svg></span><b>'+n+'</b><small>'+t(key)+'</small></div>'; }
+  return '<div class="exp-sum m3">' +
+    tile("info","mSumVisits",list.length,'<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>') +
+    tile("ok","mSumOk",ok,'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>') +
+    tile("expired","mSumIssues",bad,'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>') + '</div>';
+}
 function renderMerchForm(){
   var f = S.merchForm;
   var companyLocked = S.currentUser && S.currentUser.role === "merchandiser" && S.currentUser.company;
@@ -4938,8 +4986,9 @@ function renderMerchForm(){
   }).join("");
 
   var html = '<form id="merchForm">';
+  html += merchStoryHtml(f);
   html += '<div class="card">' +
-    '<div class="section-title">'+t("merchInfoTitle")+'</div>' +
+    '<div class="section-title">'+qIco("merchInfoTitle")+'<span>'+t("merchInfoTitle")+'</span></div>' +
     '<div class="section-sub">'+t("merchInfoSub")+'</div>' +
     '<div class="field"><label>'+t("merchNameLabel")+'</label><input type="text" value="'+esc(f.merchName)+'" disabled></div>' +
     companyField +
@@ -4949,8 +4998,8 @@ function renderMerchForm(){
     '</div>' +
   '</div>';
 
-  html += '<div class="card">' +
-    '<div class="section-title">'+t("displayTitle")+'</div>' +
+  html += '<div class="card st-card'+(f.display.status === "ok" ? " st-ok" : f.display.status === "issue" ? " st-issue" : "")+(S.justCat === "mdisplay" ? " just" : "")+'">' +
+    '<div class="section-title">'+qIco("displayTitle")+'<span>'+t("displayTitle")+'</span></div>' +
     '<div class="section-sub">'+t("displaySub")+'</div>' +
     '<div class="chip-row">' +
       '<button type="button" class="chip chip-ok'+okSel+'" data-mdisplay-status="ok">'+t("statusOk")+'</button>' +
@@ -4962,7 +5011,7 @@ function renderMerchForm(){
 
   html += '<div class="card">' +
     '<div style="display:flex; justify-content:space-between; align-items:center;">' +
-      '<div class="section-title" style="margin-bottom:0;">'+t("orderTitle")+'</div>' +
+      '<div class="section-title" style="margin-bottom:0;">'+qIco("orderTitle")+'<span>'+t("orderTitle")+'</span></div>' +
       (f.hasOrder && f.orderItems.length ? '<span class="badge badge-neutral">'+f.orderItems.length+' '+t("itemsCountLabel")+'</span>' : '') +
     '</div>' +
     '<div class="section-sub">'+t("orderSub")+'</div>' +
@@ -4981,7 +5030,7 @@ function renderMerchForm(){
   // quick_shortages list with a Resolved button, instead of being buried
   // as one paragraph of free text inside this visit.
   html += '<div class="card">' +
-    '<div class="section-title">'+t("shortagesTitle")+'</div>' +
+    '<div class="section-title">'+qIco("shortagesTitle")+'<span>'+t("shortagesTitle")+'</span></div>' +
     '<div class="section-sub">'+t("shortagesSub")+'</div>' +
     '<button type="button" class="quick-fab-btn" id="openQuickShortageBtn" style="width:100%; justify-content:center; padding:13px;">'+ICONS.plus+' '+t("quickShortageBtn")+'</button>' +
   '</div>';
@@ -5008,6 +5057,7 @@ function wireMerchForm(){
     btn.onclick = function(){
       var v = this.getAttribute("data-mdisplay-status");
       f.display.status = (f.display.status === v) ? "" : v;
+      S.justCat = "mdisplay"; clearTimeout(S.justT); S.justT = setTimeout(function(){ S.justCat = null; }, 900);
       renderMerchForm();
     };
   });
@@ -5198,6 +5248,7 @@ function renderMerchDashboard(){
   '</div>';
 
   var list = filteredMerchLogs();
+  if(S.db && S.merchLogsLoaded) html += merchSummaryHtml(list);
   if(!S.db){
     html += '<div class="empty">'+t("dbUnavailable")+'</div>';
   } else if(!S.merchLogsLoaded){
@@ -5255,7 +5306,7 @@ function merchLogCard(l){
     }
     body += '</div>';
   }
-  return '<div class="log-card'+(open?" open":"")+'">'+head+body+'</div>';
+  return '<div class="log-card st-card'+(dstatus === "issue" ? " st-issue" : dstatus === "ok" ? " st-ok" : "")+(open?" open":"")+'">'+head+body+'</div>';
 }
 
 function wireMerchDashboard(){
