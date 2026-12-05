@@ -1578,7 +1578,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v73</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v74</span>
       </div>
     </div>
     <div class="header-controls">
@@ -2925,9 +2925,11 @@ function ensureSubs(){
     if(dash) startSub("ideas", subscribeSuggestions);
     if(dash){ startSub("logs", subscribeLogs); if(mgr) startSub("shortages", subscribeQuickShortages); }
   } else if(mode === "merch" && dash){
+    startSub("ideas", subscribeSuggestions);
     startSub("merch", subscribeMerchLogs);
     if(mgr) startSub("shortages", subscribeQuickShortages);
   } else if(mode === "expiry" && dash){
+    startSub("ideas", subscribeSuggestions);
     startSub("items", subscribeTrackedItems);
     startSub("thr", subscribeThresholds);
     if(mgr) startSub("activity", subscribeActivityLog);
@@ -4991,8 +4993,14 @@ function subscribeSuggestions(){
     S.suggestions = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data() || {}); })
       .sort(function(a, b){ return String(b.createdAt || "").localeCompare(String(a.createdAt || "")); });
     S.suggestionsLoaded = true;
-    if(S.appMode === "handover" && S.view === "dashboard" && !S.ideaModal) renderDashboard();
+    if(!S.ideaModal) ideasRerender();
   }, function(){ S.suggestionsLoaded = true; subRetry("ideas"); });
+}
+function ideasRerender(){
+  if(S.view !== "dashboard") return;
+  if(S.appMode === "handover") renderDashboard();
+  else if(S.appMode === "merch") renderMerchDashboard();
+  else if(S.appMode === "expiry") renderTrackedDashboard();
 }
 function ideaStatusChip(st){
   var k = st === "adopted" ? "ideaStAdopted" : st === "seen" ? "ideaStSeen" : "ideaStNew";
@@ -5059,7 +5067,7 @@ function renderIdeaModal(){
 document.addEventListener("click", function(e){
   var tg = e.target.closest ? e.target.closest("[data-idea-open],[data-idea-toggle],[data-idea-act],[data-idea-del]") : null; if(!tg || !S.db) return;
   if(tg.hasAttribute("data-idea-open")){ openIdeaModal(); return; }
-  if(tg.hasAttribute("data-idea-toggle")){ S.ideasOpen = !S.ideasOpen; renderDashboard(); return; }
+  if(tg.hasAttribute("data-idea-toggle")){ S.ideasOpen = !S.ideasOpen; ideasRerender(); return; }
   if(!isManagerUser()) return;
   if(tg.hasAttribute("data-idea-del")){ if(confirm(t("ideaDelConfirm"))) S.db.doc("suggestions/"+tg.getAttribute("data-idea-del")).delete().catch(function(){ toast(t("connError")); }); return; }
   var id = tg.getAttribute("data-id"), ta = document.querySelector('[data-idea-reply="'+id+'"]');
@@ -5758,7 +5766,7 @@ function renderMerchDashboard(){
     return '<option value="'+r[0]+'"'+(S.merchFilters.range===r[0]?" selected":"")+'>'+r[1]+'</option>';
   }).join("");
 
-  var html = renderOpenShortagesBoard();
+  var html = ideasCardHtml() + renderOpenShortagesBoard();
   html += '<div class="filters">' +
     '<select id="mfilt_company">'+companyOpts+'</select>' +
     '<select id="mfilt_status">'+statusOpts+'</select>' +
@@ -7880,7 +7888,7 @@ function complianceReport(periodDays){
 
 function renderTrackedDashboard(){
   ensureSubs();
-  var html = expirySummaryHtml() + clearBoardHtml() + delReqCardHtml() + pullsCardHtml();
+  var html = ideasCardHtml() + expirySummaryHtml() + clearBoardHtml() + delReqCardHtml() + pullsCardHtml();
 
   var companyOpts = '<option value="">'+t("expiryFilterCompany")+'</option>' + visibleCompanies().map(function(c){
     return '<option value="'+c.id+'"'+(S.trackFilters.company===c.id?" selected":"")+'>'+esc(S.lang==="ar"?c.ar:c.en)+'</option>';
