@@ -1539,6 +1539,12 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
 .exp-tools-btn{display:flex; align-items:center; gap:10px; width:100%; margin:22px 0 10px; padding:12px 14px; border-radius:var(--r-card); border:1px dashed var(--line); background:var(--surface); font:inherit; color:var(--ink); text-align:start; cursor:pointer;}
 .exp-tools-btn b{font-size:14px;} .exp-tools-btn small{flex:1; color:var(--ink-soft); font-size:12px;} .exp-tools-btn span{color:var(--ink-soft);}
 .cb-needbtn{display:flex; align-items:center; justify-content:space-between; width:100%; margin-top:6px; padding:9px 4px 4px; border:0; border-top:1px solid rgba(58,22,8,.12); background:none; font:inherit; font-size:13px; font-weight:750; color:#3a1608; opacity:.85; cursor:pointer;}
+
+.shelf-zone{margin:0 0 10px; padding:10px 12px; border:1px solid var(--line); border-radius:14px; background:var(--surface);}
+.shelf-zone.ok{border-color:color-mix(in srgb,var(--green) 45%,var(--line));}
+.shelf-zone-h{display:flex; justify-content:space-between; align-items:center; font-size:14px;} .shelf-zone-h span{font-size:12.5px; font-weight:700; color:var(--ink-soft);} .shelf-zone.ok .shelf-zone-h span{color:var(--green);}
+.shelf-zone .photo-row{margin-top:8px;}
+.shelf-log-z{margin-top:8px;} .shelf-log-zh{font-size:13px; font-weight:700; margin-bottom:5px;} .shelf-log-zh span{color:var(--ink-soft); font-weight:600; margin-inline-start:4px;}
 </style>
 </head>
 <body>
@@ -1554,7 +1560,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v70</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v71</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1797,7 +1803,7 @@ en:{
   sigUploadFailed:"The signature couldn't upload — check your connection and tap Submit again.",
   photoRateLimited:"Too many photos uploading at once right now. Wait about a minute, then tap ↻ to try again.",
   sigRateLimited:"Too many photos uploading at once right now. Wait about a minute, then tap Submit again.",
-  shelfZ1:"Food zone shelves", shelfZ2:"Non-food zone shelves", shelfZ3:"Juice fridge", shelfExtra:"Optional close-up (a problem or detail)", camTipShelf:"Whole shelf in frame · about 1.5 m away · straight on · hold steady", camBlur:"Blurry. Hold the phone steady and shoot again.", camDark:"Too dark. Move to better light and shoot again.", camBright:"Too bright. Change the angle and shoot again.", camMaxShelf:"Maximum reached — keep only the clearest shots.", shelfCountLbl:"%d photos · at least %m, up to %x", shelfMinErr:"Photograph the shelves with at least %m clear photos (food zone, non-food zone, juice fridge).",
+  shelvesZonesSub:"Photograph each department you are handing over", shelfZonesLbl:"Departments done: %d of %n — at least one clear photo per department", shelfOther:"Other photos", shelfZ1:"Food zone shelves", shelfZ2:"Non-food zone shelves", shelfZ3:"Juice fridge", shelfExtra:"Optional close-up (a problem or detail)", camTipShelf:"Whole shelf in frame · about 1.5 m away · straight on · hold steady", camBlur:"Blurry. Hold the phone steady and shoot again.", camDark:"Too dark. Move to better light and shoot again.", camBright:"Too bright. Change the angle and shoot again.", camMaxShelf:"Maximum reached — keep only the clearest shots.", shelfCountLbl:"%d photos · at least %m, up to %x", shelfMinErr:"Take at least one clear photo of the shelves in: %m",
   cbTitle:"Clear departments", cbSub:"Nothing close to expiry left — discounted, followed up and sold.", cbM1:"a month", cbM3:"3 months", cbClear:"Nothing under %m", cbNeed:"Needs a push", cbOpen:"%d under %m", cbYours:"Your department has %d items under %m — discount them, follow up, and sell them.", cbCongrats:"Your department is clear!", cbCongratsSub:"Nothing left under %m. That is real follow-through.", cbOk:"Thanks",
   swTitle:"Shelf of the week", swCongrats:"Great shelf, %s! This is the standard for every shelf.", swConfirm:"Make this photo the shelf of the week? It shows to the whole team for 10 days.", swSaved:"Shelf of the week saved", swRemove:"Remove", swRemoveConfirm:"Remove the shelf of the week?",
   expSearchPh:"Search product or supplier", expShowFresh:"Show fresh items", expHideFresh:"Hide", expFilterReset:"Show all", expToolsTitle:"Manager tools", expToolsSub:"Alert days, inactivity, activity",
@@ -2196,7 +2202,7 @@ ar:{
   sigUploadFailed:"تعذر رفع التوقيع — تحقق من الاتصال واضغط إرسال مرة أخرى.",
   photoRateLimited:"في ضغط كبير على رفع الصور هلأ (كتير صور عم ترفع بنفس الوقت). انتظر دقيقة تقريباً وبعدين اضغط ↻.",
   sigRateLimited:"في ضغط كبير على رفع الصور هلأ (كتير صور عم ترفع بنفس الوقت). انتظر دقيقة تقريباً وبعدين اضغط إرسال.",
-  shelfZ1:"رفوف منطقة الفود", shelfZ2:"رفوف منطقة النون فود", shelfZ3:"براد العصير", shelfExtra:"صورة إضافية اختيارية (مشكلة أو تفصيل)", camTipShelf:"الرف كله بالإطار · من حوالي متر ونص · مستقيم · ثبّت الموبايل", camBlur:"الصورة مهزوزة. ثبّت الموبايل وصوّر تاني.", camDark:"الإضاءة ضعيفة. قرّب من ضو وصوّر تاني.", camBright:"الصورة محروقة من الضو. غيّر الزاوية وصوّر تاني.", camMaxShelf:"وصلت الحد الأقصى — خلّي أوضح الصور بس.", shelfCountLbl:"%d صور · على الأقل %m وأكتر شي %x", shelfMinErr:"صوّر الرفوف بـ%m صور واضحة على الأقل (منطقة الفود، النون فود، براد العصير).",
+  shelvesZonesSub:"صوّر كل قسم عم تسلّمه", shelfZonesLbl:"الأقسام الجاهزة: %d من %n — صورة واضحة على الأقل لكل قسم", shelfOther:"صور أخرى", shelfZ1:"رفوف منطقة الفود", shelfZ2:"رفوف منطقة النون فود", shelfZ3:"براد العصير", shelfExtra:"صورة إضافية اختيارية (مشكلة أو تفصيل)", camTipShelf:"الرف كله بالإطار · من حوالي متر ونص · مستقيم · ثبّت الموبايل", camBlur:"الصورة مهزوزة. ثبّت الموبايل وصوّر تاني.", camDark:"الإضاءة ضعيفة. قرّب من ضو وصوّر تاني.", camBright:"الصورة محروقة من الضو. غيّر الزاوية وصوّر تاني.", camMaxShelf:"وصلت الحد الأقصى — خلّي أوضح الصور بس.", shelfCountLbl:"%d صور · على الأقل %m وأكتر شي %x", shelfMinErr:"صوّر رفوف هالقسم على الأقل بصورة واضحة: %m",
   cbTitle:"أقسام نضيفة", cbSub:"ما بقي شي قريب ينتهي — انعمل عليه خصم وانتابع وانباع.", cbM1:"شهر", cbM3:"3 أشهر", cbClear:"ما في شي أقل من %m", cbNeed:"بدها متابعة", cbOpen:"%d أقل من %m", cbYours:"بقسمك %d أغراض أقل من %m — اعمل عليهم خصم وتابعهم لحد ما ينباعوا.", cbCongrats:"قسمك نضيف!", cbCongratsSub:"ما بقي عندك شي أقل من %m. هيدي متابعة حقيقية.", cbOk:"يسلموا",
   swTitle:"رف الأسبوع", swCongrats:"رف ممتاز يا %s! هيك بدنا كل الرفوف.", swConfirm:"بدك هالصورة تصير رف الأسبوع؟ بتبين لكل الفريق لمدة 10 أيام.", swSaved:"انحفظ رف الأسبوع", swRemove:"شيل", swRemoveConfirm:"بدك تشيل رف الأسبوع؟",
   expSearchPh:"دوّر على منتج أو مورّد", expShowFresh:"أظهر السليم", expHideFresh:"أخفي السليم", expFilterReset:"أظهر الكل", expToolsTitle:"أدوات المدير", expToolsSub:"أيام التنبيه، الخمول، النشاط",
@@ -2520,7 +2526,7 @@ function draftOwnedKeys(role){
 // draft push after it completes picks it up like any other change.
 function draftKeepPhotos(arr){
   return (arr || []).filter(function(p){ return p && p.id; })
-    .map(function(p){ return {id:p.id, url:p.url, byName:p.byName||null, byUserId:p.byUserId||null}; });
+    .map(function(p){ return {id:p.id, url:p.url, byName:p.byName||null, byUserId:p.byUserId||null, zone:p.zone||undefined}; });
 }
 function draftPhotoSetValue(obj, keys){
   var out = {};
@@ -3833,8 +3839,8 @@ function renderForm(){
   photoGroups.forEach(function(g){
     g[1].forEach(function(k){
       var short = k === "shelves";
-      addSlide({key:"ph:"+g[0]+":"+k, ico:(Q_ICON[k] ? k : "reqPhotosTitle"), title:short ? t("hsShelves") : t(k), sub:short ? t("shelves") : g[2], lb:k === "shelves" ? "hsShelves" : k,
-        html:'<div class="card">' + (k === "shelves" && g[0] === "out" ? shelfCountHtml() : "") + reqPhotoBlock(k, g[0]) + '</div>'});
+      addSlide({key:"ph:"+g[0]+":"+k, ico:(Q_ICON[k] ? k : "reqPhotosTitle"), title:short ? t("hsShelves") : t(k), sub:short ? t("shelvesZonesSub") : g[2], lb:k === "shelves" ? "hsShelves" : k,
+        html:'<div class="card">' + (k === "shelves" && g[0] === "out" ? shelfZonesHtml() : reqPhotoBlock(k, g[0])) + '</div>'});
     });
   });
 
@@ -3963,9 +3969,23 @@ function hsRefreshInfo(){
   var f = S.appMode === "merch" ? S.merchForm : S.form, i = S.appMode === "merch" ? hsInfoMerch(f) : hsInfo(f), a = document.getElementById("hsInfoT"), b = document.getElementById("hsInfoS");
   if(a) a.textContent = i.title; if(b) b.textContent = i.sub;
 }
-function shelfCountHtml(){
-  var c = shelfCount(), cls = c >= SHELF_MIN ? "ok" : "low";
-  return '<div class="shelf-count '+cls+'">📷 '+esc(t("shelfCountLbl").replace("%d", c).replace("%m", SHELF_MIN).replace("%x", SHELF_MAX))+'</div>';
+function shelfZonesHtml(){
+  var fullKey = SHELF_TARGET, canModify = isMyReqRole(fullKey), all = shelfAll(), doneZ = shelfZones().length - shelfMissing().length;
+  var html = '<div class="shelf-count '+(doneZ === shelfZones().length ? "ok" : "low")+'">📷 '+esc(t("shelfZonesLbl").replace("%d", doneZ).replace("%n", shelfZones().length))+'</div>';
+  shelfZones().forEach(function(z){
+    var n = shelfDone(z), thumbs = "";
+    all.forEach(function(p, i){
+      if(p.zone !== z) return;
+      thumbs += '<div class="photo-thumb'+(p.pending?" up":"")+'"><img src="'+esc(p.url)+'" alt="" data-img-zoom="'+esc(p.url)+'">' +
+        (p.failed ? '<button class="retry" type="button" data-photo-retry="'+fullKey+'|'+i+'" aria-label="retry">↻</button>' : '') +
+        (canModify ? '<button class="rm" type="button" data-photo-rm="'+fullKey+'|'+i+'">'+ICONS.close+'</button>' : '') + '</div>';
+    });
+    var add = (S.canWriteAssets && canModify && shelfCount(z) < SHELF_ZMAX) ?
+      '<label class="photo-add">'+ICONS.camera+'<input type="file" accept="image/*" capture="environment" multiple data-photo-add="'+fullKey+'" data-zone="'+esc(z)+'"></label>' : "";
+    html += '<div class="shelf-zone'+(n >= SHELF_ZMIN ? " ok" : "")+'"><div class="shelf-zone-h"><b>'+esc(deptLabel(z))+'</b><span>'+(n >= SHELF_ZMIN ? "✓ " : "")+shelfCount(z)+'/'+SHELF_ZMAX+'</span></div>' +
+      '<div class="photo-row">'+thumbs+add+'</div></div>';
+  });
+  return html;
 }
 function hsGo(i, dir){
   var slides = document.querySelectorAll(".hs-slide"); if(!slides.length) return;
@@ -3989,7 +4009,7 @@ function hsProblemSlide(f){
     var G = groups[g];
     for(var k=0; k<G[3].length; k++){
       var key = G[3][k];
-      var noPhoto = !G[1][key].some(function(p){ return p.id; }) || (key === "shelves" && G[0] === "out" && G[1][key].filter(function(p){ return p.id; }).length < SHELF_MIN);
+      var noPhoto = !G[1][key].some(function(p){ return p.id; }) || (key === "shelves" && G[0] === "out" && shelfMissing().length > 0);
       var noNote = G[2][key] && REQUIRED_CHECKLIST_ITEMS.some(function(it){ return G[2][key][it.key] === null; });
       if(noPhoto || noNote) return "ph:"+G[0]+":"+key;
     }
@@ -4182,6 +4202,7 @@ function wireForm(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-photo-add]"), function(inp){
     inp.onchange = function(){
       var key = this.getAttribute("data-photo-add");
+      if(this.getAttribute("data-zone")) S.shelfZone = this.getAttribute("data-zone");
       var files = Array.prototype.slice.call(this.files || []);
       files.forEach(function(file){ uploadPhoto(key, file); });
       this.value = "";
@@ -4338,8 +4359,14 @@ function startPhotoUpload(item, rerender, onDone){
 var CAM = null, CAM_BYPASS = false;
 /* Shelf photo standard (handover, outgoing supervisor): a few clear, deliberate shots instead of a burst of 30.
    Three required zones in order, then a few optional close-ups. Change the numbers here to adjust the rule. */
-var SHELF_TARGET = "reqOut:shelves", SHELF_MIN = 3, SHELF_MAX = 8, SHELF_ZONES = ["shelfZ1","shelfZ2","shelfZ3"];
-function shelfCount(){ return ((S.form && S.form.requiredPhotosOut && S.form.requiredPhotosOut.shelves) || []).length; }
+/* Shelf photos are taken per department (zone): each department needs at least SHELF_ZMIN photo and at most SHELF_ZMAX,
+   and every photo is tagged with its zone so the log can show them grouped under the department name. */
+var SHELF_TARGET = "reqOut:shelves", SHELF_ZMIN = 1, SHELF_ZMAX = 3;
+function shelfZones(){ return MERCH_DEPARTMENTS.map(function(d){ return d.id; }); }
+function shelfAll(){ return ((S.form && S.form.requiredPhotosOut && S.form.requiredPhotosOut.shelves) || []); }
+function shelfCount(z){ return shelfAll().filter(function(p){ return !z || p.zone === z; }).length; }
+function shelfDone(z){ return shelfAll().filter(function(p){ return p.zone === z && p.id; }).length; }
+function shelfMissing(){ return shelfZones().filter(function(z){ return shelfDone(z) < SHELF_ZMIN; }); }
 /* Quick quality check on a captured frame: sharpness (variance of a Laplacian on a small grey copy) and brightness. */
 function shotQuality(canvas){
   var w = 320, k = w / canvas.width, h = Math.max(8, Math.round(canvas.height * k));
@@ -4401,9 +4428,9 @@ function camOpen(target, title, input){
   var stepEl = el.querySelector("#camStep"), warnEl = el.querySelector("#camWarn");
   var stepUpdate = function(){
     if(!stepEl) return;
-    var c = shelfCount();
-    stepEl.textContent = c < SHELF_ZONES.length ? (c+1) + "/" + SHELF_ZONES.length + " · " + t(SHELF_ZONES[c]) : (c >= SHELF_MAX ? t("camMaxShelf") : t("shelfExtra"));
-    stepEl.classList.toggle("done", c >= SHELF_ZONES.length);
+    var z = S.shelfZone, c = shelfCount(z);
+    stepEl.textContent = deptLabel(z) + " · " + Math.min(c, SHELF_ZMAX) + "/" + SHELF_ZMAX;
+    stepEl.classList.toggle("done", c >= SHELF_ZMIN);
   };
   var warn = function(key){ if(!warnEl) return; warnEl.textContent = t(key); warnEl.classList.add("on"); clearTimeout(me.wt); me.wt = setTimeout(function(){ warnEl.classList.remove("on"); }, 3200); };
   stepUpdate();
@@ -4427,7 +4454,7 @@ function camOpen(target, title, input){
     var c = document.createElement("canvas"); c.width = Math.round(w*k); c.height = Math.round(h*k);
     c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
     if(std){
-      if(shelfCount() >= SHELF_MAX){ warn("camMaxShelf"); return; }
+      if(shelfCount(S.shelfZone) >= SHELF_ZMAX){ warn("camMaxShelf"); return; }
       var q = shotQuality(c);
       if(q.issue && me.rej < 2){ me.rej++; warn(q.issue); return; }
       me.rej = 0;
@@ -4452,12 +4479,13 @@ document.addEventListener("click", function(e){
   if(!lab) return;
   var input = lab.querySelector("input[data-photo-add], input#mPhotoAdd");
   if(!input) return;
+  if(input.getAttribute("data-zone")) S.shelfZone = input.getAttribute("data-zone");
   e.preventDefault(); e.stopPropagation();
   var target, title;
   if(input.id === "mPhotoAdd"){ target = "merch"; title = t("displayTitle"); }
   else {
     target = input.getAttribute("data-photo-add");
-    title = target === SHELF_TARGET ? t("hsShelves") : target.indexOf("reqOut:") === 0 ? t(target.slice(7)) :
+    title = target === SHELF_TARGET ? deptLabel(S.shelfZone) : target.indexOf("reqOut:") === 0 ? t(target.slice(7)) :
             target.indexOf("reqIn:") === 0 ? t(target.slice(6)) :
             target.indexOf("req:") === 0 ? t(target.slice(4)) :
             target.indexOf("pull:") === 0 ? t("pullProofTitle") :
@@ -4482,11 +4510,12 @@ function uploadPhoto(catKey, file){
   // for one supervisor to quietly fill in the other's checkpoint set: the
   // name shown under every photo is read from the account that uploaded
   // it, not typed in by anyone.
-  if(catKey === SHELF_TARGET && shelfCount() >= SHELF_MAX){ toast(t("camMaxShelf")); return; }
+  if(catKey === SHELF_TARGET && shelfCount(S.shelfZone) >= SHELF_ZMAX){ toast(t("camMaxShelf")); return; }
   var isRoleTagged = catKey.indexOf("reqOut:") === 0 || catKey.indexOf("reqIn:") === 0;
   var byName = (isRoleTagged && S.currentUser) ? S.currentUser.fullName : null;
   var byUserId = (isRoleTagged && S.currentUser) ? S.currentUser.id : null;
   var item = {url:URL.createObjectURL(file), id:null, pending:true, _file:file, byName:byName, byUserId:byUserId};
+  if(catKey === SHELF_TARGET) item.zone = S.shelfZone || "";
   photosArrFor(catKey).push(item);
   saveFormDraft();
   startPhotoUpload(item, renderForm, saveFormDraft);
@@ -4498,7 +4527,7 @@ function uploadPhoto(catKey, file){
 var FORM_DRAFT_KEY = "fl_handover_draft";
 function saveFormDraft(){
   try{
-    var f = S.form, keep = function(arr){ return (arr||[]).filter(function(p){ return p.id; }).map(function(p){ return {id:p.id, url:p.url, byName:p.byName||null, byUserId:p.byUserId||null}; }); };
+    var f = S.form, keep = function(arr){ return (arr||[]).filter(function(p){ return p.id; }).map(function(p){ return {id:p.id, url:p.url, byName:p.byName||null, byUserId:p.byUserId||null, zone:p.zone||undefined}; }); };
     var d = JSON.parse(JSON.stringify(f, function(k, v){ return (k === "outgoingSig" || k === "incomingSig" || k === "submitting" || k === "_file") ? undefined : v; }));
     ["cash","inventory","cleanliness"].forEach(function(c){ if(d[c]) d[c].photos = keep(f[c].photos); });
     d.requiredPhotos = {}; REQUIRED_PHOTO_KEYS.forEach(function(k){ d.requiredPhotos[k] = keep(f.requiredPhotos[k]); });
@@ -4576,8 +4605,8 @@ function submitHandover(){
   photoSets.forEach(function(s){ s.keys.forEach(function(k){ allPhotos = allPhotos.concat(s.obj[k]); }); });
   if(anyPhotoUploading(allPhotos)){ toast(t("photosStillUploading")); return; }
 
-  if(isHandover && f.requiredPhotosOut.shelves.filter(function(p){ return p.id; }).length < SHELF_MIN){
-    toast(t("shelfMinErr").replace("%m", SHELF_MIN)); return;
+  if(isHandover && shelfMissing().length){
+    toast(t("shelfMinErr").replace("%m", deptLabel(shelfMissing()[0]))); return;
   }
   for(var si=0; si<photoSets.length; si++){
     var missing = photoSets[si].keys.filter(function(k){
@@ -4729,7 +4758,9 @@ function submitHandoverAfterSigs(f, isHandover){
       var packed = {};
       keys.forEach(function(k){
         packed[k] = obj[k].filter(function(p){ return p.id; }).map(function(p){
-          return {id: p.id, byName: p.byName || null, byUserId: p.byUserId || null};
+          var o = {id: p.id, byName: p.byName || null, byUserId: p.byUserId || null};
+          if(p.zone) o.zone = p.zone;
+          return o;
         });
       });
       return packed;
@@ -4964,6 +4995,19 @@ function logCard(l){
     body += catLogBlock(t("cash"), l.cash);
     body += catLogBlock(t("inventory"), l.inventory);
     body += catLogBlock(t("cleanliness"), l.cleanliness);
+    function shelfLogZones(items){
+      var order = shelfZones().concat([""]), out = "";
+      order.forEach(function(z){
+        var g = items.filter(function(e){ return (e.zone || "") === z; });
+        if(!g.length) return;
+        out += '<div class="shelf-log-z"><div class="shelf-log-zh">'+esc(z ? deptLabel(z) : t("shelfOther"))+' <span>'+g.length+'</span></div><div class="thumb-gallery">' + g.map(function(e){
+          var byTag = e.byName ? '<div class="photo-by-sm">'+esc(e.byName)+'</div>' : '';
+          var star = isManagerUser() ? '<button type="button" class="sw-star" title="'+esc(t("swTitle"))+'" data-shelf-star="'+esc(e.id)+'" data-sw-by="'+esc(e.byName || "")+'" data-sw-uid="'+esc(e.byUserId || "")+'" data-sw-co="'+esc(l.company || "")+'" data-sw-log="'+esc(l.id || "")+'">⭐</button>' : '';
+          return '<span class="thumb-sm-wrap"><img class="thumb-sm" src="'+esc(e.id)+'">'+byTag+star+'</span>';
+        }).join("") + '</div></div>';
+      });
+      return out;
+    }
     function reqLogGroup(photosSet, notesSet, groupLabel){
       var out = "";
       // Driven by whatever keys the record actually has (not a hardcoded
@@ -4995,11 +5039,11 @@ function logCard(l){
         if(!items.length && !checklist) return;
         out += '<div class="log-cat"><div class="log-cat-head"><b>'+t(k)+'</b><span class="req-tag">'+t("requiredTag")+'</span></div>' +
           checklistHtml +
-          '<div class="thumb-gallery">' + items.map(function(e){
+          (k === "shelves" && items.some(function(e){ return e.zone; }) ? shelfLogZones(items) : '<div class="thumb-gallery">' + items.map(function(e){
             var byTag = e.byName ? '<div class="photo-by-sm">'+esc(e.byName)+'</div>' : '';
             var star = (k === "shelves" && isManagerUser()) ? '<button type="button" class="sw-star" title="'+esc(t("swTitle"))+'" data-shelf-star="'+esc(e.id)+'" data-sw-by="'+esc(e.byName || "")+'" data-sw-uid="'+esc(e.byUserId || "")+'" data-sw-co="'+esc(l.company || "")+'" data-sw-log="'+esc(l.id || "")+'">⭐</button>' : '';
             return '<span class="thumb-sm-wrap"><img class="thumb-sm" src="'+esc(e.id)+'">'+byTag+star+'</span>';
-          }).join("") + '</div>' +
+          }).join("") + '</div>') +
         '</div>';
       });
       if(!out) return "";
