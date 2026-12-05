@@ -1460,6 +1460,13 @@ body.hs-lock .quick-fab-btn svg{width:14px; height:14px;}
 .hs-slide .field{margin-bottom:8px;}
 .hs-body.has-more::after{content:""; display:block; position:sticky; bottom:-6px; height:30px; margin-top:-30px; background:linear-gradient(rgba(0,0,0,0), var(--paper)); pointer-events:none;}
 @media (max-height:760px){ .hs-bt span{display:none;} .hs-art{width:46px; height:46px;} .hs-art svg{width:25px; height:25px;} }
+body .hs-slide .card, :root[data-theme="dark"] .hs-slide .card{background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin:0 !important; border-radius:0 !important;}
+.hs-body{padding:4px 4px 10px; position:relative; z-index:1;}
+.hs-banner{background:linear-gradient(135deg, color-mix(in srgb,var(--tone) 26%,var(--surface)), color-mix(in srgb,var(--tone) 9%,var(--surface)));}
+.hs-art{background:color-mix(in srgb,var(--tone) 12%,var(--surface)); box-shadow:0 8px 20px -8px color-mix(in srgb,var(--tone) 80%,transparent), inset 0 0 0 1.5px color-mix(in srgb,var(--tone) 40%,transparent);}
+.hs-slide.on{position:relative;}
+.hs-wm{position:absolute; inset-inline-end:-26px; bottom:78px; width:200px; height:200px; color:var(--tone); opacity:.09; pointer-events:none; z-index:0;}
+.hs-wm svg{width:100%; height:100%;}
 @media (prefers-reduced-motion:reduce){.hs-slide.from-next,.hs-slide.from-prev,.hs-slide .hs-art{animation:none !important;}}
 </style>
 </head>
@@ -1476,7 +1483,7 @@ body.hs-lock .quick-fab-btn svg{width:14px; height:14px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v61</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v62</span>
       </div>
     </div>
     <div class="header-controls">
@@ -3785,7 +3792,8 @@ function renderForm(){
       (!last ? '<button type="button" class="btn btn-primary hs-next" data-hs-step="1">'+t("hsNext")+'</button>' :
         '<button type="submit" class="btn btn-primary hs-next" id="submitBtn">'+(f.submitting?t("submitting"):t("submit"))+'</button>') +
     '</div>';
-    return '<section class="hs-slide'+(i === S.hsStep ? " on" : "")+'" data-hs-i="'+i+'">'+banner+'<div class="hs-body">'+sl.html+'</div>'+nav+'</section>';
+    var wm = '<div class="hs-wm t-'+d[0]+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">'+d[1]+'</svg></div>';
+    return '<section class="hs-slide'+(i === S.hsStep ? " on" : "")+'" data-hs-i="'+i+'">'+wm+banner+'<div class="hs-body">'+sl.html+'</div>'+nav+'</section>';
   }).join("");
   html = _formHead + '<div class="hs-head"><div class="hs-bars">'+_bars+'</div></div><div class="hs-track">'+_slidesHtml+'</div></form>';
 
