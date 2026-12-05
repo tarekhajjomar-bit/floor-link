@@ -1507,6 +1507,20 @@ body .hs-slide .card, :root[data-theme="dark"] .hs-slide .card{background:transp
 .cb-conf i{position:absolute; top:-12px; width:9px; height:14px; border-radius:2px; animation:cb-fall 2.6s linear infinite;}
 @keyframes cb-fall{to{transform:translateY(105vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.cb-conf i,.cb-trophy{animation:none;}}
+
+/* ===== Shelf of the week ===== */
+.sw-card{background:var(--surface); border:1px solid var(--line-soft); border-radius:var(--r-card); box-shadow:var(--shadow-card); overflow:hidden; margin-bottom:12px;}
+.sw-img{position:relative; aspect-ratio:16/9; background:var(--paper-2);} .sw-img img{width:100%; height:100%; object-fit:cover; display:block;}
+.sw-ribbon{position:absolute; top:10px; inset-inline-start:10px; padding:6px 12px; border-radius:999px; background:linear-gradient(135deg,#FFE6A8,#FFC9B8); color:#3a1608; font-size:12.5px; font-weight:800; box-shadow:0 6px 14px -6px rgba(0,0,0,.45);}
+.sw-row{display:flex; align-items:center; gap:10px; padding:10px 14px 0;}
+.sw-ph{width:44px; height:44px; margin:0; flex:none;}
+.sw-info{flex:1; min-width:0;} .sw-info b{display:block; font-size:15px; font-weight:780;} .sw-info span{display:block; font-size:12px; color:var(--ink-soft);}
+.sw-msg{margin:6px 14px 12px; font-size:13px; color:var(--ink-soft); line-height:1.4;}
+.sw-strip{display:flex; align-items:center; gap:10px; padding:8px 10px; margin-bottom:10px; border-radius:14px; background:linear-gradient(135deg,#FFF3D0,#FFE1D2); color:#3a1608;}
+.sw-strip img{width:48px; height:48px; border-radius:10px; object-fit:cover; flex:none;}
+.sw-strip small{display:block; font-size:11.5px; font-weight:800; color:#B3261E;} .sw-strip b{font-size:14px; font-weight:780; margin-inline-end:6px;} .sw-strip span{font-size:12px; opacity:.75;}
+.thumb-sm-wrap{position:relative;}
+.sw-star{position:absolute; top:2px; inset-inline-end:2px; width:26px; height:26px; border-radius:50%; border:0; background:rgba(255,255,255,.92); box-shadow:0 2px 6px rgba(0,0,0,.35); font-size:14px; line-height:1; padding:0; cursor:pointer;}
 </style>
 </head>
 <body>
@@ -1522,7 +1536,7 @@ body .hs-slide .card, :root[data-theme="dark"] .hs-slide .card{background:transp
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v66</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v67</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1767,6 +1781,7 @@ en:{
   sigRateLimited:"Too many photos uploading at once right now. Wait about a minute, then tap Submit again.",
   shelfZ1:"Food zone shelves", shelfZ2:"Non-food zone shelves", shelfZ3:"Juice fridge", shelfExtra:"Optional close-up (a problem or detail)", camTipShelf:"Whole shelf in frame · about 1.5 m away · straight on · hold steady", camBlur:"Blurry. Hold the phone steady and shoot again.", camDark:"Too dark. Move to better light and shoot again.", camBright:"Too bright. Change the angle and shoot again.", camMaxShelf:"Maximum reached — keep only the clearest shots.", shelfCountLbl:"%d photos · at least %m, up to %x", shelfMinErr:"Photograph the shelves with at least %m clear photos (food zone, non-food zone, juice fridge).",
   cbTitle:"Clear departments", cbSub:"Nothing under a month left — discounted, followed up and sold.", cbClear:"Nothing under a month", cbNeed:"Needs a push", cbOpen:"%d under a month", cbYours:"Your department has %d items under a month — discount them, follow up, and sell them.", cbCongrats:"Your department is clear!", cbCongratsSub:"Nothing left under a month. That is real follow-through.", cbOk:"Thanks",
+  swTitle:"Shelf of the week", swCongrats:"Great shelf, %s! This is the standard for every shelf.", swConfirm:"Make this photo the shelf of the week? It shows to the whole team for 10 days.", swSaved:"Shelf of the week saved", swRemove:"Remove", swRemoveConfirm:"Remove the shelf of the week?",
   camGallery:"Gallery", camShoot:"Take photo", camDone:"Done", camTaken:"taken", camUnavailable:"The camera couldn't open inside the app. Allow camera access, or use the phone camera.", camUsePhone:"Use phone camera",
   reqPhotosBlocked:"Photo upload needs edit access on this device, so these required photos can't be captured here. Ask an editor to submit this handover, or open it from a device with edit access.",
   deptHandoverLabel:"Shift Handover", deptMerchLabel:"Merchandising",
@@ -2164,6 +2179,7 @@ ar:{
   sigRateLimited:"في ضغط كبير على رفع الصور هلأ (كتير صور عم ترفع بنفس الوقت). انتظر دقيقة تقريباً وبعدين اضغط إرسال.",
   shelfZ1:"رفوف منطقة الفود", shelfZ2:"رفوف منطقة النون فود", shelfZ3:"براد العصير", shelfExtra:"صورة إضافية اختيارية (مشكلة أو تفصيل)", camTipShelf:"الرف كله بالإطار · من حوالي متر ونص · مستقيم · ثبّت الموبايل", camBlur:"الصورة مهزوزة. ثبّت الموبايل وصوّر تاني.", camDark:"الإضاءة ضعيفة. قرّب من ضو وصوّر تاني.", camBright:"الصورة محروقة من الضو. غيّر الزاوية وصوّر تاني.", camMaxShelf:"وصلت الحد الأقصى — خلّي أوضح الصور بس.", shelfCountLbl:"%d صور · على الأقل %m وأكتر شي %x", shelfMinErr:"صوّر الرفوف بـ%m صور واضحة على الأقل (منطقة الفود، النون فود، براد العصير).",
   cbTitle:"أقسام نضيفة", cbSub:"ما بقي شي أقل من شهر — انعمل عليه خصم وانتابع وانباع.", cbClear:"ما في شي أقل من شهر", cbNeed:"بدها متابعة", cbOpen:"%d أقل من شهر", cbYours:"بقسمك %d أغراض أقل من شهر — اعمل عليهم خصم وتابعهم لحد ما ينباعوا.", cbCongrats:"قسمك نضيف!", cbCongratsSub:"ما بقي عندك شي أقل من شهر. هيدي متابعة حقيقية.", cbOk:"يسلموا",
+  swTitle:"رف الأسبوع", swCongrats:"رف ممتاز يا %s! هيك بدنا كل الرفوف.", swConfirm:"بدك هالصورة تصير رف الأسبوع؟ بتبين لكل الفريق لمدة 10 أيام.", swSaved:"انحفظ رف الأسبوع", swRemove:"شيل", swRemoveConfirm:"بدك تشيل رف الأسبوع؟",
   camGallery:"المعرض", camShoot:"التقاط", camDone:"تم", camTaken:"صور", camUnavailable:"لم تفتح الكاميرا داخل التطبيق. اسمح باستخدام الكاميرا، أو استعمل كاميرا التلفون.", camUsePhone:"كاميرا التلفون",
   reqPhotosBlocked:"رفع الصور يتطلب صلاحية تعديل على هذا الجهاز، لذا لا يمكن التقاط هذه الصور الإلزامية من هنا. اطلب من شخص لديه صلاحية تعديل إرسال هذا التسليم، أو افتحه من جهاز لديه صلاحية تعديل.",
   deptHandoverLabel:"تسليم الوردية", deptMerchLabel:"المارشندايزينج",
@@ -2705,6 +2721,7 @@ var S = {
   catalogLookup: null,
   thresholds: [7,3,1],
   thresholdsLoaded: false,
+  shelfWeek: null,
   thresholdsInput: "7,3,1",
   handoverSession: null,
   handoverSessionTick: null,
@@ -2856,6 +2873,7 @@ function ensureSubs(){
   if(isManagerUser() && mode === "accounts") startSub("userPrivate", subscribeUserPrivate);
   if(mode === "handover"){
     startSub("sessions", subscribeOpenHandoverSessions);
+    startSub("shelfw", subscribeShelfWeek);
     if(dash){ startSub("logs", subscribeLogs); if(mgr) startSub("shortages", subscribeQuickShortages); }
   } else if(mode === "merch" && dash){
     startSub("merch", subscribeMerchLogs);
@@ -3729,7 +3747,7 @@ function renderForm(){
   var _formHead = html; html = "";
 
   addSlide({key:"details", ico:"shiftDetails", title:hsInfo(f).title, sub:hsInfo(f).sub, info:true, lb:"hsDetails",
-    html:'<div class="card">' +
+    html:shelfWeekStripHtml() + '<div class="card">' +
       companyField +
       '<div class="field"><label>'+t("entryTypeLabel")+'</label><div class="chip-row">'+entryChips+'</div>' +
         '<p class="hint">'+t("entryTypeSub")+'</p></div>' +
@@ -4849,6 +4867,7 @@ function renderDashboard(){
   ensureSubs();
   var html = "";
 
+  html += shelfWeekCardHtml();
   html += renderOpenShortagesBoard();
 
   var companyOpts = '<option value="">'+t("filterAll")+'</option>' + visibleCompanies().map(function(c){
@@ -4943,7 +4962,8 @@ function logCard(l){
           checklistHtml +
           '<div class="thumb-gallery">' + items.map(function(e){
             var byTag = e.byName ? '<div class="photo-by-sm">'+esc(e.byName)+'</div>' : '';
-            return '<span class="thumb-sm-wrap"><img class="thumb-sm" src="'+esc(e.id)+'">'+byTag+'</span>';
+            var star = (k === "shelves" && isManagerUser()) ? '<button type="button" class="sw-star" title="'+esc(t("swTitle"))+'" data-shelf-star="'+esc(e.id)+'" data-sw-by="'+esc(e.byName || "")+'" data-sw-uid="'+esc(e.byUserId || "")+'" data-sw-co="'+esc(l.company || "")+'" data-sw-log="'+esc(l.id || "")+'">⭐</button>' : '';
+            return '<span class="thumb-sm-wrap"><img class="thumb-sm" src="'+esc(e.id)+'">'+byTag+star+'</span>';
           }).join("") + '</div>' +
         '</div>';
       });
@@ -5014,7 +5034,7 @@ function logCard(l){
 
     body += '</div>';
   }
-  return '<div class="log-card exp-card lv-'+expiryLevel(d)+(open?" open":"")+'">'+head+body+'</div>';
+  return '<div class="log-card'+(open?" open":"")+'">'+head+body+'</div>';
 }
 
 function catLogBlock(label, cat){
@@ -5119,6 +5139,11 @@ document.addEventListener("click", function(e){
 
 function wireDashboard(){
   wireOpenShortagesBoard();
+  Array.prototype.forEach.call(document.querySelectorAll("[data-shelf-star]"), function(b){
+    b.onclick = function(ev){ ev.stopPropagation(); setShelfOfWeek(this.getAttribute("data-shelf-star"), this.getAttribute("data-sw-by"), this.getAttribute("data-sw-uid"), this.getAttribute("data-sw-co"), this.getAttribute("data-sw-log")); };
+  });
+  var swr = document.querySelector("[data-shelf-remove]");
+  if(swr) swr.onclick = function(){ if(S.db && isManagerUser() && confirm(t("swRemoveConfirm"))) S.db.doc("settings/shelfOfWeek").delete().catch(function(){ toast(t("connError")); }); };
   document.getElementById("filt_company").onchange = function(){ S.filters.company = this.value; applyBrand(S.filters.company || S.form.company); renderDashboard(); };
   document.getElementById("filt_status").onchange = function(){ S.filters.status = this.value; renderDashboard(); };
   document.getElementById("filt_range").onchange = function(){ S.filters.range = this.value; renderDashboard(); };
@@ -6945,6 +6970,46 @@ function subscribeTrackedItems(){
   }, function(){ S.trackedItemsLoaded = true; subRetry("items"); });
 }
 
+/* ---------- Shelf of the week ----------
+   The manager stars one shelf photo from a handover; it is shown to the team for 10 days with the name of whoever took it. */
+function shelfWeekActive(){
+  var w = S.shelfWeek; if(!w || !w.url || !w.at) return null;
+  var age = (Date.now() - new Date(w.at).getTime()) / 86400000;
+  return (age >= 0 && age <= 10) ? w : null;
+}
+function shelfWeekUser(w){
+  return (S.users || []).filter(function(u){ return (w.byUserId && u.id === w.byUserId) || (!w.byUserId && u.fullName === w.byName); })[0] || {fullName:w.byName || ""};
+}
+function shelfWeekCardHtml(){
+  var w = shelfWeekActive(); if(!w) return "";
+  var u = shelfWeekUser(w), name = bdayFirstName(u) || w.byName || "";
+  return '<div class="sw-card"><div class="sw-img"><img src="'+esc(w.url)+'" alt="" data-img-zoom="'+esc(w.url)+'"><span class="sw-ribbon">⭐ '+esc(t("swTitle"))+'</span></div>' +
+    '<div class="sw-row"><span class="bday-ph sw-ph">'+bdayAvatarHtml(u)+'</span><div class="sw-info"><b>'+esc(name)+'</b><span>'+esc(companyName(w.company))+'</span></div>' +
+    (isManagerUser() ? '<button type="button" class="link-btn" data-shelf-remove="1">'+esc(t("swRemove"))+'</button>' : '') + '</div>' +
+    '<p class="sw-msg">'+esc(t("swCongrats").replace("%s", name))+'</p></div>';
+}
+function shelfWeekStripHtml(){
+  var w = shelfWeekActive(); if(!w) return "";
+  var u = shelfWeekUser(w), name = bdayFirstName(u) || w.byName || "";
+  return '<div class="sw-strip" id="swStrip"><img src="'+esc(w.url)+'" alt="" data-img-zoom="'+esc(w.url)+'"><div><small>⭐ '+esc(t("swTitle"))+'</small><b>'+esc(name)+'</b><span>'+esc(companyName(w.company))+'</span></div></div>';
+}
+function subscribeShelfWeek(){
+  if(!S.db) return;
+  S.db.doc("settings/shelfOfWeek").onSnapshot(function(snap){
+    S.shelfWeek = snap.exists ? snap.data() : null;
+    if(S.appMode === "handover" && S.view === "dashboard") renderDashboard();
+    else if(S.appMode === "handover" && S.view === "form"){
+      var old = document.getElementById("swStrip"), tmp = document.createElement("div"); tmp.innerHTML = shelfWeekStripHtml();
+      if(old && old.parentNode) old.parentNode.replaceChild(tmp.firstChild || document.createTextNode(""), old);
+      else if(tmp.firstChild){ var body = document.querySelector('.hs-slide[data-hs-i="0"] .hs-body'); if(body) body.insertBefore(tmp.firstChild, body.firstChild); }
+    }
+  }, function(){ subRetry("shelfw"); });
+}
+function setShelfOfWeek(url, byName, byUserId, company, logId){
+  if(!S.db || !isManagerUser() || !confirm(t("swConfirm"))) return;
+  S.db.doc("settings/shelfOfWeek").set({url:url, byName:byName || "", byUserId:byUserId || "", company:company || "", logId:logId || "", at:new Date().toISOString(), setBy:S.currentUser.fullName || ""})
+    .then(function(){ toast(t("swSaved")); }).catch(function(){ toast(t("connError")); });
+}
 function subscribeThresholds(){
   if(!S.db) return;
   S.db.doc("settings/expiry").onSnapshot(function(snap){
@@ -7964,7 +8029,7 @@ function trackedItemCard(l, inAlerts){
     }
     body += '</div>';
   }
-  return '<div class="log-card'+(open?" open":"")+'">'+head+body+'</div>';
+  return '<div class="log-card exp-card lv-'+expiryLevel(d)+(open?" open":"")+'">'+head+body+'</div>';
 }
 
 function wireTrackedDashboard(){
