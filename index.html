@@ -1521,6 +1521,24 @@ body .hs-slide .card, :root[data-theme="dark"] .hs-slide .card{background:transp
 .sw-strip small{display:block; font-size:11.5px; font-weight:800; color:#B3261E;} .sw-strip b{font-size:14px; font-weight:780; margin-inline-end:6px;} .sw-strip span{font-size:12px; opacity:.75;}
 .thumb-sm-wrap{position:relative;}
 .sw-star{position:absolute; top:2px; inset-inline-end:2px; width:26px; height:26px; border-radius:50%; border:0; background:rgba(255,255,255,.92); box-shadow:0 2px 6px rgba(0,0,0,.35); font-size:14px; line-height:1; padding:0; cursor:pointer;}
+
+/* ===== Expiry layout ===== */
+.exp-find select{height:38px; border:1px solid var(--line); border-radius:var(--r-md); background-color:var(--surface); color:var(--ink); padding:0 12px; font:inherit; font-size:13px; font-weight:550;}
+.cb-card > .cb-needbtn:first-child{border-top:0; margin-top:0; padding-top:4px;}
+button.exp-tile{font:inherit; cursor:pointer; text-align:center; border:1px solid var(--line-soft); -webkit-tap-highlight-color:transparent;}
+button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
+.exp-find{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 8px;}
+.exp-find input[type=search]{flex:1 1 100%; min-height:44px; border-radius:var(--r-ctl); padding:0 14px; border:1px solid var(--line); background:var(--surface); font:inherit; color:var(--ink);}
+.exp-find select{flex:1 1 120px; min-width:0;}
+.chip-row.scroll{flex-wrap:nowrap; overflow-x:auto; padding-bottom:6px; margin:0 0 6px; scrollbar-width:none;} .chip-row.scroll::-webkit-scrollbar{display:none;} .chip-row.scroll .chip{flex:none; white-space:nowrap;}
+.exp-sec{display:flex; align-items:center; gap:8px; margin:18px 2px 8px; padding-inline-start:10px; border-inline-start:4px solid var(--tone,var(--line));}
+.exp-sec.lv-expired{--tone:var(--red);} .exp-sec.lv-soon{--tone:var(--amber);} .exp-sec.lv-near{--tone:#C9A400;} .exp-sec.lv-ok{--tone:var(--green);}
+.exp-sec b{font-size:15px; font-weight:780;} .exp-sec .exp-ic{display:inline-flex; width:20px; height:20px; color:var(--tone);} .exp-sec .exp-ic svg{width:20px; height:20px;}
+.exp-sec .exp-n{font-size:12px; font-weight:800; padding:2px 9px; border-radius:999px; background:color-mix(in srgb,var(--tone) 16%,var(--surface)); color:var(--tone);}
+.exp-sec .link-btn{margin-inline-start:auto;}
+.exp-tools-btn{display:flex; align-items:center; gap:10px; width:100%; margin:22px 0 10px; padding:12px 14px; border-radius:var(--r-card); border:1px dashed var(--line); background:var(--surface); font:inherit; color:var(--ink); text-align:start; cursor:pointer;}
+.exp-tools-btn b{font-size:14px;} .exp-tools-btn small{flex:1; color:var(--ink-soft); font-size:12px;} .exp-tools-btn span{color:var(--ink-soft);}
+.cb-needbtn{display:flex; align-items:center; justify-content:space-between; width:100%; margin-top:6px; padding:9px 4px 4px; border:0; border-top:1px solid rgba(58,22,8,.12); background:none; font:inherit; font-size:13px; font-weight:750; color:#3a1608; opacity:.85; cursor:pointer;}
 </style>
 </head>
 <body>
@@ -1536,7 +1554,7 @@ body .hs-slide .card, :root[data-theme="dark"] .hs-slide .card{background:transp
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v68</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v69</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1782,6 +1800,7 @@ en:{
   shelfZ1:"Food zone shelves", shelfZ2:"Non-food zone shelves", shelfZ3:"Juice fridge", shelfExtra:"Optional close-up (a problem or detail)", camTipShelf:"Whole shelf in frame · about 1.5 m away · straight on · hold steady", camBlur:"Blurry. Hold the phone steady and shoot again.", camDark:"Too dark. Move to better light and shoot again.", camBright:"Too bright. Change the angle and shoot again.", camMaxShelf:"Maximum reached — keep only the clearest shots.", shelfCountLbl:"%d photos · at least %m, up to %x", shelfMinErr:"Photograph the shelves with at least %m clear photos (food zone, non-food zone, juice fridge).",
   cbTitle:"Clear departments", cbSub:"Nothing close to expiry left — discounted, followed up and sold.", cbM1:"a month", cbM3:"3 months", cbClear:"Nothing under %m", cbNeed:"Needs a push", cbOpen:"%d under %m", cbYours:"Your department has %d items under %m — discount them, follow up, and sell them.", cbCongrats:"Your department is clear!", cbCongratsSub:"Nothing left under %m. That is real follow-through.", cbOk:"Thanks",
   swTitle:"Shelf of the week", swCongrats:"Great shelf, %s! This is the standard for every shelf.", swConfirm:"Make this photo the shelf of the week? It shows to the whole team for 10 days.", swSaved:"Shelf of the week saved", swRemove:"Remove", swRemoveConfirm:"Remove the shelf of the week?",
+  expSearchPh:"Search product or supplier", expShowFresh:"Show fresh items", expHideFresh:"Hide", expFilterReset:"Show all", expToolsTitle:"Manager tools", expToolsSub:"Alert days, inactivity, activity",
   camGallery:"Gallery", camShoot:"Take photo", camDone:"Done", camTaken:"taken", camUnavailable:"The camera couldn't open inside the app. Allow camera access, or use the phone camera.", camUsePhone:"Use phone camera",
   reqPhotosBlocked:"Photo upload needs edit access on this device, so these required photos can't be captured here. Ask an editor to submit this handover, or open it from a device with edit access.",
   deptHandoverLabel:"Shift Handover", deptMerchLabel:"Merchandising",
@@ -2180,6 +2199,7 @@ ar:{
   shelfZ1:"رفوف منطقة الفود", shelfZ2:"رفوف منطقة النون فود", shelfZ3:"براد العصير", shelfExtra:"صورة إضافية اختيارية (مشكلة أو تفصيل)", camTipShelf:"الرف كله بالإطار · من حوالي متر ونص · مستقيم · ثبّت الموبايل", camBlur:"الصورة مهزوزة. ثبّت الموبايل وصوّر تاني.", camDark:"الإضاءة ضعيفة. قرّب من ضو وصوّر تاني.", camBright:"الصورة محروقة من الضو. غيّر الزاوية وصوّر تاني.", camMaxShelf:"وصلت الحد الأقصى — خلّي أوضح الصور بس.", shelfCountLbl:"%d صور · على الأقل %m وأكتر شي %x", shelfMinErr:"صوّر الرفوف بـ%m صور واضحة على الأقل (منطقة الفود، النون فود، براد العصير).",
   cbTitle:"أقسام نضيفة", cbSub:"ما بقي شي قريب ينتهي — انعمل عليه خصم وانتابع وانباع.", cbM1:"شهر", cbM3:"3 أشهر", cbClear:"ما في شي أقل من %m", cbNeed:"بدها متابعة", cbOpen:"%d أقل من %m", cbYours:"بقسمك %d أغراض أقل من %m — اعمل عليهم خصم وتابعهم لحد ما ينباعوا.", cbCongrats:"قسمك نضيف!", cbCongratsSub:"ما بقي عندك شي أقل من %m. هيدي متابعة حقيقية.", cbOk:"يسلموا",
   swTitle:"رف الأسبوع", swCongrats:"رف ممتاز يا %s! هيك بدنا كل الرفوف.", swConfirm:"بدك هالصورة تصير رف الأسبوع؟ بتبين لكل الفريق لمدة 10 أيام.", swSaved:"انحفظ رف الأسبوع", swRemove:"شيل", swRemoveConfirm:"بدك تشيل رف الأسبوع؟",
+  expSearchPh:"دوّر على منتج أو مورّد", expShowFresh:"أظهر السليم", expHideFresh:"أخفي السليم", expFilterReset:"أظهر الكل", expToolsTitle:"أدوات المدير", expToolsSub:"أيام التنبيه، الخمول، النشاط",
   camGallery:"المعرض", camShoot:"التقاط", camDone:"تم", camTaken:"صور", camUnavailable:"لم تفتح الكاميرا داخل التطبيق. اسمح باستخدام الكاميرا، أو استعمل كاميرا التلفون.", camUsePhone:"كاميرا التلفون",
   reqPhotosBlocked:"رفع الصور يتطلب صلاحية تعديل على هذا الجهاز، لذا لا يمكن التقاط هذه الصور الإلزامية من هنا. اطلب من شخص لديه صلاحية تعديل إرسال هذا التسليم، أو افتحه من جهاز لديه صلاحية تعديل.",
   deptHandoverLabel:"تسليم الوردية", deptMerchLabel:"المارشندايزينج",
@@ -2722,6 +2742,7 @@ var S = {
   thresholds: [7,3,1],
   thresholdsLoaded: false,
   shelfWeek: null,
+  trackLevel: '', trackSearch: '', expTools: false, expFreshOpen: false, cbOpen: false, expSearchFocus: false,
   thresholdsInput: "7,3,1",
   handoverSession: null,
   handoverSessionTick: null,
@@ -7667,21 +7688,61 @@ function renderTrackedDashboard(){
   ensureSubs();
   var html = expirySummaryHtml() + clearBoardHtml() + delReqCardHtml() + pullsCardHtml();
 
-  if(isManagerUser() || isViewerUser()){
-    var eList = alertItems();
-    html += '<div class="card">' +
-      '<div class="section-title">'+t("alertsTitle")+'</div>';
-    if(!eList.length){
-      html += '<p class="section-sub" style="margin-top:6px;">'+t("noAlertsNow")+'</p>';
-    } else {
-      // Same card as the full list below, so an item that is about to expire can be
-      // opened, updated, pulled or deleted right here without scrolling.
-      html += eList.map(function(l){ return trackedItemCard(l, true); }).join("");
-    }
-    html += '</div>';
-  }
-  if(isManagerUser()){
+  var companyOpts = '<option value="">'+t("expiryFilterCompany")+'</option>' + visibleCompanies().map(function(c){
+    return '<option value="'+c.id+'"'+(S.trackFilters.company===c.id?" selected":"")+'>'+esc(S.lang==="ar"?c.ar:c.en)+'</option>';
+  }).join("");
+  var employeeOpts = '<option value="">'+t("filterByEmployee")+'</option>' + S.users.map(function(u){
+    return '<option value="'+u.id+'"'+(S.trackFilters.employee===u.id?" selected":"")+'>'+esc(u.fullName)+'</option>';
+  }).join("");
 
+  var list = filteredTrackedItems();
+  if(!S.trackedItemsLoaded){
+    html += '<div class="empty">'+t("loading")+'</div>';
+  } else if(!list.length && !S.trackSearch){
+    html += '<div class="empty">'+t("itemsEmptyState")+'</div>';
+  } else {
+    // Search + filters row, then one chip per department (single scrolling row).
+    html += '<div class="exp-find"><input type="search" id="expSearch" placeholder="'+esc(t("expSearchPh"))+'" value="'+esc(S.trackSearch || "")+'">' +
+      ((isManagerUser() || isViewerUser()) ? '<select id="tfilt_company">'+companyOpts+'</select>' : '') +
+      (isManagerUser() ? '<select id="tfilt_employee">'+employeeOpts+'</select>' : '') + '</div>';
+    var counts = {};
+    list.forEach(function(l){ var key = l.category || ""; counts[key] = (counts[key] || 0) + 1; });
+    var order = MERCH_DEPARTMENTS.map(function(d){ return d.id; }).filter(function(id){ return counts[id]; });
+    if(counts[""]) order.push("");
+    if(S.trackFilters.category && order.indexOf(S.trackFilters.category) === -1) S.trackFilters.category = "";
+    if(order.length > 1){
+      html += '<div class="chip-row scroll">' +
+        '<button type="button" class="chip'+(S.trackFilters.category===""?" sel":"")+'" data-track-cat="">'+t("trackCatAllTab")+' ('+list.length+')</button>' +
+        order.map(function(key){
+          return '<button type="button" class="chip'+(S.trackFilters.category===key?" sel":"")+'" data-track-cat="'+esc(key)+'">'+esc(key ? deptLabel(key) : t("uncategorizedLabel"))+' ('+counts[key]+')</button>';
+        }).join("") + '</div>';
+    }
+    var shown = list.filter(function(l){
+      if(S.trackFilters.category && (l.category||"") !== S.trackFilters.category) return false;
+      var q = String(S.trackSearch || "").trim().toLowerCase();
+      if(q && (String(l.productName||"") + " " + String(l.supplier||"")).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    // Grouped by urgency so the first thing on screen is what needs doing today.
+    var SECS = [["expired",["expired","today"],"expSumExpired"],["soon",["soon"],"expSumSoon"],["near",["near"],"expSumNear"],["ok",["ok"],"expSumOk"]];
+    var any = false;
+    SECS.forEach(function(sec){
+      if(S.trackLevel && S.trackLevel !== sec[0]) return;
+      var group = shown.filter(function(l){ return sec[1].indexOf(expiryLevel(computeDaysLeft(l.expiryDate))) !== -1; });
+      if(!group.length) return;
+      any = true;
+      var collapsed = sec[0] === "ok" && !S.trackLevel && !S.expFreshOpen && !S.trackSearch;
+      html += '<div class="exp-sec lv-'+sec[0]+'"><span class="exp-ic">'+expIcon(sec[0])+'</span><b>'+t(sec[2])+'</b><span class="exp-n">'+group.length+'</span>' +
+        (sec[0] === "ok" && !S.trackLevel && !S.trackSearch ? '<button type="button" class="link-btn" data-exp-fresh="1">'+(collapsed ? t("expShowFresh") : t("expHideFresh"))+'</button>' : '') + '</div>';
+      if(!collapsed) group.forEach(function(l){ html += trackedItemCard(l); });
+    });
+    if(!any) html += '<div class="empty">'+t("itemsEmptyState")+'</div>';
+    if(S.trackLevel) html += '<button type="button" class="btn btn-secondary" data-exp-level="" style="margin-top:8px;">'+t("expFilterReset")+'</button>';
+  }
+
+  if(isManagerUser()){
+    html += '<button type="button" class="exp-tools-btn" data-exp-tools="1"><b>'+t("expToolsTitle")+'</b><small>'+t("expToolsSub")+'</small><span>'+(S.expTools ? "▴" : "▾")+'</span></button>';
+    if(S.expTools){
     html += '<div class="card">' +
       '<div class="section-title">'+t("thresholdsTitle")+'</div>' +
       '<div class="section-sub">'+t("thresholdsSub")+'</div>' +
@@ -7728,70 +7789,13 @@ function renderTrackedDashboard(){
       }
     }
     html += '</div>';
-  }
-
-  var companyOpts = '<option value="">'+t("expiryFilterCompany")+'</option>' + visibleCompanies().map(function(c){
-    return '<option value="'+c.id+'"'+(S.trackFilters.company===c.id?" selected":"")+'>'+esc(S.lang==="ar"?c.ar:c.en)+'</option>';
-  }).join("");
-  var employeeOpts = '<option value="">'+t("filterByEmployee")+'</option>' + S.users.map(function(u){
-    return '<option value="'+u.id+'"'+(S.trackFilters.employee===u.id?" selected":"")+'>'+esc(u.fullName)+'</option>';
-  }).join("");
-  if(isManagerUser() || isViewerUser()){
-    html += '<div class="filters">' +
-      '<select id="tfilt_company">'+companyOpts+'</select>' +
-      (isManagerUser() ? '<select id="tfilt_employee">'+employeeOpts+'</select>' : '') +
-    '</div>';
-  }
-
-  var list = filteredTrackedItems();
-  if(!S.trackedItemsLoaded){
-    html += '<div class="empty">'+t("loading")+'</div>';
-  } else if(!list.length){
-    html += '<div class="empty">'+t("itemsEmptyState")+'</div>';
-  } else {
-    // Category tabs: each department scanned items were tagged with is its
-    // own tab, so switching between e.g. Food and Non-Food never means
-    // scrolling past a thousand items of the other category to get there.
-    var counts = {};
-    list.forEach(function(l){
-      var key = l.category || "";
-      counts[key] = (counts[key] || 0) + 1;
-    });
-    var order = MERCH_DEPARTMENTS.map(function(d){ return d.id; }).filter(function(id){ return counts[id]; });
-    if(counts[""]) order.push("");
-    // If the category this view was left on has no items anymore (company
-    // switched, items recategorized), fall back to "All" rather than
-    // showing an empty tab with no obvious way out.
-    if(S.trackFilters.category && order.indexOf(S.trackFilters.category) === -1){
-      S.trackFilters.category = "";
-    }
-    if(order.length > 1){
-      var tabChips = '<button type="button" class="chip'+(S.trackFilters.category===""?" sel":"")+'" data-track-cat="">'+t("trackCatAllTab")+' ('+list.length+')</button>' +
-        order.map(function(key){
-          var label = key ? deptLabel(key) : t("uncategorizedLabel");
-          return '<button type="button" class="chip'+(S.trackFilters.category===key?" sel":"")+'" data-track-cat="'+esc(key)+'">'+esc(label)+' ('+counts[key]+')</button>';
-        }).join("");
-      html += '<div class="chip-row" style="margin:10px 0 14px;">'+tabChips+'</div>';
-    }
-    var shown = S.trackFilters.category ?
-      list.filter(function(l){ return (l.category||"") === S.trackFilters.category; }) :
-      list;
-    if(S.trackFilters.category){
-      shown.forEach(function(l){ html += trackedItemCard(l); });
-    } else {
-      // "All" still groups by category with a header, same as before, so
-      // a quick scan from the top isn't just a flat unlabeled list.
-      order.forEach(function(key){
-        var group = shown.filter(function(l){ return (l.category||"") === key; });
-        if(!group.length) return;
-        html += '<div class="section-title" style="margin:18px 0 6px;">'+(key ? esc(deptLabel(key)) : t("uncategorizedLabel"))+'</div>';
-        group.forEach(function(l){ html += trackedItemCard(l); });
-      });
     }
   }
 
+  var refocus = S.expSearchFocus;
   document.getElementById("main").innerHTML = html;
   wireTrackedDashboard();
+  if(refocus){ S.expSearchFocus = true; var se = document.getElementById("expSearch"); if(se){ se.focus(); try{ se.setSelectionRange(se.value.length, se.value.length); }catch(e){} } }
 }
 
 /* ---- Deletion requests: a supervisor asks, the manager approves ---- */
@@ -7944,7 +7948,8 @@ function clearBoardHtml(){
       clear.map(function(u){ return cbRow(u, '<span class="cb-ok">✓ '+esc(t("cbClear").replace("%m", cbWin(u.user.department)))+'</span>'); }).join("");
   }
   if(own) out += '<div class="cb-own">'+esc(t("cbYours").replace("%d", own.open).replace("%m", cbWin(own.user.department)))+'</div>';
-  if(need.length) out += '<div class="cb-need"><small>'+t("cbNeed")+'</small>' + need.map(function(u){ return cbRow(u, '<span class="cb-open">'+esc(t("cbOpen").replace("%d", u.open).replace("%m", cbWin(u.user.department)))+'</span>'); }).join("") + '</div>';
+  if(need.length) out += '<button type="button" class="cb-needbtn" data-cb-toggle="1">'+t("cbNeed")+' ('+need.length+') <span>'+(S.cbOpen ? "▴" : "▾")+'</span></button>';
+  if(need.length && S.cbOpen) out += '<div class="cb-need">' + need.map(function(u){ return cbRow(u, '<span class="cb-open">'+esc(t("cbOpen").replace("%d", u.open).replace("%m", cbWin(u.user.department)))+'</span>'); }).join("") + '</div>';
   return out + '</div>';
 }
 /* One-time celebration on the merchandiser's own phone the moment their department becomes clear. */
@@ -7970,7 +7975,7 @@ function expirySummaryHtml(){
   var list = filteredTrackedItems(); if(!list.length) return "";
   var c = {expired:0, soon:0, near:0, ok:0};
   list.forEach(function(l){ var lv = expiryLevel(computeDaysLeft(l.expiryDate)); c[lv === "today" ? "expired" : lv]++; });
-  function tile(lv, key, n){ return '<div class="exp-tile lv-'+lv+(n ? " has" : "")+'"><span class="exp-ic">'+expIcon(lv)+'</span><b>'+n+'</b><small>'+t(key)+'</small></div>'; }
+  function tile(lv, key, n){ return '<button type="button" class="exp-tile lv-'+lv+(n ? " has" : "")+(S.trackLevel === lv ? " on" : "")+'" data-exp-level="'+lv+'"><span class="exp-ic">'+expIcon(lv)+'</span><b>'+n+'</b><small>'+t(key)+'</small></button>'; }
   var out = '<div class="exp-sum">' + tile("expired","expSumExpired",c.expired) + tile("soon","expSumSoon",c.soon) + tile("near","expSumNear",c.near) + tile("ok","expSumOk",c.ok) + '</div>';
   if(c.expired) out += '<div class="exp-banner">'+expIcon("expired")+'<span>'+esc(c.expired === 1 ? t("expBanner1") : t("expBannerN").replace("%d", c.expired))+'</span></div>';
   return out;
@@ -7983,7 +7988,7 @@ function trackedItemCard(l, inAlerts){
     (l.image ? '<img class="item-thumb" src="'+esc(l.image)+'" data-img-zoom="'+esc(l.image)+'">' : '<div class="item-thumb"></div>') +
     '<div class="info" style="flex:1; min-width:0;">' +
       '<b>'+esc(l.productName)+'</b>' +
-      '<span>'+esc(companyName(l.company))+' · '+esc(l.qty)+'</span>' +
+      '<span>'+esc(companyName(l.company))+' · '+esc(l.qty)+(l.category ? ' · '+esc(deptLabel(l.category)) : '')+'</span>' +
       (itemDiscountKind(l) ? '<span><span class="badge badge-pending">'+t(itemDiscountKind(l) === "cost" ? "itemCostNote" : "itemHalfNote")+'</span></span>' : '') +
       (l.deleteRequest ? '<span style="color:var(--red);">'+t("delReqPending")+'</span>' : '') +
     '</div>' +
@@ -8040,6 +8045,17 @@ function wireTrackedDashboard(){
   });
   var fc = document.getElementById("tfilt_company");
   if(fc) fc.onchange = function(){ S.trackFilters.company = this.value; renderTrackedDashboard(); };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-exp-level]"), function(b){
+    b.onclick = function(){ var lv = this.getAttribute("data-exp-level"); S.trackLevel = (S.trackLevel === lv) ? "" : lv; S.expSearchFocus = false; renderTrackedDashboard(); };
+  });
+  var fresh = document.querySelector("[data-exp-fresh]"); if(fresh) fresh.onclick = function(){ S.expFreshOpen = !S.expFreshOpen; renderTrackedDashboard(); };
+  var tl = document.querySelector("[data-exp-tools]"); if(tl) tl.onclick = function(){ S.expTools = !S.expTools; renderTrackedDashboard(); };
+  var cbt = document.querySelector("[data-cb-toggle]"); if(cbt) cbt.onclick = function(){ S.cbOpen = !S.cbOpen; renderTrackedDashboard(); };
+  var se = document.getElementById("expSearch");
+  if(se){
+    se.oninput = function(){ var v = this.value; S.expSearchFocus = true; clearTimeout(S._expT); S._expT = setTimeout(function(){ S.trackSearch = v; renderTrackedDashboard(); }, 220); };
+    se.onblur = function(){ S.expSearchFocus = false; };
+  }
   var fe = document.getElementById("tfilt_employee");
   if(fe) fe.onchange = function(){ S.trackFilters.employee = this.value; renderTrackedDashboard(); };
   Array.prototype.forEach.call(document.querySelectorAll("[data-track-cat]"), function(btn){
