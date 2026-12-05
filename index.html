@@ -1459,7 +1459,7 @@ body.hs-lock .quick-fab-btn svg{width:14px; height:14px;}
 .hs-slide .field > .hint{display:none;}
 .hs-slide .field{margin-bottom:8px;}
 .hs-body.has-more::after{content:""; display:block; position:sticky; bottom:-6px; height:30px; margin-top:-30px; background:linear-gradient(rgba(0,0,0,0), var(--paper)); pointer-events:none;}
-@media (max-height:760px){ .hs-bt span{display:none;} .hs-art{width:46px; height:46px;} .hs-art svg{width:25px; height:25px;} }
+@media (max-height:760px){ .hs-slide:not([data-hs-i="0"]) .hs-bt span{display:none;} .hs-art{width:46px; height:46px;} .hs-art svg{width:25px; height:25px;} }
 body .hs-slide .card, :root[data-theme="dark"] .hs-slide .card{background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin:0 !important; border-radius:0 !important;}
 .hs-body{padding:4px 4px 10px; position:relative; z-index:1;}
 .hs-banner{background:linear-gradient(135deg, color-mix(in srgb,var(--tone) 26%,var(--surface)), color-mix(in srgb,var(--tone) 9%,var(--surface)));}
@@ -1483,7 +1483,7 @@ body .hs-slide .card, :root[data-theme="dark"] .hs-slide .card{background:transp
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v62</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v63</span>
       </div>
     </div>
     <div class="header-controls">
@@ -3685,7 +3685,7 @@ function renderForm(){
   function addSlide(o){ slides.push(o); }
   var _formHead = html; html = "";
 
-  addSlide({key:"details", ico:"shiftDetails", title:t("hsDetails"), sub:t("shiftDetailsSub"), lb:"hsDetails",
+  addSlide({key:"details", ico:"shiftDetails", title:hsInfo(f).title, sub:hsInfo(f).sub, info:true, lb:"hsDetails",
     html:'<div class="card">' +
       companyField +
       '<div class="field"><label>'+t("entryTypeLabel")+'</label><div class="chip-row">'+entryChips+'</div>' +
@@ -3784,7 +3784,7 @@ function renderForm(){
     var banner = '<div class="hs-banner t-'+d[0]+(sl.status === "ok" ? " st-ok" : sl.status === "issue" ? " st-issue" : "")+(sl.just ? " just" : "")+'">' +
       '<div class="hs-art" aria-hidden="true"><i class="hs-dot a"></i><i class="hs-dot b"></i><i class="hs-dot c"></i>' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+d[1]+'</svg></div>' +
-      '<div class="hs-bt"><b>'+esc(sl.title)+'</b><span>'+esc(sl.sub || "")+'</span></div>' +
+      '<div class="hs-bt"><b'+(sl.info ? ' id="hsInfoT"' : '')+'>'+esc(sl.title)+'</b><span'+(sl.info ? ' id="hsInfoS"' : '')+'>'+esc(sl.sub || "")+'</span></div>' +
       '<span class="hs-count">'+(i+1)+'/'+slides.length+'</span></div>';
     var last = i === slides.length - 1;
     var nav = '<div class="hs-nav'+(last ? ' hs-last' : '')+'">' +
@@ -3845,6 +3845,18 @@ function setupSigCanvas(which, existingUrl){
 
 /* Handover form as swipeable steps. All steps stay in the DOM (same IDs, same handlers, same
    validation) — only one is shown at a time, so nothing is lost when moving between them. */
+/* Shift banner shows the real details of this entry: who, which branch, what kind, when. */
+function hsInfo(f){
+  var who = f.entryType === "handover" ? (f.outgoingName || "—") + " → " + (f.incomingName || "—") : (f.outgoingName || "—");
+  var d = "";
+  try{ if(f.date){ var dt = new Date(f.date + "T12:00:00"); d = dt.toLocaleDateString(S.lang === "ar" ? "ar-LB" : "en-GB", {weekday:"short", day:"numeric", month:"short"}); } }catch(e){ d = f.date || ""; }
+  var kind = t("entry" + f.entryType.charAt(0).toUpperCase() + f.entryType.slice(1));
+  return {title: who, sub: [companyName(f.company), kind, d, f.time].filter(Boolean).join(" · ")};
+}
+function hsRefreshInfo(){
+  var f = S.form, i = hsInfo(f), a = document.getElementById("hsInfoT"), b = document.getElementById("hsInfoS");
+  if(a) a.textContent = i.title; if(b) b.textContent = i.sub;
+}
 function hsGo(i, dir){
   var slides = document.querySelectorAll(".hs-slide"); if(!slides.length) return;
   i = Math.max(0, Math.min(slides.length - 1, i));
@@ -3923,9 +3935,9 @@ function wireForm(){
   var qsBtn = document.getElementById("openQuickShortageBtn");
   if(qsBtn) qsBtn.onclick = openQuickShortageModal;
   var fCompanySel = document.getElementById("f_company");
-  if(fCompanySel) fCompanySel.onchange = function(){ f.company = this.value; applyBrand(f.company); };
-  document.getElementById("f_date").onchange = function(){ f.date = this.value; };
-  document.getElementById("f_time").onchange = function(){ f.time = this.value; };
+  if(fCompanySel) fCompanySel.onchange = function(){ f.company = this.value; applyBrand(f.company); hsRefreshInfo(); };
+  document.getElementById("f_date").onchange = function(){ f.date = this.value; hsRefreshInfo(); };
+  document.getElementById("f_time").onchange = function(){ f.time = this.value; hsRefreshInfo(); };
   var inEl = document.getElementById("f_in");
   if(inEl) inEl.onchange = function(){
     f.incomingUserId = this.value || null;
