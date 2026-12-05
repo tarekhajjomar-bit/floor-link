@@ -1545,6 +1545,12 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
 .shelf-zone-h{display:flex; justify-content:space-between; align-items:center; font-size:14px;} .shelf-zone-h span{font-size:12.5px; font-weight:700; color:var(--ink-soft);} .shelf-zone.ok .shelf-zone-h span{color:var(--green);}
 .shelf-zone .photo-row{margin-top:8px;}
 .shelf-log-z{margin-top:8px;} .shelf-log-zh{font-size:13px; font-weight:700; margin-bottom:5px;} .shelf-log-zh span{color:var(--ink-soft); font-weight:600; margin-inline-start:4px;}
+
+.mn-card{margin:0 0 12px; padding:12px 14px; border-radius:16px; border:1px solid color-mix(in srgb,var(--amber) 55%,var(--line)); background:color-mix(in srgb,var(--amber) 11%,var(--surface));}
+.mn-h{display:flex; align-items:center; gap:8px; font-size:15px;} .mn-sub{font-size:12px; color:var(--ink-soft); margin:2px 0 6px;}
+.mn-text{margin:0 0 10px; font-size:14.5px; line-height:1.5; white-space:pre-wrap;}
+.mn-ok{width:100%; padding:10px;} .mgr-lbl{display:block; font-size:13px; font-weight:700; margin-bottom:6px;}
+.mn-inline{margin:8px 0 0; padding:8px 10px; border-radius:10px; background:color-mix(in srgb,var(--amber) 12%,var(--surface)); font-size:14px; white-space:pre-wrap;}
 </style>
 </head>
 <body>
@@ -1560,7 +1566,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v71</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v72</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1753,7 +1759,7 @@ en:{
   pendingBadge:"Pending", approvedBadge:"Approved", issuesBadge:"Issues flagged", reviewedBadge:"Approved",
   viewDetails:"Details", hideDetails:"Hide",
   markReviewed:"Approve", reviewed:"Approved by manager",
-  mgrNotePh:"Add a resolution note (visible to staff)…",
+  mgrNotePh:"Write what to fix or keep doing — they'll see it on their next handover…", mgrNoteLbl:"Note for the team", mnTitle:"Note from the manager", mnSub:"On your handover", mnGotIt:"Got it — I'll sort it",
   saveNote:"Save note",
   photos:"Photos",
   noPhotos:"No photos attached.",
@@ -2152,7 +2158,7 @@ ar:{
   pendingBadge:"قيد الانتظار", approvedBadge:"مكتمل", issuesBadge:"مشاكل موسومة", reviewedBadge:"تمت الموافقة",
   viewDetails:"التفاصيل", hideDetails:"إخفاء",
   markReviewed:"موافقة", reviewed:"تمت الموافقة من المدير",
-  mgrNotePh:"أضف ملاحظة حل المشكلة (تظهر للموظفين)…",
+  mgrNotePh:"اكتب شو لازم يصلحوا أو يكملوا عليه — بتظهرلهم بالهاندأوفر الجاية…", mgrNoteLbl:"ملاحظة للفريق", mnTitle:"ملاحظة من المدير", mnSub:"على هاندأوفرك", mnGotIt:"تمام، رح صلّحها",
   saveNote:"حفظ الملاحظة",
   photos:"الصور",
   noPhotos:"لا توجد صور مرفقة.",
@@ -3806,7 +3812,7 @@ function renderForm(){
   var _formHead = html; html = "";
 
   addSlide({key:"details", ico:"shiftDetails", title:hsInfo(f).title, sub:hsInfo(f).sub, info:true, lb:"hsDetails",
-    html:shelfWeekStripHtml() + '<div class="card">' +
+    html:mgrNotesHtml() + shelfWeekStripHtml() + '<div class="card">' +
       companyField +
       '<div class="field"><label>'+t("entryTypeLabel")+'</label><div class="chip-row">'+entryChips+'</div>' +
         '<p class="hint">'+t("entryTypeSub")+'</p></div>' +
@@ -4929,10 +4935,41 @@ function wireOpenShortagesBoard(){
   });
 }
 
+/* Manager's note on a handover: shown to the people on that handover (outgoing / incoming) at the top of their dashboard and
+   on the first screen of their next handover, until they tap "Got it" (remembered on this device). */
+function mnKey(l){ var n = String(l.managerNote || "").trim(), h = 0, i; for(i = 0; i < n.length; i++){ h = (h*31 + n.charCodeAt(i)) | 0; } return "fl_mn_" + l.id + "_" + h; }
+function mgrNotesForMe(){
+  var u = S.currentUser; if(!u || isManagerUser()) return [];
+  var since = Date.now() - 30*86400000;
+  return (S.logs || []).filter(function(l){
+    if(!l || !String(l.managerNote || "").trim()) return false;
+    if(l.outgoingUserId !== u.id && l.incomingUserId !== u.id) return false;
+    if(new Date(l.createdAt || 0).getTime() < since) return false;
+    try{ if(localStorage.getItem(mnKey(l)) === "1") return false; }catch(e){}
+    return true;
+  }).sort(function(a, b){ return String(b.createdAt || "").localeCompare(String(a.createdAt || "")); }).slice(0, 3);
+}
+function mgrNotesHtml(){
+  return mgrNotesForMe().map(function(l){
+    return '<div class="mn-card" data-mn-card="'+esc(l.id)+'"><div class="mn-h"><span class="mn-ico">📝</span><b>'+esc(t("mnTitle"))+'</b></div>' +
+      '<div class="mn-sub">'+esc(t("mnSub"))+' · '+esc(fmtDate(l.createdAt))+(l.company ? ' · '+esc(companyName(l.company)) : '')+'</div>' +
+      '<p class="mn-text">'+esc(l.managerNote)+'</p>' +
+      '<button type="button" class="btn btn-secondary mn-ok" data-mn-dismiss="'+esc(l.id)+'">'+esc(t("mnGotIt"))+'</button></div>';
+  }).join("");
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("[data-mn-dismiss]"); if(!b) return;
+  var id = b.getAttribute("data-mn-dismiss"), l = (S.logs || []).filter(function(x){ return x.id === id; })[0];
+  if(l){ try{ localStorage.setItem(mnKey(l), "1"); }catch(err){} }
+  var cards = document.querySelectorAll('[data-mn-card="'+id+'"]');
+  Array.prototype.forEach.call(cards, function(c){ c.parentNode.removeChild(c); });
+  if(S.hsSlides) hsFit();
+});
 function renderDashboard(){
   ensureSubs();
   var html = "";
 
+  html += mgrNotesHtml();
   html += shelfWeekCardHtml();
   html += renderOpenShortagesBoard();
 
@@ -5097,18 +5134,20 @@ function logCard(l){
 
     if(isManagerUser()){
       body += '<div class="mgr-box">';
+      body += '<label class="mgr-lbl">'+t("mgrNoteLbl")+'</label>';
+      body += '<div class="field"><textarea placeholder="'+t("mgrNotePh")+'" data-mgrnote="'+l.id+'">'+esc(l.managerNote||"")+'</textarea></div>';
       if(l.managerReviewed){
-        body += '<span class="badge badge-approved">'+t("reviewed")+'</span>';
+        body += '<span class="badge badge-approved">'+t("reviewed")+'</span> ';
+        body += '<button type="button" class="link-btn" data-savenote="'+l.id+'">'+t("saveNote")+'</button>';
       } else {
-        body += '<button type="button" class="btn btn-secondary" data-review="'+l.id+'" style="margin-bottom:8px;">'+t("markReviewed")+'</button>';
+        body += '<button type="button" class="btn btn-primary" data-review="'+l.id+'" style="margin-bottom:6px;">'+t("markReviewed")+'</button>';
+        body += '<button type="button" class="link-btn" data-savenote="'+l.id+'">'+t("saveNote")+'</button>';
       }
-      body += '<div class="field" style="margin-top:8px;"><textarea placeholder="'+t("mgrNotePh")+'" data-mgrnote="'+l.id+'">'+esc(l.managerNote||"")+'</textarea></div>';
-      body += '<button type="button" class="link-btn" data-savenote="'+l.id+'">'+t("saveNote")+'</button>';
       body += '<button type="button" class="btn btn-danger" data-delete-log="'+l.id+'" style="margin-top:10px;">'+ICONS.trash+' '+t("deleteEntry")+'</button>';
       body += '</div>';
     } else if(l.managerReviewed || l.managerNote){
       body += '<div class="mgr-box">'+(l.managerReviewed ? '<span class="badge badge-approved">✓ '+t("reviewed")+'</span>' : '')+
-        (l.managerNote ? '<p class="log-note">'+esc(l.managerNote)+'</p>' : '')+'</div>';
+        (l.managerNote ? '<p class="mn-inline"><b>'+t("mnTitle")+':</b> '+esc(l.managerNote)+'</p>' : '')+'</div>';
     }
 
     body += '</div>';
@@ -5237,7 +5276,10 @@ function wireDashboard(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-review]"), function(btn){
     btn.onclick = function(){
       var id = this.getAttribute("data-review");
-      S.db.doc("handovers/"+id).update({managerReviewed:true, updatedAt:new Date().toISOString()}).catch(function(){ toast(t("connError")); });
+      var ta = document.querySelector('[data-mgrnote="'+id+'"]');
+      var upd = {managerReviewed:true, updatedAt:new Date().toISOString()};
+      if(ta && ta.value.trim()) upd.managerNote = ta.value;
+      S.db.doc("handovers/"+id).update(upd).catch(function(){ toast(t("connError")); });
     };
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-savenote]"), function(btn){
