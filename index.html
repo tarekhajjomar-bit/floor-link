@@ -6,7 +6,7 @@
 <title>Floor Link — Retail Operations</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Cairo:wght@600;700;800&family=Pacifico&family=El+Messiri:wght@600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Cairo:wght@600;700;800&family=Pacifico&family=El+Messiri:wght@600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -99,18 +99,18 @@ html{scroll-padding-top:env(safe-area-inset-top,0px); height:100%; overscroll-be
 *{box-sizing:border-box;}
 body{
   margin:0; min-height:100%; background:var(--paper); color:var(--ink);
-  font-family:'IBM Plex Sans','IBM Plex Sans Arabic',system-ui,sans-serif;
+  font-family:'Rubik',system-ui,sans-serif;
   -webkit-font-smoothing:antialiased;
   overscroll-behavior:none; touch-action:pan-y;
 }
-[dir="rtl"] body{font-family:'IBM Plex Sans Arabic','IBM Plex Sans',system-ui,sans-serif;}
+[dir="rtl"] body{font-family:'Rubik',system-ui,sans-serif;}
 /* Display type matches each brand's own site: Shoppies = Bricolage Grotesque (Cairo
    for Arabic, since Bricolage has no Arabic glyphs); Omar = El Messiri, which is
    Arabic-first and covers both. script-font is Shoppies' Pacifico wordmark — reserved
    for one deliberate hero moment (the login screen), not everyday headers, since a
    script face stops being legible at operational sizes. */
-.display-font{font-family:'Bricolage Grotesque',system-ui,sans-serif; font-weight:700;}
-[dir="rtl"] .display-font{font-family:'Cairo',system-ui,sans-serif; font-weight:800;}
+.display-font{font-family:'Rubik',system-ui,sans-serif; font-weight:700;}
+[dir="rtl"] .display-font{font-family:'Rubik',system-ui,sans-serif; font-weight:700;}
 :root[data-brand="omar"] .display-font{font-family:'El Messiri',system-ui,sans-serif; font-weight:700;}
 .script-font{font-family:'Pacifico',cursive; font-weight:400;}
 .serif-accent{font-family:'Instrument Serif',serif; font-style:italic;}
@@ -1596,7 +1596,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v78</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v79</span>
       </div>
     </div>
     <div class="header-controls">
