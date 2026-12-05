@@ -1395,29 +1395,63 @@ main .card > .section-title:has(.q-ico)::before{display:none;}
 .card.st-card.just.st-issue .section-title .q-ico{animation:ico-shake .45s;}
 @media (prefers-reduced-motion:reduce){ .card.st-card.just *{animation:none !important;} }
 
-/* ===== Handover as steps (swipe like stories) ===== */
-.hs-head{padding:4px 0 10px; margin:0 0 6px;}
-.hs-bars{display:flex; gap:5px;}
-.hs-bar{flex:1; height:22px; padding:0; border:0; background:none; cursor:pointer; position:relative; -webkit-tap-highlight-color:transparent;}
-.hs-bar::before{content:""; position:absolute; inset-inline:0; top:9px; height:4px; border-radius:2px; background:var(--line); transition:background .25s;}
-.hs-bar.past::before{background:color-mix(in srgb,var(--teal) 55%,var(--line));}
-.hs-bar.cur::before{background:var(--teal);}
-.hs-meta{display:flex; align-items:center; justify-content:space-between; margin:2px 2px 12px; font-size:14px;}
-.hs-meta b{display:flex; align-items:center; gap:8px; font-weight:750; color:var(--ink);}
-.hs-meta .q-ico{width:26px; height:26px; flex:none;}
-.hs-count{font-size:12.5px; font-weight:700; color:var(--ink-soft);}
+/* ===== Handover as steps: fixed screen, swipe sideways ===== */
+body.hs-lock{overflow:hidden; overscroll-behavior:none;}
+body.hs-lock .fl-hero, body.hs-lock .fl-bday{display:none !important;}
+.hs-head{padding:2px 0 10px;}
+.hs-bars{display:flex; gap:4px; align-items:center;}
+.hs-bar{flex:1; height:20px; padding:0; border:0; background:none; cursor:pointer; position:relative; -webkit-tap-highlight-color:transparent;}
+.hs-bar::before{content:""; position:absolute; inset-inline:0; top:8px; height:4px; border-radius:2px; background:var(--line); transition:background .25s, top .2s, height .2s;}
+.hs-bar.past::before{background:color-mix(in srgb,var(--teal) 50%,var(--line));}
+.hs-bar.cur::before{background:var(--teal); top:7px; height:6px;}
+.hs-bar.ok::before{background:var(--green);} .hs-bar.bad::before{background:var(--red);}
+.hs-bar.ok:not(.cur):not(.past)::before, .hs-bar.bad:not(.cur):not(.past)::before{opacity:.8;}
 .hs-track{position:relative;}
 .hs-slide{position:absolute; inset-inline:0; top:0; height:0; overflow:hidden; visibility:hidden; pointer-events:none;}
-.hs-slide.on{position:relative; height:auto; overflow:visible; visibility:visible; pointer-events:auto;}
+.hs-slide.on{position:relative; height:100%; overflow:visible; visibility:visible; pointer-events:auto; display:flex; flex-direction:column; min-height:0;}
 .hs-slide.from-next{animation:hs-in-next .3s cubic-bezier(.2,.8,.2,1);}
 .hs-slide.from-prev{animation:hs-in-prev .3s cubic-bezier(.2,.8,.2,1);}
 @keyframes hs-in-next{from{opacity:0; transform:translateX(34px)}}
 @keyframes hs-in-prev{from{opacity:0; transform:translateX(-34px)}}
-.hs-nav{display:flex; justify-content:space-between; gap:10px; margin-top:14px;}
-.hs-nav .btn{flex:1;}
-.hs-nav .hs-back{flex:0 0 38%;}
-.hs-nav.hs-last .hs-back{flex:1;}
-@media (prefers-reduced-motion:reduce){.hs-slide.from-next,.hs-slide.from-prev{animation:none;}}
+.hs-banner{--tone:var(--teal); flex:none; display:flex; align-items:center; gap:14px; padding:12px 14px; margin-bottom:10px; border-radius:var(--r-card);
+  background:linear-gradient(135deg, color-mix(in srgb,var(--tone) 16%,var(--surface)), color-mix(in srgb,var(--tone) 5%,var(--surface)));
+  border:1px solid color-mix(in srgb,var(--tone) 22%,var(--line-soft)); position:relative; overflow:hidden;}
+.hs-banner.st-ok{--tone:var(--green);} .hs-banner.st-issue{--tone:var(--red);}
+.hs-art{flex:none; width:64px; height:64px; border-radius:20px; background:var(--surface); color:var(--tone); display:flex; align-items:center; justify-content:center; position:relative;
+  box-shadow:0 6px 16px -8px color-mix(in srgb,var(--tone) 70%,transparent), inset 0 0 0 1px color-mix(in srgb,var(--tone) 18%,transparent);}
+.hs-art svg{width:34px; height:34px; position:relative;}
+.hs-dot{position:absolute; border-radius:50%; background:var(--tone); opacity:.25;}
+.hs-dot.a{width:10px; height:10px; top:-4px; inset-inline-end:-3px;} .hs-dot.b{width:6px; height:6px; bottom:4px; inset-inline-start:-8px; opacity:.4;} .hs-dot.c{width:14px; height:14px; bottom:-6px; inset-inline-end:6px; opacity:.15;}
+.hs-banner::after{content:""; position:absolute; width:120px; height:120px; border-radius:50%; background:var(--tone); opacity:.07; inset-inline-end:-30px; top:-50px;}
+.hs-banner.st-ok .hs-art::after, .hs-banner.st-issue .hs-art::after{content:"✓"; position:absolute; top:-6px; inset-inline-start:-6px; width:22px; height:22px; border-radius:50%; background:var(--tone); color:#fff;
+  font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid var(--surface);}
+.hs-banner.st-issue .hs-art::after{content:"!";}
+.hs-banner.just .hs-art{animation:ico-bounce .5s cubic-bezier(.2,1.4,.4,1);} .hs-banner.just.st-issue .hs-art{animation:ico-shake .45s;}
+.hs-slide.from-next .hs-art, .hs-slide.from-prev .hs-art{animation:hs-pop .5s cubic-bezier(.2,1.3,.4,1);}
+@keyframes hs-pop{from{transform:scale(.7) rotate(-8deg); opacity:.4}}
+.hs-bt{min-width:0; flex:1; display:flex; flex-direction:column; gap:3px;}
+.hs-bt b{font-size:17px; line-height:1.2; font-weight:780; color:var(--ink); overflow-wrap:anywhere;}
+.hs-bt span{font-size:12.5px; line-height:1.35; color:var(--ink-soft); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;}
+.hs-count{position:absolute; top:8px; inset-inline-end:12px; font-size:11px; font-weight:750; color:var(--ink-soft); letter-spacing:.02em; z-index:1;}
+.hs-body{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:2px 2px 6px; -webkit-overflow-scrolling:touch;}
+.hs-nav{flex:none; display:flex; justify-content:space-between; gap:10px; padding-top:10px;}
+.hs-nav .btn{flex:1; margin:0;}
+.hs-nav .hs-back{flex:0 0 36%;}
+.hs-nav.hs-last .hs-back{flex:0 0 36%;}
+.hs-slide .card{background:none; border:0; box-shadow:none; padding:0; margin:0;}
+.hs-slide .card > .section-title, .hs-slide .card > .section-sub, .hs-slide .cat-head, .hs-slide .cat > .section-sub, .hs-slide .req-block-head h3{display:none;}
+.hs-slide .req-block-head{justify-content:flex-end;}
+.hs-slide .cat{border-inline-start:0; padding-inline-start:0; margin-inline-start:0;}
+.hs-slide .req-block{margin:0; padding:0; border:0; background:none; box-shadow:none;}
+.hs-quick{margin-bottom:8px;}
+body.hs-lock .hs-quick{margin-bottom:4px;}
+body.hs-lock .quick-fab-btn{min-height:0; height:34px; padding:0 14px; font-size:12.5px; border-radius:999px;}
+body.hs-lock .quick-fab-btn svg{width:14px; height:14px;}
+.hs-slide .field{margin-bottom:10px;}
+.hs-slide .hint{font-size:12px; margin:4px 0 0;}
+.hs-slide .grid-2 .field{margin-bottom:8px;}
+.hs-slide textarea{min-height:84px;}
+@media (prefers-reduced-motion:reduce){.hs-slide.from-next,.hs-slide.from-prev,.hs-slide .hs-art{animation:none !important;}}
 </style>
 </head>
 <body>
@@ -1433,7 +1467,7 @@ main .card > .section-title:has(.q-ico)::before{display:none;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v59</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v60</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1706,7 +1740,7 @@ en:{
   mSumVisits:"Visits", mSumOk:"All clear", mSumIssues:"Issues",
   expSumExpired:"Expired", expSumSoon:"Urgent", expSumNear:"Coming up", expSumOk:"Fresh", expAgo:"Expired %d d ago",
   expBanner1:"1 item is already expired — pull it from the shelf", expBannerN:"%d items are already expired — pull them from the shelf",
-  hsNext:"Next", hsBack:"Back", hsDetails:"Shift", hsNotes:"Notes", hsPhotos:"Photos", hsCounter:"Counter", hsClosing:"Closing", hsSign:"Sign-off",
+  hsNext:"Next", hsBack:"Back", hsDetails:"Shift", hsNotes:"Notes", hsPhotos:"Photos", hsCounter:"Counter", hsClosing:"Closing", hsSign:"Sign-off", hsShelves:"Shelves",
   storyCash:"Cash", storyInv:"Stock", storyClean:"Clean", storyProgress:"%d of %t areas checked", storyDoneOk:"All areas checked — all clear", storyDoneIssues:"All areas checked — some issues to report",
   bdayLabel:"Birthday", bdayDay:"Day", bdayMonth:"Month", bdayPhotoAdd:"Add photo", bdayPhotoChange:"Change photo",
   bdayPhotoRemove:"Remove photo", bdaySaved:"Birthday saved", bdayToday:"Today we are celebrating", bdayOf:"%s's birthday",
@@ -2101,7 +2135,7 @@ ar:{
   mSumVisits:"الزيارات", mSumOk:"تمام", mSumIssues:"ملاحظات",
   expSumExpired:"منتهي", expSumSoon:"عاجل", expSumNear:"قريباً", expSumOk:"سليم", expAgo:"منتهي من %d يوم",
   expBanner1:"في صنف منتهي الصلاحية — اسحبو من الرف", expBannerN:"في %d صنف منتهي الصلاحية — اسحبوهن من الرف",
-  hsNext:"التالي", hsBack:"السابق", hsDetails:"الوردية", hsNotes:"ملاحظات", hsPhotos:"الصور", hsCounter:"البراد", hsClosing:"الإغلاق", hsSign:"التوقيع",
+  hsNext:"التالي", hsBack:"السابق", hsDetails:"الوردية", hsNotes:"ملاحظات", hsPhotos:"الصور", hsCounter:"البراد", hsClosing:"الإغلاق", hsSign:"التوقيع", hsShelves:"الرفوف",
   storyCash:"الصندوق", storyInv:"المخزون", storyClean:"النظافة", storyProgress:"%d من %t أقسام مفحوصة", storyDoneOk:"كل الأقسام مفحوصة — كله تمام", storyDoneIssues:"كل الأقسام مفحوصة — في ملاحظات للتبليغ",
   bdayLabel:"عيد الميلاد", bdayDay:"اليوم", bdayMonth:"الشهر", bdayPhotoAdd:"أضف صورة", bdayPhotoChange:"غيّر الصورة",
   bdayPhotoRemove:"شيل الصورة", bdaySaved:"انحفظ عيد الميلاد", bdayToday:"اليوم منحتفل", bdayOf:"عيد ميلاد %s",
@@ -3564,6 +3598,7 @@ function sigBlock(which, label, personName, ackKey){
 }
 
 function renderForm(){
+  document.body.classList.remove("hs-lock");
   ensureSubs();
   var f = S.form;
 
@@ -3625,81 +3660,58 @@ function renderForm(){
   var html = '';
 
   if(S.currentUser && S.currentUser.role === "supervisor"){
-    html += '<div style="margin-bottom:14px;"><button type="button" class="quick-fab-btn" id="openQuickShortageBtn">'+ICONS.plus+' '+t("quickShortageBtn")+'</button></div>';
+    html += '<div class="hs-quick"><button type="button" class="quick-fab-btn" id="openQuickShortageBtn">'+ICONS.plus+' '+t("quickShortageBtn")+'</button></div>';
   }
 
   html += '<form id="handoverForm">';
   var slides = [];
-  function endSlide(key, icoKey, lbKey){ slides.push({key:key, ico:icoKey, lb:lbKey, html:html}); html = ""; }
+  // One screen per slide: banner (illustration + title) + body + Back/Next. Nothing scrolls the page.
+  function addSlide(o){ slides.push(o); }
   var _formHead = html; html = "";
-  html += '<div class="card">' +
-    '<div class="section-title">'+qIco("shiftDetails")+'<span>'+t("shiftDetails")+'</span></div>' +
-    '<div class="section-sub">'+t("shiftDetailsSub")+'</div>' +
-    companyField +
-    '<div class="field"><label>'+t("entryTypeLabel")+'</label><div class="chip-row">'+entryChips+'</div>' +
-      '<p class="hint">'+t("entryTypeSub")+'</p></div>' +
-    '<div class="grid-2">' +
-      '<div class="field"><label>'+t("date")+'</label><input type="date" id="f_date" value="'+esc(f.date)+'"></div>' +
-      '<div class="field"><label>'+t("time")+'</label><input type="time" id="f_time" value="'+esc(f.time)+'"></div>' +
-    '</div>' +
-    nameFieldsHtml +
-    (f.entryType === "handover" ?
-      '<button type="button" class="link-btn" id="cancelHandoverBtn" style="margin-top:10px;">'+t("cancelHandoverBtn")+'</button>' : "") +
-  '</div>';
-  endSlide("details","shiftDetails","hsDetails");
 
-  var _strip = storyStripHtml(f);
-  html += _strip + '<div class="card">' + catBlock("cash","cash","cashSub",f) + '</div>';
-  endSlide("cash","cash","storyCash");
-  html += _strip + '<div class="card">' + catBlock("inventory","inventory","inventorySub",f) + '</div>';
-  endSlide("inventory","inventory","storyInv");
-  html += _strip + '<div class="card">' + catBlock("cleanliness","cleanliness","cleanlinessSub",f) + '</div>';
-  endSlide("cleanliness","cleanliness","storyClean");
-
-  html += '<div class="card">' +
-    '<div class="section-title">'+qIco("pending")+'<span>'+t("pending")+'</span></div>' +
-    '<div class="section-sub">'+t("pendingSub")+'</div>' +
-    '<div class="field"><textarea id="f_pendingNotes" placeholder="'+t("urgentPh")+'">'+esc(f.pending.notes)+'</textarea></div>' +
-    '<label class="ack-row"><input type="checkbox" id="f_urgent"'+(f.pending.urgent?" checked":"")+'><span>'+t("markUrgent")+'</span></label>' +
-  '</div>';
-
-  html += '<div class="card">' +
-    '<div class="section-title">'+qIco("staffNotesTitle")+'<span>'+t("staffNotesTitle")+'</span></div>' +
-    '<div class="section-sub">'+t("staffNotesSub")+'</div>' +
-    '<div class="field"><textarea id="f_staffNotes" placeholder="'+t("staffNotesPh")+'">'+esc(f.staffNotes)+'</textarea></div>' +
-  '</div>';
-  endSlide("notes","pending","hsNotes");
-
-  if(f.entryType === "handover"){
-    var myRole = myReqRole();
-    html += '<div class="card">' +
-      '<div class="section-title">'+qIco("reqPhotosTitle")+'<span>'+t("reqPhotosTitle")+'</span></div>' +
-      '<div class="section-sub">'+t("reqPhotosHandoverSub")+'</div>' +
-      '<div class="req-role-group">' +
-        '<h4 class="req-role-head'+(myRole==="out"?" req-role-mine":"")+'">'+t("reqPhotosOutgoingHead").replace("{name}", esc(f.outgoingName))+(myRole==="out"?' <span class="req-role-tag">'+t("reqRoleYouTag")+'</span>':'')+'</h4>' +
-        HANDOVER_OUT_PHOTO_KEYS.map(function(k){ return reqPhotoBlock(k, "out"); }).join("") +
+  addSlide({key:"details", ico:"shiftDetails", title:t("hsDetails"), sub:t("shiftDetailsSub"), lb:"hsDetails",
+    html:'<div class="card">' +
+      companyField +
+      '<div class="field"><label>'+t("entryTypeLabel")+'</label><div class="chip-row">'+entryChips+'</div>' +
+        '<p class="hint">'+t("entryTypeSub")+'</p></div>' +
+      '<div class="grid-2">' +
+        '<div class="field"><label>'+t("date")+'</label><input type="date" id="f_date" value="'+esc(f.date)+'"></div>' +
+        '<div class="field"><label>'+t("time")+'</label><input type="time" id="f_time" value="'+esc(f.time)+'"></div>' +
       '</div>' +
-      '<div class="req-role-group">' +
-        '<h4 class="req-role-head'+(myRole==="in"?" req-role-mine":"")+'">'+t("reqPhotosIncomingHead").replace("{name}", esc(f.incomingName))+(myRole==="in"?' <span class="req-role-tag">'+t("reqRoleYouTag")+'</span>':'')+'</h4>' +
-        HANDOVER_IN_PHOTO_KEYS.map(function(k){ return reqPhotoBlock(k, "in"); }).join("") +
-      '</div>' +
-    '</div>';
-  } else {
-    html += '<div class="card">' +
-      '<div class="section-title">'+qIco("reqPhotosTitle")+'<span>'+t("reqPhotosTitle")+'</span></div>' +
-      '<div class="section-sub">'+t("reqPhotosSub")+'</div>' +
-      REQUIRED_PHOTO_KEYS.map(function(k){ return reqPhotoBlock(k, ""); }).join("") +
-    '</div>';
-  }
-  endSlide("photos","reqPhotosTitle","hsPhotos");
+      nameFieldsHtml +
+      (f.entryType === "handover" ?
+        '<button type="button" class="link-btn" id="cancelHandoverBtn" style="margin-top:10px;">'+t("cancelHandoverBtn")+'</button>' : "") +
+    '</div>'});
+
+  [["cash","cash","cashSub","storyCash"],["inventory","inventory","inventorySub","storyInv"],["cleanliness","cleanliness","cleanlinessSub","storyClean"]].forEach(function(c){
+    addSlide({key:c[0], ico:c[0], title:t(c[1]), sub:t(c[2]), lb:c[3], status:f[c[0]].status, just:S.justCat === c[0],
+      html:'<div class="card">' + catBlock(c[0], c[1], c[2], f) + '</div>'});
+  });
+
+  addSlide({key:"notes", ico:"pending", title:t("hsNotes"), sub:t("pendingSub"), lb:"hsNotes",
+    html:'<div class="card">' +
+      '<div class="field"><label>'+t("pending")+'</label><textarea id="f_pendingNotes" placeholder="'+t("urgentPh")+'">'+esc(f.pending.notes)+'</textarea></div>' +
+      '<label class="ack-row"><input type="checkbox" id="f_urgent"'+(f.pending.urgent?" checked":"")+'><span>'+t("markUrgent")+'</span></label>' +
+      '<div class="field" style="margin-top:12px;"><label>'+t("staffNotesTitle")+'</label><textarea id="f_staffNotes" placeholder="'+t("staffNotesPh")+'">'+esc(f.staffNotes)+'</textarea></div>' +
+    '</div>'});
+
+  // One slide per photo area (each has its own photo, checklist and note).
+  var photoGroups = f.entryType === "handover" ?
+    [["out", HANDOVER_OUT_PHOTO_KEYS, t("reqPhotosOutgoingHead").replace("{name}", f.outgoingName)],
+     ["in", HANDOVER_IN_PHOTO_KEYS, t("reqPhotosIncomingHead").replace("{name}", f.incomingName)]] :
+    [["", REQUIRED_PHOTO_KEYS, t("reqPhotosTitle")]];
+  photoGroups.forEach(function(g){
+    g[1].forEach(function(k){
+      var short = k === "shelves";
+      addSlide({key:"ph:"+g[0]+":"+k, ico:(Q_ICON[k] ? k : "reqPhotosTitle"), title:short ? t("hsShelves") : t(k), sub:short ? t("shelves") : g[2], lb:k === "shelves" ? "hsShelves" : k,
+        html:'<div class="card">' + reqPhotoBlock(k, g[0]) + '</div>'});
+    });
+  });
 
   if(counterNeeded(f)){
     // Solo opening: the supervisor fills it. Handover: only the INCOMING supervisor
     // does (it syncs to the other phone like the rest of their fields).
     var staff = counterStaff(f), canCounter = f.entryType === "opening" || myReqRole() === "in";
-    html += '<div class="card">' +
-      '<div class="section-title">'+qIco("counterTitle")+'<span>'+t("counterTitle")+'</span> <span class="req-tag">'+t("requiredTag")+'</span></div>' +
-      '<div class="section-sub">'+t("counterSub")+(canCounter ? "" : " "+t("counterInOnly"))+'</div>';
     staff.forEach(function(r, i){
       var yn = function(k){
         return '<div class="chip-row" style="gap:6px;">' +
@@ -3707,7 +3719,9 @@ function renderForm(){
           '<button type="button" class="chip chip-yn chip-issue'+(r[k]===false?" sel":"")+'"'+(canCounter?' data-counter="'+i+'|'+k+'|no"':' disabled')+'>'+t("noLabel")+'</button>' +
         '</div>';
       };
-      html += '<div class="req-block"><div class="req-block-head"><h3>'+t("counterEmployee")+' '+(i+1)+'</h3>' +
+      var ch = '<div class="card">' +
+        (i === 0 ? '<p class="hint" style="margin:0 0 8px;">'+t("counterSub")+(canCounter ? "" : " "+t("counterInOnly"))+'</p>' : '') +
+        '<div class="req-block"><div class="req-block-head"><h3>'+t("counterEmployee")+' '+(i+1)+'</h3>' +
           '<span class="req-tag">'+(i === 0 ? t("requiredTag") : t("counterOptional"))+'</span>' +
           ((canCounter && i >= 2) ? '<button type="button" class="link-btn" data-counter-rm="'+i+'">'+t("counterRemove")+'</button>' : '') + '</div>' +
         '<div class="field"><label>'+t("counterName")+'</label><input type="text" data-counter-name="'+i+'" value="'+esc(r.name)+'"'+(canCounter?'':' disabled')+'></div>' +
@@ -3718,47 +3732,51 @@ function renderForm(){
         '</div>' +
         (counterRowHasNo(r) ? '<div class="field" style="margin-top:10px;"><label>'+t("counterNoteLabel")+'</label><textarea data-counter-note="'+i+'"'+(canCounter?'':' disabled')+'>'+esc(r.note)+'</textarea></div>' : '') +
       '</div>';
+      if(canCounter && i === staff.length - 1 && staff.length < 6){
+        ch += '<button type="button" class="btn btn-secondary" data-counter-add="1" style="margin-top:10px;">'+ICONS.plus+' '+t("counterAdd")+'</button>';
+      }
+      ch += '</div>';
+      addSlide({key:"counter:"+i, ico:"counterTitle", title:t("counterTitle"), sub:t("counterEmployee")+" "+(i+1), lb:"hsCounter", html:ch});
     });
-    if(canCounter && staff.length < 6){
-      html += '<button type="button" class="btn btn-secondary" data-counter-add="1">'+ICONS.plus+' '+t("counterAdd")+'</button>';
-    }
-    html += '</div>';
-    endSlide("counter","counterTitle","hsCounter");
   }
 
   if(f.entryType === "closing"){
-    html += '<div class="card">' +
-      '<div class="section-title">'+qIco("closingChecklistTitle")+'<span>'+t("closingChecklistTitle")+'</span></div>' +
-      '<div class="section-sub">'+t("closingChecklistSub")+'</div>' +
-      '<label class="ack-row"><input type="checkbox" id="f_closingCheck"'+(f.closingCheck?" checked":"")+'><span>'+t("closingCheckLabel")+'</span></label>' +
-    '</div>';
-    endSlide("closing","closingChecklistTitle","hsClosing");
+    addSlide({key:"closing", ico:"closingChecklistTitle", title:t("closingChecklistTitle"), sub:t("closingChecklistSub"), lb:"hsClosing",
+      html:'<div class="card">' +
+        '<label class="ack-row"><input type="checkbox" id="f_closingCheck"'+(f.closingCheck?" checked":"")+'><span>'+t("closingCheckLabel")+'</span></label>' +
+      '</div>'});
   }
 
-  html += '<div class="card">' +
-    '<div class="section-title">'+qIco("signoff")+'<span>'+t("signoff")+'</span></div>' +
-    '<div class="section-sub">'+t("signoffSub")+'</div>' +
-    (isSolo ?
-      sigBlock("out", t("soloSigLabel"), f.outgoingName, "ackSelf") :
-      sigBlock("out", t("outgoingSig"), f.outgoingName) + sigBlock("in", t("incomingSig"), f.incomingName)
-    ) +
-  '</div>';
-
-  html += '<button type="submit" class="btn btn-primary" id="submitBtn">'+(f.submitting?t("submitting"):t("submit"))+'</button>';
-  endSlide("sign","signoff","hsSign");
+  if(isSolo){
+    addSlide({key:"sign", ico:"signoff", title:t("signoff"), sub:t("signoffSub"), lb:"hsSign",
+      html:'<div class="card">' + sigBlock("out", t("soloSigLabel"), f.outgoingName, "ackSelf") + '</div>'});
+  } else {
+    addSlide({key:"sign:out", ico:"signoff", title:t("outgoingSig"), sub:f.outgoingName, lb:"hsSign",
+      html:'<div class="card">' + sigBlock("out", t("outgoingSig"), f.outgoingName) + '</div>'});
+    addSlide({key:"sign:in", ico:"signoff", title:t("incomingSig"), sub:f.incomingName, lb:"hsSign",
+      html:'<div class="card">' + sigBlock("in", t("incomingSig"), f.incomingName) + '</div>'});
+  }
 
   if(!(S.hsStep >= 0) || S.hsStep >= slides.length) S.hsStep = 0;
   S.hsSlides = slides.map(function(sl){ return sl.key; });
   var _bars = slides.map(function(sl, i){
-    return '<button type="button" class="hs-bar'+(i < S.hsStep ? " past" : i === S.hsStep ? " cur" : "")+'" data-hs-go="'+i+'" aria-label="'+esc(t(sl.lb))+'"></button>';
+    var st = sl.status === "ok" ? " ok" : sl.status === "issue" ? " bad" : "";
+    return '<button type="button" class="hs-bar'+st+(i < S.hsStep ? " past" : i === S.hsStep ? " cur" : "")+'" data-hs-go="'+i+'" aria-label="'+esc(sl.title)+'"></button>';
   }).join("");
   var _slidesHtml = slides.map(function(sl, i){
-    var meta = '<div class="hs-meta"><b>'+qIco(sl.ico)+'<span class="hs-lb">'+esc(t(sl.lb))+'</span></b><span class="hs-count">'+(i+1)+' / '+slides.length+'</span></div>';
-    var nav = '<div class="hs-nav'+(i === slides.length - 1 ? ' hs-last' : '')+'">' +
+    var d = Q_ICON[sl.ico] || ["teal",""];
+    var banner = '<div class="hs-banner t-'+d[0]+(sl.status === "ok" ? " st-ok" : sl.status === "issue" ? " st-issue" : "")+(sl.just ? " just" : "")+'">' +
+      '<div class="hs-art" aria-hidden="true"><i class="hs-dot a"></i><i class="hs-dot b"></i><i class="hs-dot c"></i>' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+d[1]+'</svg></div>' +
+      '<div class="hs-bt"><b>'+esc(sl.title)+'</b><span>'+esc(sl.sub || "")+'</span></div>' +
+      '<span class="hs-count">'+(i+1)+'/'+slides.length+'</span></div>';
+    var last = i === slides.length - 1;
+    var nav = '<div class="hs-nav'+(last ? ' hs-last' : '')+'">' +
       (i > 0 ? '<button type="button" class="btn btn-secondary hs-back" data-hs-step="-1">'+t("hsBack")+'</button>' : '<span></span>') +
-      (i < slides.length - 1 ? '<button type="button" class="btn btn-primary hs-next" data-hs-step="1">'+t("hsNext")+'</button>' : '') +
+      (!last ? '<button type="button" class="btn btn-primary hs-next" data-hs-step="1">'+t("hsNext")+'</button>' :
+        '<button type="submit" class="btn btn-primary hs-next" id="submitBtn">'+(f.submitting?t("submitting"):t("submit"))+'</button>') +
     '</div>';
-    return '<section class="hs-slide'+(i === S.hsStep ? " on" : "")+'" data-hs-i="'+i+'">'+meta+sl.html+nav+'</section>';
+    return '<section class="hs-slide'+(i === S.hsStep ? " on" : "")+'" data-hs-i="'+i+'">'+banner+'<div class="hs-body">'+sl.html+'</div>'+nav+'</section>';
   }).join("");
   html = _formHead + '<div class="hs-head"><div class="hs-bars">'+_bars+'</div></div><div class="hs-track">'+_slidesHtml+'</div></form>';
 
@@ -3766,6 +3784,8 @@ function renderForm(){
 
   wireForm();
   wireSlides();
+  document.body.classList.add("hs-lock");
+  hsFit(); setTimeout(hsFit, 250);
   if(S.canWriteAssets){
     setupSigCanvas("out", f.outgoingSig);
     setupSigCanvas("in", f.incomingSig);
@@ -3820,20 +3840,38 @@ function hsGo(i, dir){
     b.classList.toggle("past", k < i); b.classList.toggle("cur", k === i);
   });
   S.hsStep = i;
-  var head = document.querySelector(".hs-head"); if(head && head.getBoundingClientRect().top < 0) head.scrollIntoView({block:"start"});
-  window.scrollTo({top: Math.max(0, (head ? head.getBoundingClientRect().top + window.pageYOffset : 0) - 70), behavior:"auto"});
+  var body = slides[i].querySelector(".hs-body"); if(body) body.scrollTop = 0;
+  hsFit();
 }
 function hsProblemSlide(f){
   var iso = f.entryType === "handover";
-  var sets = iso ? [[f.requiredPhotosOut, HANDOVER_OUT_PHOTO_KEYS],[f.requiredPhotosIn, HANDOVER_IN_PHOTO_KEYS]] : [[f.requiredPhotos, REQUIRED_PHOTO_KEYS]];
-  var noteSets = iso ? [[f.requiredNotesOut, HANDOVER_OUT_NOTE_KEYS],[f.requiredNotesIn, HANDOVER_IN_NOTE_KEYS]] : [[f.requiredNotes, REQUIRED_NOTE_KEYS]];
-  var bad = sets.some(function(x){ return x[1].some(function(k){ return !x[0][k].some(function(p){ return p.id; }); }); }) ||
-    noteSets.some(function(x){ return x[1].some(function(k){ return REQUIRED_CHECKLIST_ITEMS.some(function(it){ return x[0][k][it.key] === null; }); }); });
-  if(bad) return "photos";
-  if(counterNeeded(f) && (!counterComplete(f) || counterStaff(f).some(function(r){ return counterRowHasNo(r) && !(r.note||"").trim(); }))) return "counter";
+  var groups = iso ? [["out", f.requiredPhotosOut, f.requiredNotesOut, HANDOVER_OUT_PHOTO_KEYS],["in", f.requiredPhotosIn, f.requiredNotesIn, HANDOVER_IN_PHOTO_KEYS]] : [["", f.requiredPhotos, f.requiredNotes, REQUIRED_PHOTO_KEYS]];
+  for(var g=0; g<groups.length; g++){
+    var G = groups[g];
+    for(var k=0; k<G[3].length; k++){
+      var key = G[3][k];
+      var noPhoto = !G[1][key].some(function(p){ return p.id; });
+      var noNote = G[2][key] && REQUIRED_CHECKLIST_ITEMS.some(function(it){ return G[2][key][it.key] === null; });
+      if(noPhoto || noNote) return "ph:"+G[0]+":"+key;
+    }
+  }
+  if(counterNeeded(f)){
+    var st = counterStaff(f);
+    if(!counterComplete(f)) return "counter:0";
+    for(var i=0; i<st.length; i++){ if(counterRowHasNo(st[i]) && !(st[i].note||"").trim()) return "counter:"+i; }
+  }
   if(f.entryType === "closing" && !f.closingCheck) return "closing";
   return null;
 }
+/* The step area is sized to the screen so nothing scrolls the page; only swiping moves between steps. */
+function hsFit(){
+  var tr = document.querySelector(".hs-track"); if(!tr) return;
+  var limit = window.innerHeight, nav = document.getElementById("flNav");
+  if(nav){ var r = nav.getBoundingClientRect(); if(r.height && r.top > window.innerHeight * 0.5) limit = Math.min(limit, r.top); }
+  var top = tr.getBoundingClientRect().top;
+  tr.style.height = Math.max(320, Math.floor(limit - top - 10)) + "px";
+}
+window.addEventListener("resize", function(){ hsFit(); });
 function wireSlides(){
   var main = document.getElementById("main");
   Array.prototype.forEach.call(main.querySelectorAll("[data-hs-go]"), function(b){
@@ -8978,6 +9016,7 @@ function renderMerchJobDesc(){
 }
 
 function render(){
+  document.body.classList.remove("hs-lock");
   if(S.currentUser && S.currentUser.approved === false){ updateAuthChrome(); updateUserChip(); renderPending(); return; }
   syncPullLock();
   ensureSubs();
