@@ -1467,6 +1467,14 @@ body .hs-slide .card, :root[data-theme="dark"] .hs-slide .card{background:transp
 .hs-slide.on{position:relative;}
 .hs-wm{position:absolute; inset-inline-end:-26px; bottom:78px; width:200px; height:200px; color:var(--tone); opacity:.09; pointer-events:none; z-index:0;}
 .hs-wm svg{width:100%; height:100%;}
+.hs-banner.has-bday{background:linear-gradient(135deg,#FFE6A8,#FFC9B8 70%,#FFB7C5); border-color:rgba(225,29,46,.25); color:#3a1608;}
+.hs-banner.has-bday::after{display:none;}
+.hs-banner.has-bday .hs-bt b{color:#3a1608;} .hs-banner.has-bday .hs-bt span{color:#6b3a22;} .hs-banner.has-bday .hs-count{color:#6b3a22;}
+.hs-banner.has-bday::before{content:""; position:absolute; inset:0; opacity:.3; pointer-events:none;
+  background-image:radial-gradient(circle at 12px 14px,#E11D2E 2.5px,transparent 3px),radial-gradient(circle at 54px 40px,#1E88E5 2.5px,transparent 3px),radial-gradient(circle at 96px 12px,#43A047 2.5px,transparent 3px),radial-gradient(circle at 130px 52px,#F9A825 2.5px,transparent 3px); background-size:150px 70px;}
+.hs-bstack{flex:none; display:flex; padding-inline-start:6px; position:relative; animation:hs-pop .6s cubic-bezier(.2,1.3,.4,1);}
+.hs-bstack .bday-ph{width:60px; height:60px;}
+.hs-bline{font-style:normal; font-size:13.5px; font-weight:800; color:#B3261E; margin-top:2px;}
 @media (prefers-reduced-motion:reduce){.hs-slide.from-next,.hs-slide.from-prev,.hs-slide .hs-art{animation:none !important;}}
 </style>
 </head>
@@ -1483,7 +1491,7 @@ body .hs-slide .card, :root[data-theme="dark"] .hs-slide .card{background:transp
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v63</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v64</span>
       </div>
     </div>
     <div class="header-controls">
@@ -3781,10 +3789,20 @@ function renderForm(){
   }).join("");
   var _slidesHtml = slides.map(function(sl, i){
     var d = Q_ICON[sl.ico] || ["teal",""];
-    var banner = '<div class="hs-banner t-'+d[0]+(sl.status === "ok" ? " st-ok" : sl.status === "issue" ? " st-issue" : "")+(sl.just ? " just" : "")+'">' +
-      '<div class="hs-art" aria-hidden="true"><i class="hs-dot a"></i><i class="hs-dot b"></i><i class="hs-dot c"></i>' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+d[1]+'</svg></div>' +
-      '<div class="hs-bt"><b'+(sl.info ? ' id="hsInfoT"' : '')+'>'+esc(sl.title)+'</b><span'+(sl.info ? ' id="hsInfoS"' : '')+'>'+esc(sl.sub || "")+'</span></div>' +
+    var bl = sl.info ? birthdayCelebrants() : [];
+    var bdayLine = "", artHtml;
+    if(bl.length){
+      var bn = bl.map(bdayFirstName), meIn = bl.some(function(u){ return S.currentUser && u.id === S.currentUser.id; });
+      var bwho = bn.length > 1 ? bn.slice(0,-1).join(S.lang === "ar" ? "، " : ", ") + (S.lang === "ar" ? " و" : " & ") + bn[bn.length-1] : bn[0];
+      bdayLine = '<em class="hs-bline">🎂 ' + esc((bn.length === 1 && meIn) ? t("bdayYours").replace("%s", bwho) : t("bdayOf").replace("%s", bwho)) + '</em>';
+      artHtml = '<div class="hs-bstack" aria-hidden="true">' + bl.slice(0,3).map(function(u){ return '<span class="bday-ph">'+bdayAvatarHtml(u)+'</span>'; }).join("") + '</div>';
+    } else {
+      artHtml = '<div class="hs-art" aria-hidden="true"><i class="hs-dot a"></i><i class="hs-dot b"></i><i class="hs-dot c"></i>' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+d[1]+'</svg></div>';
+    }
+    var banner = '<div class="hs-banner t-'+d[0]+(bl.length ? " has-bday" : "")+(sl.status === "ok" ? " st-ok" : sl.status === "issue" ? " st-issue" : "")+(sl.just ? " just" : "")+'">' +
+      artHtml +
+      '<div class="hs-bt"><b'+(sl.info ? ' id="hsInfoT"' : '')+'>'+esc(sl.title)+'</b><span'+(sl.info ? ' id="hsInfoS"' : '')+'>'+esc(sl.sub || "")+'</span>'+bdayLine+'</div>' +
       '<span class="hs-count">'+(i+1)+'/'+slides.length+'</span></div>';
     var last = i === slides.length - 1;
     var nav = '<div class="hs-nav'+(last ? ' hs-last' : '')+'">' +
