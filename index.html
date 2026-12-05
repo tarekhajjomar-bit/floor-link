@@ -1394,6 +1394,30 @@ main .card > .section-title:has(.q-ico)::before{display:none;}
 .card.st-card.just.st-ok .section-title .q-ico{animation:ico-bounce .5s cubic-bezier(.2,1.4,.4,1);}
 .card.st-card.just.st-issue .section-title .q-ico{animation:ico-shake .45s;}
 @media (prefers-reduced-motion:reduce){ .card.st-card.just *{animation:none !important;} }
+
+/* ===== Handover as steps (swipe like stories) ===== */
+.hs-head{padding:4px 0 10px; margin:0 0 6px;}
+.hs-bars{display:flex; gap:5px;}
+.hs-bar{flex:1; height:22px; padding:0; border:0; background:none; cursor:pointer; position:relative; -webkit-tap-highlight-color:transparent;}
+.hs-bar::before{content:""; position:absolute; inset-inline:0; top:9px; height:4px; border-radius:2px; background:var(--line); transition:background .25s;}
+.hs-bar.past::before{background:color-mix(in srgb,var(--teal) 55%,var(--line));}
+.hs-bar.cur::before{background:var(--teal);}
+.hs-meta{display:flex; align-items:center; justify-content:space-between; margin:2px 2px 12px; font-size:14px;}
+.hs-meta b{display:flex; align-items:center; gap:8px; font-weight:750; color:var(--ink);}
+.hs-meta .q-ico{width:26px; height:26px; flex:none;}
+.hs-count{font-size:12.5px; font-weight:700; color:var(--ink-soft);}
+.hs-track{position:relative;}
+.hs-slide{position:absolute; inset-inline:0; top:0; height:0; overflow:hidden; visibility:hidden; pointer-events:none;}
+.hs-slide.on{position:relative; height:auto; overflow:visible; visibility:visible; pointer-events:auto;}
+.hs-slide.from-next{animation:hs-in-next .3s cubic-bezier(.2,.8,.2,1);}
+.hs-slide.from-prev{animation:hs-in-prev .3s cubic-bezier(.2,.8,.2,1);}
+@keyframes hs-in-next{from{opacity:0; transform:translateX(34px)}}
+@keyframes hs-in-prev{from{opacity:0; transform:translateX(-34px)}}
+.hs-nav{display:flex; justify-content:space-between; gap:10px; margin-top:14px;}
+.hs-nav .btn{flex:1;}
+.hs-nav .hs-back{flex:0 0 38%;}
+.hs-nav.hs-last .hs-back{flex:1;}
+@media (prefers-reduced-motion:reduce){.hs-slide.from-next,.hs-slide.from-prev{animation:none;}}
 </style>
 </head>
 <body>
@@ -1409,7 +1433,7 @@ main .card > .section-title:has(.q-ico)::before{display:none;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v58</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v59</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1682,6 +1706,7 @@ en:{
   mSumVisits:"Visits", mSumOk:"All clear", mSumIssues:"Issues",
   expSumExpired:"Expired", expSumSoon:"Urgent", expSumNear:"Coming up", expSumOk:"Fresh", expAgo:"Expired %d d ago",
   expBanner1:"1 item is already expired — pull it from the shelf", expBannerN:"%d items are already expired — pull them from the shelf",
+  hsNext:"Next", hsBack:"Back", hsDetails:"Shift", hsNotes:"Notes", hsPhotos:"Photos", hsCounter:"Counter", hsClosing:"Closing", hsSign:"Sign-off",
   storyCash:"Cash", storyInv:"Stock", storyClean:"Clean", storyProgress:"%d of %t areas checked", storyDoneOk:"All areas checked — all clear", storyDoneIssues:"All areas checked — some issues to report",
   bdayLabel:"Birthday", bdayDay:"Day", bdayMonth:"Month", bdayPhotoAdd:"Add photo", bdayPhotoChange:"Change photo",
   bdayPhotoRemove:"Remove photo", bdaySaved:"Birthday saved", bdayToday:"Today we are celebrating", bdayOf:"%s's birthday",
@@ -2076,6 +2101,7 @@ ar:{
   mSumVisits:"الزيارات", mSumOk:"تمام", mSumIssues:"ملاحظات",
   expSumExpired:"منتهي", expSumSoon:"عاجل", expSumNear:"قريباً", expSumOk:"سليم", expAgo:"منتهي من %d يوم",
   expBanner1:"في صنف منتهي الصلاحية — اسحبو من الرف", expBannerN:"في %d صنف منتهي الصلاحية — اسحبوهن من الرف",
+  hsNext:"التالي", hsBack:"السابق", hsDetails:"الوردية", hsNotes:"ملاحظات", hsPhotos:"الصور", hsCounter:"البراد", hsClosing:"الإغلاق", hsSign:"التوقيع",
   storyCash:"الصندوق", storyInv:"المخزون", storyClean:"النظافة", storyProgress:"%d من %t أقسام مفحوصة", storyDoneOk:"كل الأقسام مفحوصة — كله تمام", storyDoneIssues:"كل الأقسام مفحوصة — في ملاحظات للتبليغ",
   bdayLabel:"عيد الميلاد", bdayDay:"اليوم", bdayMonth:"الشهر", bdayPhotoAdd:"أضف صورة", bdayPhotoChange:"غيّر الصورة",
   bdayPhotoRemove:"شيل الصورة", bdaySaved:"انحفظ عيد الميلاد", bdayToday:"اليوم منحتفل", bdayOf:"عيد ميلاد %s",
@@ -2639,7 +2665,7 @@ function freshForm(){
     submitting:false
   };
 }
-S.form = freshForm();
+S.form = freshForm(); S.hsStep = 0;
 
 /* ================= HANDOVER DUAL-PRESENCE GATE =================
    Before a "handover" entry can be filled in, the outgoing supervisor
@@ -3603,7 +3629,9 @@ function renderForm(){
   }
 
   html += '<form id="handoverForm">';
-  html += storyStripHtml(f);
+  var slides = [];
+  function endSlide(key, icoKey, lbKey){ slides.push({key:key, ico:icoKey, lb:lbKey, html:html}); html = ""; }
+  var _formHead = html; html = "";
   html += '<div class="card">' +
     '<div class="section-title">'+qIco("shiftDetails")+'<span>'+t("shiftDetails")+'</span></div>' +
     '<div class="section-sub">'+t("shiftDetailsSub")+'</div>' +
@@ -3618,12 +3646,15 @@ function renderForm(){
     (f.entryType === "handover" ?
       '<button type="button" class="link-btn" id="cancelHandoverBtn" style="margin-top:10px;">'+t("cancelHandoverBtn")+'</button>' : "") +
   '</div>';
+  endSlide("details","shiftDetails","hsDetails");
 
-  html += '<div class="card">' +
-    catBlock("cash","cash","cashSub",f) +
-    catBlock("inventory","inventory","inventorySub",f) +
-    catBlock("cleanliness","cleanliness","cleanlinessSub",f) +
-  '</div>';
+  var _strip = storyStripHtml(f);
+  html += _strip + '<div class="card">' + catBlock("cash","cash","cashSub",f) + '</div>';
+  endSlide("cash","cash","storyCash");
+  html += _strip + '<div class="card">' + catBlock("inventory","inventory","inventorySub",f) + '</div>';
+  endSlide("inventory","inventory","storyInv");
+  html += _strip + '<div class="card">' + catBlock("cleanliness","cleanliness","cleanlinessSub",f) + '</div>';
+  endSlide("cleanliness","cleanliness","storyClean");
 
   html += '<div class="card">' +
     '<div class="section-title">'+qIco("pending")+'<span>'+t("pending")+'</span></div>' +
@@ -3637,6 +3668,7 @@ function renderForm(){
     '<div class="section-sub">'+t("staffNotesSub")+'</div>' +
     '<div class="field"><textarea id="f_staffNotes" placeholder="'+t("staffNotesPh")+'">'+esc(f.staffNotes)+'</textarea></div>' +
   '</div>';
+  endSlide("notes","pending","hsNotes");
 
   if(f.entryType === "handover"){
     var myRole = myReqRole();
@@ -3659,6 +3691,7 @@ function renderForm(){
       REQUIRED_PHOTO_KEYS.map(function(k){ return reqPhotoBlock(k, ""); }).join("") +
     '</div>';
   }
+  endSlide("photos","reqPhotosTitle","hsPhotos");
 
   if(counterNeeded(f)){
     // Solo opening: the supervisor fills it. Handover: only the INCOMING supervisor
@@ -3690,6 +3723,7 @@ function renderForm(){
       html += '<button type="button" class="btn btn-secondary" data-counter-add="1">'+ICONS.plus+' '+t("counterAdd")+'</button>';
     }
     html += '</div>';
+    endSlide("counter","counterTitle","hsCounter");
   }
 
   if(f.entryType === "closing"){
@@ -3698,6 +3732,7 @@ function renderForm(){
       '<div class="section-sub">'+t("closingChecklistSub")+'</div>' +
       '<label class="ack-row"><input type="checkbox" id="f_closingCheck"'+(f.closingCheck?" checked":"")+'><span>'+t("closingCheckLabel")+'</span></label>' +
     '</div>';
+    endSlide("closing","closingChecklistTitle","hsClosing");
   }
 
   html += '<div class="card">' +
@@ -3710,11 +3745,27 @@ function renderForm(){
   '</div>';
 
   html += '<button type="submit" class="btn btn-primary" id="submitBtn">'+(f.submitting?t("submitting"):t("submit"))+'</button>';
-  html += '</form>';
+  endSlide("sign","signoff","hsSign");
+
+  if(!(S.hsStep >= 0) || S.hsStep >= slides.length) S.hsStep = 0;
+  S.hsSlides = slides.map(function(sl){ return sl.key; });
+  var _bars = slides.map(function(sl, i){
+    return '<button type="button" class="hs-bar'+(i < S.hsStep ? " past" : i === S.hsStep ? " cur" : "")+'" data-hs-go="'+i+'" aria-label="'+esc(t(sl.lb))+'"></button>';
+  }).join("");
+  var _slidesHtml = slides.map(function(sl, i){
+    var meta = '<div class="hs-meta"><b>'+qIco(sl.ico)+'<span class="hs-lb">'+esc(t(sl.lb))+'</span></b><span class="hs-count">'+(i+1)+' / '+slides.length+'</span></div>';
+    var nav = '<div class="hs-nav'+(i === slides.length - 1 ? ' hs-last' : '')+'">' +
+      (i > 0 ? '<button type="button" class="btn btn-secondary hs-back" data-hs-step="-1">'+t("hsBack")+'</button>' : '<span></span>') +
+      (i < slides.length - 1 ? '<button type="button" class="btn btn-primary hs-next" data-hs-step="1">'+t("hsNext")+'</button>' : '') +
+    '</div>';
+    return '<section class="hs-slide'+(i === S.hsStep ? " on" : "")+'" data-hs-i="'+i+'">'+meta+sl.html+nav+'</section>';
+  }).join("");
+  html = _formHead + '<div class="hs-head"><div class="hs-bars">'+_bars+'</div></div><div class="hs-track">'+_slidesHtml+'</div></form>';
 
   document.getElementById("main").innerHTML = html;
 
   wireForm();
+  wireSlides();
   if(S.canWriteAssets){
     setupSigCanvas("out", f.outgoingSig);
     setupSigCanvas("in", f.incomingSig);
@@ -3755,6 +3806,57 @@ function setupSigCanvas(which, existingUrl){
   canvas.addEventListener("touchend", end);
 }
 
+/* Handover form as swipeable steps. All steps stay in the DOM (same IDs, same handlers, same
+   validation) — only one is shown at a time, so nothing is lost when moving between them. */
+function hsGo(i, dir){
+  var slides = document.querySelectorAll(".hs-slide"); if(!slides.length) return;
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  var rtl = document.documentElement.dir === "rtl";
+  Array.prototype.forEach.call(slides, function(sl, k){
+    sl.classList.remove("on","from-next","from-prev");
+    if(k === i){ sl.classList.add("on"); if(dir) sl.classList.add((dir > 0) !== rtl ? "from-next" : "from-prev"); }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".hs-bar"), function(b, k){
+    b.classList.toggle("past", k < i); b.classList.toggle("cur", k === i);
+  });
+  S.hsStep = i;
+  var head = document.querySelector(".hs-head"); if(head && head.getBoundingClientRect().top < 0) head.scrollIntoView({block:"start"});
+  window.scrollTo({top: Math.max(0, (head ? head.getBoundingClientRect().top + window.pageYOffset : 0) - 70), behavior:"auto"});
+}
+function hsProblemSlide(f){
+  var iso = f.entryType === "handover";
+  var sets = iso ? [[f.requiredPhotosOut, HANDOVER_OUT_PHOTO_KEYS],[f.requiredPhotosIn, HANDOVER_IN_PHOTO_KEYS]] : [[f.requiredPhotos, REQUIRED_PHOTO_KEYS]];
+  var noteSets = iso ? [[f.requiredNotesOut, HANDOVER_OUT_NOTE_KEYS],[f.requiredNotesIn, HANDOVER_IN_NOTE_KEYS]] : [[f.requiredNotes, REQUIRED_NOTE_KEYS]];
+  var bad = sets.some(function(x){ return x[1].some(function(k){ return !x[0][k].some(function(p){ return p.id; }); }); }) ||
+    noteSets.some(function(x){ return x[1].some(function(k){ return REQUIRED_CHECKLIST_ITEMS.some(function(it){ return x[0][k][it.key] === null; }); }); });
+  if(bad) return "photos";
+  if(counterNeeded(f) && (!counterComplete(f) || counterStaff(f).some(function(r){ return counterRowHasNo(r) && !(r.note||"").trim(); }))) return "counter";
+  if(f.entryType === "closing" && !f.closingCheck) return "closing";
+  return null;
+}
+function wireSlides(){
+  var main = document.getElementById("main");
+  Array.prototype.forEach.call(main.querySelectorAll("[data-hs-go]"), function(b){
+    b.onclick = function(){ var to = +this.getAttribute("data-hs-go"); hsGo(to, to > (S.hsStep||0) ? 1 : -1); };
+  });
+  Array.prototype.forEach.call(main.querySelectorAll("[data-hs-step]"), function(b){
+    b.onclick = function(){ var d = +this.getAttribute("data-hs-step"); hsGo((S.hsStep||0) + d, d); };
+  });
+  var track = main.querySelector(".hs-track"); if(!track) return;
+  var x0 = null, y0 = null, t0 = 0;
+  track.addEventListener("touchstart", function(e){
+    if(e.touches.length !== 1 || e.target.closest("canvas, input, textarea, select, .sig-wrap")){ x0 = null; return; }
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
+  }, {passive:true});
+  track.addEventListener("touchend", function(e){
+    if(x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if(Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6 || Date.now() - t0 > 700) return;
+    var rtl = document.documentElement.dir === "rtl";
+    var next = rtl ? dx > 0 : dx < 0;
+    hsGo((S.hsStep||0) + (next ? 1 : -1), next ? 1 : -1);
+  }, {passive:true});
+}
 function wireForm(){
   var f = S.form;
   var qsBtn = document.getElementById("openQuickShortageBtn");
@@ -3803,7 +3905,7 @@ function wireForm(){
     var company = f.company;
     abandonHandoverSession();
     clearFormDraft();
-    S.form = freshForm();
+    S.form = freshForm(); S.hsStep = 0;
     S.form.company = company;
     S.form.entryType = "handover";
     renderForm();
@@ -3904,6 +4006,10 @@ function wireForm(){
   });
   document.getElementById("handoverForm").onsubmit = function(e){
     e.preventDefault();
+    try{
+      var pk = hsProblemSlide(f), pi = (S.hsSlides || []).indexOf(pk);
+      if(pk && pi >= 0 && pi !== S.hsStep) hsGo(pi, pi > S.hsStep ? 1 : -1);
+    }catch(err){}
     submitHandover();
   };
 }
@@ -4453,7 +4559,7 @@ function submitHandoverAfterSigs(f, isHandover){
         S.handoverSession = null;
         S.handoverGateCleared = false;
       }
-      S.form = freshForm();
+      S.form = freshForm(); S.hsStep = 0;
       applyIdentityToForms();
       S.view = "dashboard";
       setActiveTab();
