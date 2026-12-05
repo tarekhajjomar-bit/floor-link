@@ -1451,6 +1451,15 @@ body.hs-lock .quick-fab-btn svg{width:14px; height:14px;}
 .hs-slide .hint{font-size:12px; margin:4px 0 0;}
 .hs-slide .grid-2 .field{margin-bottom:8px;}
 .hs-slide textarea{min-height:84px;}
+.hs-banner{padding:10px 14px; margin-bottom:8px; gap:12px;}
+.hs-art{width:54px; height:54px; border-radius:17px;} .hs-art svg{width:29px; height:29px;}
+.hs-bt b{font-size:16px;} .hs-bt span{-webkit-line-clamp:2;}
+.hs-slide .field > label{margin-bottom:4px;}
+.hs-slide input[type=text], .hs-slide input[type=date], .hs-slide input[type=time], .hs-slide select{min-height:42px; height:42px;}
+.hs-slide .field > .hint{display:none;}
+.hs-slide .field{margin-bottom:8px;}
+.hs-body.has-more::after{content:""; display:block; position:sticky; bottom:-6px; height:30px; margin-top:-30px; background:linear-gradient(rgba(0,0,0,0), var(--paper)); pointer-events:none;}
+@media (max-height:760px){ .hs-bt span{display:none;} .hs-art{width:46px; height:46px;} .hs-art svg{width:25px; height:25px;} }
 @media (prefers-reduced-motion:reduce){.hs-slide.from-next,.hs-slide.from-prev,.hs-slide .hs-art{animation:none !important;}}
 </style>
 </head>
@@ -1467,7 +1476,7 @@ body.hs-lock .quick-fab-btn svg{width:14px; height:14px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v60</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v61</span>
       </div>
     </div>
     <div class="header-controls">
@@ -3864,12 +3873,17 @@ function hsProblemSlide(f){
   return null;
 }
 /* The step area is sized to the screen so nothing scrolls the page; only swiping moves between steps. */
+function hsMore(){
+  var b = document.querySelector(".hs-slide.on .hs-body"); if(!b) return;
+  b.classList.toggle("has-more", b.scrollHeight - b.clientHeight - b.scrollTop > 6);
+}
 function hsFit(){
   var tr = document.querySelector(".hs-track"); if(!tr) return;
   var limit = window.innerHeight, nav = document.getElementById("flNav");
   if(nav){ var r = nav.getBoundingClientRect(); if(r.height && r.top > window.innerHeight * 0.5) limit = Math.min(limit, r.top); }
   var top = tr.getBoundingClientRect().top;
   tr.style.height = Math.max(320, Math.floor(limit - top - 10)) + "px";
+  hsMore();
 }
 window.addEventListener("resize", function(){ hsFit(); });
 function wireSlides(){
@@ -3881,6 +3895,7 @@ function wireSlides(){
     b.onclick = function(){ var d = +this.getAttribute("data-hs-step"); hsGo((S.hsStep||0) + d, d); };
   });
   var track = main.querySelector(".hs-track"); if(!track) return;
+  Array.prototype.forEach.call(track.querySelectorAll(".hs-body"), function(b){ b.addEventListener("scroll", hsMore, {passive:true}); });
   var x0 = null, y0 = null, t0 = 0;
   track.addEventListener("touchstart", function(e){
     if(e.touches.length !== 1 || e.target.closest("canvas, input, textarea, select, .sig-wrap")){ x0 = null; return; }
