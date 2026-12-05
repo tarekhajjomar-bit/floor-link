@@ -1314,6 +1314,40 @@ main .card > .section-title:first-child::before{content:""; flex:none; width:4px
 .cat-head h3, .req-block-head h3{display:flex; align-items:center; gap:12px;}
 [data-dr-reason]{border-radius:14px !important; padding:10px 14px !important; min-height:0 !important; line-height:1.35;}
 [data-dr-reason].sel{border-color:var(--teal) !important; background:var(--teal-tint) !important; box-shadow:inset 0 0 0 1px var(--teal) !important; color:var(--ink) !important;}
+
+/* ---- handover: life ---- */
+.section-title:has(.q-ico){display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+main .card > .section-title:has(.q-ico)::before{display:none;}
+.story{background:var(--surface); border:1px solid var(--line-soft); border-radius:var(--r-card); box-shadow:var(--shadow-card); padding:14px 16px 12px; margin-bottom:12px;}
+.story-steps{display:flex; align-items:center; justify-content:space-between; gap:4px;}
+.story-step{display:flex; flex-direction:column; align-items:center; gap:6px; min-width:64px; position:relative;}
+.story-lb{font-size:11.5px; font-weight:650; color:var(--ink-soft);}
+.story-step .q-ico{filter:grayscale(1); opacity:.55; transition:none;}
+.story-step.ok .q-ico, .story-step.bad .q-ico{filter:none; opacity:1;}
+.story-step.ok .q-ico{--tone:var(--green);} .story-step.bad .q-ico{--tone:var(--red);}
+.story-step.ok::after, .story-step.bad::after{
+  content:"✓"; position:absolute; top:-4px; inset-inline-end:6px; width:18px; height:18px; border-radius:50%; background:var(--green); color:#fff;
+  font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid var(--surface);}
+.story-step.bad::after{content:"!"; background:var(--red);}
+.story-line{flex:1; height:2px; border-radius:1px; background:var(--line); margin-bottom:20px; min-width:12px;}
+.story-bar{height:6px; border-radius:3px; background:var(--paper-2); overflow:hidden; margin-top:12px;}
+.story-bar i{display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,var(--teal),color-mix(in srgb,var(--teal) 60%,#fff));}
+.story.all-ok .story-bar i{background:var(--green);} .story.all-bad .story-bar i{background:var(--amber);}
+.story-msg{margin:8px 0 0; font-size:12.5px; color:var(--ink-soft); font-weight:600;}
+.story.all-ok .story-msg{color:var(--green);} .story.all-bad .story-msg{color:var(--amber);}
+.story.grow .story-bar i{animation:story-grow .55s var(--ease, cubic-bezier(.2,.8,.2,1));}
+@keyframes story-grow{from{width:0}}
+.cat{border-inline-start:3px solid transparent; padding-inline-start:12px; margin-inline-start:-4px; transition:border-color .2s;}
+.cat.cat-ok{border-inline-start-color:var(--green);} .cat.cat-issue{border-inline-start-color:var(--red);}
+.cat.cat-ok .cat-head .q-ico{--tone:var(--green);} .cat.cat-issue .cat-head .q-ico{--tone:var(--red);}
+.cat.just .chip.sel{animation:chip-pop .36s cubic-bezier(.2,1.4,.4,1);}
+.cat.just.cat-ok .cat-head .q-ico{animation:ico-bounce .5s cubic-bezier(.2,1.4,.4,1);}
+.cat.just.cat-issue .cat-head .q-ico{animation:ico-shake .45s;}
+.story.grow .story-step.ok .q-ico, .story.grow .story-step.bad .q-ico{animation:ico-bounce .5s cubic-bezier(.2,1.4,.4,1);}
+@keyframes chip-pop{0%{transform:scale(.92)} 60%{transform:scale(1.06)} 100%{transform:scale(1)}}
+@keyframes ico-bounce{0%{transform:scale(.8)} 60%{transform:scale(1.18)} 100%{transform:scale(1)}}
+@keyframes ico-shake{0%,100%{transform:translateX(0)} 25%{transform:translateX(-3px)} 50%{transform:translateX(3px)} 75%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion:reduce){ .cat.just *, .story.grow *{animation:none !important;} }
 </style>
 </head>
 <body>
@@ -1329,7 +1363,7 @@ main .card > .section-title:first-child::before{content:""; flex:none; width:4px
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v55</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v56</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1598,6 +1632,7 @@ en:{
   merchPhotoBlocked:"Photo upload needs edit access on this device. Ask an editor to submit this visit, or open it from a device with edit access.",
 
   deptAccountsLabel:"Accounts",
+  storyCash:"Cash", storyInv:"Stock", storyClean:"Clean", storyProgress:"%d of %t areas checked", storyDoneOk:"All areas checked — all clear", storyDoneIssues:"All areas checked — some issues to report",
   bdayLabel:"Birthday", bdayDay:"Day", bdayMonth:"Month", bdayPhotoAdd:"Add photo", bdayPhotoChange:"Change photo",
   bdayPhotoRemove:"Remove photo", bdaySaved:"Birthday saved", bdayToday:"Today we are celebrating", bdayOf:"%s's birthday",
   bdayYours:"Happy birthday, %s!", bdayWish:"Happy birthday from all of us", bdayWishYou:"Wishing you a wonderful day from the whole team",
@@ -1987,6 +2022,7 @@ ar:{
   merchPhotoBlocked:"رفع الصور يتطلب صلاحية تعديل على هذا الجهاز. اطلب من شخص لديه صلاحية تعديل إرسال هذه الزيارة، أو افتحها من جهاز لديه صلاحية تعديل.",
 
   deptAccountsLabel:"الحسابات",
+  storyCash:"الصندوق", storyInv:"المخزون", storyClean:"النظافة", storyProgress:"%d من %t أقسام مفحوصة", storyDoneOk:"كل الأقسام مفحوصة — كله تمام", storyDoneIssues:"كل الأقسام مفحوصة — في ملاحظات للتبليغ",
   bdayLabel:"عيد الميلاد", bdayDay:"اليوم", bdayMonth:"الشهر", bdayPhotoAdd:"أضف صورة", bdayPhotoChange:"غيّر الصورة",
   bdayPhotoRemove:"شيل الصورة", bdaySaved:"انحفظ عيد الميلاد", bdayToday:"اليوم منحتفل", bdayOf:"عيد ميلاد %s",
   bdayYours:"كل سنة وإنت طيب يا %s!", bdayWish:"كل سنة وإنتو طيبين، من كل الفريق", bdayWishYou:"بتمنالك يوم حلو من كل الفريق",
@@ -2371,6 +2407,17 @@ function mergeForeignDraft(f, draft, role){
 
 /* ---------- Question icons (visual cues next to checklist rows and area headings) ---------- */
 var Q_ICON = {
+  cash:['green','<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v.01M18 14.5v.01"/>'],
+  inventory:['blue','<path d="M3 9l9-5 9 5v8l-9 5-9-5z"/><path d="M3 9l9 5 9-5M12 14v8"/><path d="M7.5 6.5l9 5"/>'],
+  cleanliness:['teal','<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4M5 17v3M3.5 18.5h3"/>'],
+  shiftDetails:['purple','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+  pending:['orange','<path d="M6 3v18"/><path d="M6 4h11l-2 4 2 4H6"/>'],
+  staffNotesTitle:['blue','<path d="M21 12a8 8 0 0 1-11.7 7L4 20l1.1-4.2A8 8 0 1 1 21 12z"/><path d="M8.5 11.5h7M8.5 14.5h4"/>'],
+  reqPhotosTitle:['amber','<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'],
+  counterTitle:['teal','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'],
+  closingChecklistTitle:['green','<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>'],
+  signoff:['purple','<path d="M4 20h16"/><path d="M5 16l1-4L16 2l4 4-10 10z"/>'],
+  storyCash:['green','<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/>'],
   chicken:['amber','<path d="M15 4c3.5-.5 6 3 4.5 6.2-1 2-3 3-5 2.8L10.5 17a2.5 2.5 0 1 1-3.5-3.5l4-4C10.8 7.5 12 5 15 4z"/>'],
   cheese:['yellow','<path d="M3 18l18-7V5L3 12z"/><path d="M3 12v6h18v-7"/><circle cx="14" cy="14" r="1"/><circle cx="8" cy="15.5" r=".9"/>'],
   olives:['green','<ellipse cx="12" cy="13.5" rx="5.5" ry="7"/><circle cx="12" cy="13.5" r="1.8"/><path d="M12 6.5c0-2 1-3.5 3.5-3.5"/>'],
@@ -3344,6 +3391,24 @@ function reqPhotoBlock(key, role){
   '</div>';
 }
 
+
+/* Progress strip at the top of the handover form: three areas, lit green / red as each gets an answer. */
+function storyStripHtml(f){
+  var steps = [["cash","storyCash"],["inventory","storyInv"],["cleanliness","storyClean"]];
+  var done = 0, issues = 0;
+  var dots = steps.map(function(st){
+    var c = f[st[0]]; var v = c && c.status;
+    if(v) done++; if(v === "issue") issues++;
+    return '<div class="story-step'+(v === "ok" ? " ok" : v === "issue" ? " bad" : "")+'">' +
+      qIco(st[0], true) + '<span class="story-lb">'+t(st[1])+'</span></div>';
+  }).join('<i class="story-line"></i>');
+  var pct = Math.round(done / steps.length * 100);
+  var msg = done === steps.length ? (issues ? t("storyDoneIssues") : t("storyDoneOk")) : t("storyProgress").replace("%d", done).replace("%t", steps.length);
+  return '<div class="story'+(S.justCat ? " grow" : "")+(done === steps.length ? (issues ? " all-bad" : " all-ok") : "")+'">' +
+    '<div class="story-steps">'+dots+'</div>' +
+    '<div class="story-bar"><i style="width:'+pct+'%"></i></div>' +
+    '<p class="story-msg">'+esc(msg)+'</p></div>';
+}
 function catBlock(key, titleKey, subKey, f){
   var cat = f[key];
   var okSel = cat.status === "ok" ? " sel" : "";
@@ -3364,7 +3429,7 @@ function catBlock(key, titleKey, subKey, f){
     : '<p class="hint">'+t("photoUnavailable")+'</p>';
 
   return '' +
-  '<div class="cat" data-cat="'+key+'">' +
+  '<div class="cat'+(cat.status === "ok" ? " cat-ok" : cat.status === "issue" ? " cat-issue" : "")+(S.justCat === key ? " just" : "")+'" data-cat="'+key+'">' +
     '<div class="cat-head"><h3>'+qIco(key, true)+'<span>'+t(titleKey)+'</span></h3></div>' +
     '<p class="section-sub" style="margin-bottom:10px;">'+t(subKey)+'</p>' +
     '<div class="chip-row">' +
@@ -3429,7 +3494,7 @@ function renderForm(){
       return '<button type="button" class="chip chip-shift'+(f.entryType===s?" sel":"")+'" data-entrytype="'+s+'">'+t("entry"+s.charAt(0).toUpperCase()+s.slice(1))+'</button>';
     }).join("");
     var gateHtml = '<div class="card">' +
-      '<div class="section-title">'+t("shiftDetails")+'</div>' +
+      '<div class="section-title">'+qIco("shiftDetails")+'<span>'+t("shiftDetails")+'</span></div>' +
       '<div class="field"><label>'+t("entryTypeLabel")+'</label><div class="chip-row">'+gateChips+'</div></div>' +
     '</div>' + renderHandoverGate();
     document.getElementById("main").innerHTML = gateHtml;
@@ -3480,8 +3545,9 @@ function renderForm(){
   }
 
   html += '<form id="handoverForm">';
+  html += storyStripHtml(f);
   html += '<div class="card">' +
-    '<div class="section-title">'+t("shiftDetails")+'</div>' +
+    '<div class="section-title">'+qIco("shiftDetails")+'<span>'+t("shiftDetails")+'</span></div>' +
     '<div class="section-sub">'+t("shiftDetailsSub")+'</div>' +
     companyField +
     '<div class="field"><label>'+t("entryTypeLabel")+'</label><div class="chip-row">'+entryChips+'</div>' +
@@ -3502,14 +3568,14 @@ function renderForm(){
   '</div>';
 
   html += '<div class="card">' +
-    '<div class="section-title">'+t("pending")+'</div>' +
+    '<div class="section-title">'+qIco("pending")+'<span>'+t("pending")+'</span></div>' +
     '<div class="section-sub">'+t("pendingSub")+'</div>' +
     '<div class="field"><textarea id="f_pendingNotes" placeholder="'+t("urgentPh")+'">'+esc(f.pending.notes)+'</textarea></div>' +
     '<label class="ack-row"><input type="checkbox" id="f_urgent"'+(f.pending.urgent?" checked":"")+'><span>'+t("markUrgent")+'</span></label>' +
   '</div>';
 
   html += '<div class="card">' +
-    '<div class="section-title">'+t("staffNotesTitle")+'</div>' +
+    '<div class="section-title">'+qIco("staffNotesTitle")+'<span>'+t("staffNotesTitle")+'</span></div>' +
     '<div class="section-sub">'+t("staffNotesSub")+'</div>' +
     '<div class="field"><textarea id="f_staffNotes" placeholder="'+t("staffNotesPh")+'">'+esc(f.staffNotes)+'</textarea></div>' +
   '</div>';
@@ -3517,7 +3583,7 @@ function renderForm(){
   if(f.entryType === "handover"){
     var myRole = myReqRole();
     html += '<div class="card">' +
-      '<div class="section-title">'+t("reqPhotosTitle")+'</div>' +
+      '<div class="section-title">'+qIco("reqPhotosTitle")+'<span>'+t("reqPhotosTitle")+'</span></div>' +
       '<div class="section-sub">'+t("reqPhotosHandoverSub")+'</div>' +
       '<div class="req-role-group">' +
         '<h4 class="req-role-head'+(myRole==="out"?" req-role-mine":"")+'">'+t("reqPhotosOutgoingHead").replace("{name}", esc(f.outgoingName))+(myRole==="out"?' <span class="req-role-tag">'+t("reqRoleYouTag")+'</span>':'')+'</h4>' +
@@ -3530,7 +3596,7 @@ function renderForm(){
     '</div>';
   } else {
     html += '<div class="card">' +
-      '<div class="section-title">'+t("reqPhotosTitle")+'</div>' +
+      '<div class="section-title">'+qIco("reqPhotosTitle")+'<span>'+t("reqPhotosTitle")+'</span></div>' +
       '<div class="section-sub">'+t("reqPhotosSub")+'</div>' +
       REQUIRED_PHOTO_KEYS.map(function(k){ return reqPhotoBlock(k, ""); }).join("") +
     '</div>';
@@ -3541,7 +3607,7 @@ function renderForm(){
     // does (it syncs to the other phone like the rest of their fields).
     var staff = counterStaff(f), canCounter = f.entryType === "opening" || myReqRole() === "in";
     html += '<div class="card">' +
-      '<div class="section-title">'+t("counterTitle")+' <span class="req-tag">'+t("requiredTag")+'</span></div>' +
+      '<div class="section-title">'+qIco("counterTitle")+'<span>'+t("counterTitle")+'</span> <span class="req-tag">'+t("requiredTag")+'</span></div>' +
       '<div class="section-sub">'+t("counterSub")+(canCounter ? "" : " "+t("counterInOnly"))+'</div>';
     staff.forEach(function(r, i){
       var yn = function(k){
@@ -3570,14 +3636,14 @@ function renderForm(){
 
   if(f.entryType === "closing"){
     html += '<div class="card">' +
-      '<div class="section-title">'+t("closingChecklistTitle")+'</div>' +
+      '<div class="section-title">'+qIco("closingChecklistTitle")+'<span>'+t("closingChecklistTitle")+'</span></div>' +
       '<div class="section-sub">'+t("closingChecklistSub")+'</div>' +
       '<label class="ack-row"><input type="checkbox" id="f_closingCheck"'+(f.closingCheck?" checked":"")+'><span>'+t("closingCheckLabel")+'</span></label>' +
     '</div>';
   }
 
   html += '<div class="card">' +
-    '<div class="section-title">'+t("signoff")+'</div>' +
+    '<div class="section-title">'+qIco("signoff")+'<span>'+t("signoff")+'</span></div>' +
     '<div class="section-sub">'+t("signoffSub")+'</div>' +
     (isSolo ?
       sigBlock("out", t("soloSigLabel"), f.outgoingName, "ackSelf") :
@@ -3689,6 +3755,7 @@ function wireForm(){
       var parts = this.getAttribute("data-cat-status").split(":");
       var cur = f[parts[0]].status;
       f[parts[0]].status = (cur === parts[1]) ? "" : parts[1];
+      S.justCat = parts[0]; clearTimeout(S.justT); S.justT = setTimeout(function(){ S.justCat = null; }, 900);
       renderForm();
     };
   });
