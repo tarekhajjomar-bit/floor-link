@@ -260,6 +260,8 @@ async function checkExpiry() {
   for (const doc of itemsSnap.docs) {
     const d = doc.data();
     if (!d.expiryDate) continue;
+    // Already being dealt with (discounted, or a pull/delete request is open): no need to nag the manager.
+    if (d.discountKind || d.halfPrice || d.deleteRequestPending) continue;
     const daysLeft = Math.round((new Date(d.expiryDate + "T00:00:00") - now) / 86400000);
     const notified = Array.isArray(d.notifiedThresholds) ? d.notifiedThresholds : [];
     const crossed = thresholds.filter((th) => daysLeft <= th && !notified.includes(th));
@@ -272,10 +274,25 @@ async function checkExpiry() {
 
   const list = Object.values(products).sort((a, b) => a.daysLeft - b.daysLeft);
   if (!list.length) { console.log("No items crossed a threshold."); return; }
+  // Grouped by urgency so the most important lines are always on top: expired/today, then up to 3 days, then the rest.
   const when = (n) => n < 0 ? "منتهي" : n === 0 ? "بينتهي اليوم" : "باقي " + n + " يوم";
-  const lines = list.slice(0, 8).map((p) => `• ${p.name} — ${when(p.daysLeft)} (${p.branch})`);
-  if (list.length > 8) lines.push(`• و${list.length - 8} غيرهن`);
-  const title = list.length === 1 ? "⏳ منتج قرّب ينتهي" : `⏳ ${list.length} منتجات قرّبو ينتهو`;
+  const tiers = [
+    ["🔴 منتهي / اليوم", (p) => p.daysLeft <= 0],
+    ["🟠 خلال ٣ أيام", (p) => p.daysLeft >= 1 && p.daysLeft <= 3],
+    ["🟡 قريباً", (p) => p.daysLeft > 3]
+  ];
+  const lines = [];
+  let shown = 0;
+  tiers.forEach(([label, test]) => {
+    const g = list.filter(test);
+    if (!g.length) return;
+    lines.push(`${label} (${g.length})`);
+    g.slice(0, Math.max(0, 7 - shown)).forEach((p) => { lines.push(`• ${p.name} — ${p.daysLeft > 0 ? when(p.daysLeft) + " " : ""}${p.branch ? "(" + p.branch + ")" : ""}`.trim()); shown++; });
+  });
+  if (list.length > shown) lines.push(`• و${list.length - shown} غيرهن`);
+  const urgent = list.filter((p) => p.daysLeft <= 0).length;
+  const title = urgent ? `🚨 ${urgent} منتج منتهي/بينتهي اليوم` + (list.length > urgent ? ` · +${list.length - urgent} قريبين` : "")
+    : list.length === 1 ? "⏳ منتج قرّب ينتهي" : `⏳ ${list.length} منتجات قرّبو ينتهو`;
 
   const managerTokens = await getTokens({ role: MANAGER_ROLES });
   console.log(`Products to report: ${list.length} (from ${toMark.length} items) · Manager devices: ${managerTokens.length}`);
