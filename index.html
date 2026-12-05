@@ -330,6 +330,16 @@ main{max-width:640px; margin:0 auto; padding:16px; padding-bottom:64px;}
 #flCam .cam-shot{width:74px; height:74px; border-radius:50%; border:4px solid #fff; background:rgba(255,255,255,.25); cursor:pointer; padding:0;}
 #flCam .cam-shot:active{transform:scale(.92); background:#fff;}
 #flCam .cam-shot:disabled{opacity:.35;}
+#flCam .cam-grid{position:absolute; inset:0; pointer-events:none; opacity:.35;
+  background-image:linear-gradient(to right,transparent 33.2%,#fff 33.2%,#fff calc(33.2% + 1px),transparent calc(33.2% + 1px),transparent 66.4%,#fff 66.4%,#fff calc(66.4% + 1px),transparent calc(66.4% + 1px)),
+                   linear-gradient(to bottom,transparent 33.2%,#fff 33.2%,#fff calc(33.2% + 1px),transparent calc(33.2% + 1px),transparent 66.4%,#fff 66.4%,#fff calc(66.4% + 1px),transparent calc(66.4% + 1px));}
+#flCam .cam-step{position:absolute; top:10px; inset-inline:12px; margin:auto; width:max-content; max-width:calc(100% - 24px); padding:7px 14px; border-radius:999px; background:rgba(0,0,0,.6); border:1.5px solid #FFD54F; color:#FFD54F; font-weight:750; font-size:14px; text-align:center; pointer-events:none;}
+#flCam .cam-step.done{border-color:rgba(255,255,255,.5); color:#fff;}
+#flCam .cam-tip{position:absolute; bottom:10px; inset-inline:12px; text-align:center; font-size:12.5px; color:#fff; background:rgba(0,0,0,.5); padding:6px 10px; border-radius:10px; pointer-events:none;}
+#flCam .cam-warn{position:absolute; top:52px; inset-inline:14px; padding:10px 14px; border-radius:12px; background:#C62828; color:#fff; font-weight:700; font-size:14px; text-align:center; opacity:0; transform:translateY(-6px); transition:.2s; pointer-events:none;}
+#flCam .cam-warn.on{opacity:1; transform:none;}
+.shelf-count{display:flex; align-items:center; gap:8px; padding:8px 12px; margin:0 0 10px; border-radius:12px; background:var(--paper-2); font-size:13px; font-weight:650; color:var(--ink-soft);}
+.shelf-count.ok{background:color-mix(in srgb,var(--green) 14%,var(--surface)); color:var(--green);} .shelf-count.low{background:color-mix(in srgb,var(--amber) 16%,var(--surface)); color:var(--amber);}
 .photo-thumb .retry{position:absolute; inset:0; z-index:1; border:0; background:rgba(180,40,30,.72); color:#fff; font-size:22px; font-weight:700; cursor:pointer;}
 .photo-add{
   width:66px; height:66px; border-radius:12px; border:1.5px dashed var(--line); background:var(--paper);
@@ -1491,7 +1501,7 @@ body .hs-slide .card, :root[data-theme="dark"] .hs-slide .card{background:transp
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v64</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v65</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1734,6 +1744,7 @@ en:{
   sigUploadFailed:"The signature couldn't upload — check your connection and tap Submit again.",
   photoRateLimited:"Too many photos uploading at once right now. Wait about a minute, then tap ↻ to try again.",
   sigRateLimited:"Too many photos uploading at once right now. Wait about a minute, then tap Submit again.",
+  shelfZ1:"Food zone shelves", shelfZ2:"Non-food zone shelves", shelfZ3:"Juice fridge", shelfExtra:"Optional close-up (a problem or detail)", camTipShelf:"Whole shelf in frame · about 1.5 m away · straight on · hold steady", camBlur:"Blurry. Hold the phone steady and shoot again.", camDark:"Too dark. Move to better light and shoot again.", camBright:"Too bright. Change the angle and shoot again.", camMaxShelf:"Maximum reached — keep only the clearest shots.", shelfCountLbl:"%d photos · at least %m, up to %x", shelfMinErr:"Photograph the shelves with at least %m clear photos (food zone, non-food zone, juice fridge).",
   camGallery:"Gallery", camShoot:"Take photo", camDone:"Done", camTaken:"taken", camUnavailable:"The camera couldn't open inside the app. Allow camera access, or use the phone camera.", camUsePhone:"Use phone camera",
   reqPhotosBlocked:"Photo upload needs edit access on this device, so these required photos can't be captured here. Ask an editor to submit this handover, or open it from a device with edit access.",
   deptHandoverLabel:"Shift Handover", deptMerchLabel:"Merchandising",
@@ -2129,6 +2140,7 @@ ar:{
   sigUploadFailed:"تعذر رفع التوقيع — تحقق من الاتصال واضغط إرسال مرة أخرى.",
   photoRateLimited:"في ضغط كبير على رفع الصور هلأ (كتير صور عم ترفع بنفس الوقت). انتظر دقيقة تقريباً وبعدين اضغط ↻.",
   sigRateLimited:"في ضغط كبير على رفع الصور هلأ (كتير صور عم ترفع بنفس الوقت). انتظر دقيقة تقريباً وبعدين اضغط إرسال.",
+  shelfZ1:"رفوف منطقة الفود", shelfZ2:"رفوف منطقة النون فود", shelfZ3:"براد العصير", shelfExtra:"صورة إضافية اختيارية (مشكلة أو تفصيل)", camTipShelf:"الرف كله بالإطار · من حوالي متر ونص · مستقيم · ثبّت الموبايل", camBlur:"الصورة مهزوزة. ثبّت الموبايل وصوّر تاني.", camDark:"الإضاءة ضعيفة. قرّب من ضو وصوّر تاني.", camBright:"الصورة محروقة من الضو. غيّر الزاوية وصوّر تاني.", camMaxShelf:"وصلت الحد الأقصى — خلّي أوضح الصور بس.", shelfCountLbl:"%d صور · على الأقل %m وأكتر شي %x", shelfMinErr:"صوّر الرفوف بـ%m صور واضحة على الأقل (منطقة الفود، النون فود، براد العصير).",
   camGallery:"المعرض", camShoot:"التقاط", camDone:"تم", camTaken:"صور", camUnavailable:"لم تفتح الكاميرا داخل التطبيق. اسمح باستخدام الكاميرا، أو استعمل كاميرا التلفون.", camUsePhone:"كاميرا التلفون",
   reqPhotosBlocked:"رفع الصور يتطلب صلاحية تعديل على هذا الجهاز، لذا لا يمكن التقاط هذه الصور الإلزامية من هنا. اطلب من شخص لديه صلاحية تعديل إرسال هذا التسليم، أو افتحه من جهاز لديه صلاحية تعديل.",
   deptHandoverLabel:"تسليم الوردية", deptMerchLabel:"المارشندايزينج",
@@ -3728,7 +3740,7 @@ function renderForm(){
     g[1].forEach(function(k){
       var short = k === "shelves";
       addSlide({key:"ph:"+g[0]+":"+k, ico:(Q_ICON[k] ? k : "reqPhotosTitle"), title:short ? t("hsShelves") : t(k), sub:short ? t("shelves") : g[2], lb:k === "shelves" ? "hsShelves" : k,
-        html:'<div class="card">' + reqPhotoBlock(k, g[0]) + '</div>'});
+        html:'<div class="card">' + (k === "shelves" && g[0] === "out" ? shelfCountHtml() : "") + reqPhotoBlock(k, g[0]) + '</div>'});
     });
   });
 
@@ -3875,6 +3887,10 @@ function hsRefreshInfo(){
   var f = S.form, i = hsInfo(f), a = document.getElementById("hsInfoT"), b = document.getElementById("hsInfoS");
   if(a) a.textContent = i.title; if(b) b.textContent = i.sub;
 }
+function shelfCountHtml(){
+  var c = shelfCount(), cls = c >= SHELF_MIN ? "ok" : "low";
+  return '<div class="shelf-count '+cls+'">📷 '+esc(t("shelfCountLbl").replace("%d", c).replace("%m", SHELF_MIN).replace("%x", SHELF_MAX))+'</div>';
+}
 function hsGo(i, dir){
   var slides = document.querySelectorAll(".hs-slide"); if(!slides.length) return;
   i = Math.max(0, Math.min(slides.length - 1, i));
@@ -3897,7 +3913,7 @@ function hsProblemSlide(f){
     var G = groups[g];
     for(var k=0; k<G[3].length; k++){
       var key = G[3][k];
-      var noPhoto = !G[1][key].some(function(p){ return p.id; });
+      var noPhoto = !G[1][key].some(function(p){ return p.id; }) || (key === "shelves" && G[0] === "out" && G[1][key].filter(function(p){ return p.id; }).length < SHELF_MIN);
       var noNote = G[2][key] && REQUIRED_CHECKLIST_ITEMS.some(function(it){ return G[2][key][it.key] === null; });
       if(noPhoto || noNote) return "ph:"+G[0]+":"+key;
     }
@@ -4244,6 +4260,25 @@ function startPhotoUpload(item, rerender, onDone){
    This camera runs inside the page, so the page never leaves the screen. If the camera
    can't open here, it falls back to the phone's own camera / gallery picker. */
 var CAM = null, CAM_BYPASS = false;
+/* Shelf photo standard (handover, outgoing supervisor): a few clear, deliberate shots instead of a burst of 30.
+   Three required zones in order, then a few optional close-ups. Change the numbers here to adjust the rule. */
+var SHELF_TARGET = "reqOut:shelves", SHELF_MIN = 3, SHELF_MAX = 8, SHELF_ZONES = ["shelfZ1","shelfZ2","shelfZ3"];
+function shelfCount(){ return ((S.form && S.form.requiredPhotosOut && S.form.requiredPhotosOut.shelves) || []).length; }
+/* Quick quality check on a captured frame: sharpness (variance of a Laplacian on a small grey copy) and brightness. */
+function shotQuality(canvas){
+  var w = 320, k = w / canvas.width, h = Math.max(8, Math.round(canvas.height * k));
+  var c = document.createElement("canvas"); c.width = w; c.height = h;
+  var x = c.getContext("2d"); x.drawImage(canvas, 0, 0, w, h);
+  var d = x.getImageData(0, 0, w, h).data, g = new Float32Array(w*h), sum = 0, i, j;
+  for(i = 0; i < w*h; i++){ g[i] = d[i*4]*0.299 + d[i*4+1]*0.587 + d[i*4+2]*0.114; sum += g[i]; }
+  var mean = sum / (w*h), lap = 0, n = 0, m = 0, m2 = 0;
+  for(j = 1; j < h-1; j++){ for(i = 1; i < w-1; i++){
+    var v = 4*g[j*w+i] - g[j*w+i-1] - g[j*w+i+1] - g[(j-1)*w+i] - g[(j+1)*w+i];
+    m += v; m2 += v*v; n++;
+  } }
+  var variance = m2/n - (m/n)*(m/n);
+  return {sharp: variance, mean: mean, issue: mean < 45 ? "camDark" : mean > 238 ? "camBright" : variance < 25 ? "camBlur" : null};
+}
 function camAdd(target, file){
   if(target === "merch") uploadMerchPhoto(file);
   else if(target.indexOf("pull:") === 0) uploadPullPhoto(target.slice(5), file);
@@ -4273,8 +4308,11 @@ function camOpen(target, title, input){
   // browser) — it's a last resort to let the person take a photo at all,
   // not a way to pick an old one; its "capture=environment" input still
   // pushes most phones straight to their camera app instead of the gallery.
+  var std = target === SHELF_TARGET;
   el.innerHTML = '<div class="cam-top"><span class="cam-title">'+esc(title)+'</span><span class="cam-count" id="camCount"></span></div>' +
-    '<div class="cam-view"><video id="camVideo" playsinline muted autoplay></video><div class="cam-flash" id="camFlash"></div></div>' +
+    '<div class="cam-view"><video id="camVideo" playsinline muted autoplay></video><div class="cam-flash" id="camFlash"></div>' +
+      (std ? '<div class="cam-grid" aria-hidden="true"></div><div class="cam-step" id="camStep"></div><div class="cam-tip">'+esc(t("camTipShelf"))+'</div><div class="cam-warn" id="camWarn"></div>' : '') +
+    '</div>' +
     '<div class="cam-strip" id="camStrip"></div>' +
     // Empty spacer div keeps the 3-column layout (grid-template-columns:
     // 1fr auto 1fr) intact now that the left-column button is gone, so the
@@ -4282,8 +4320,17 @@ function camOpen(target, title, input){
     '<div class="cam-bar"><span></span><button type="button" class="cam-shot" id="camShot" aria-label="'+esc(t("camShoot"))+'" disabled></button>' +
     '<button type="button" class="cam-btn cam-done" id="camDone">'+t("camDone")+'</button></div>';
   document.body.appendChild(el);
-  CAM = {el:el, stream:null, n:0};
+  CAM = {el:el, stream:null, n:0, rej:0};
   var me = CAM, video = el.querySelector("#camVideo"), shot = el.querySelector("#camShot");
+  var stepEl = el.querySelector("#camStep"), warnEl = el.querySelector("#camWarn");
+  var stepUpdate = function(){
+    if(!stepEl) return;
+    var c = shelfCount();
+    stepEl.textContent = c < SHELF_ZONES.length ? (c+1) + "/" + SHELF_ZONES.length + " · " + t(SHELF_ZONES[c]) : (c >= SHELF_MAX ? t("camMaxShelf") : t("shelfExtra"));
+    stepEl.classList.toggle("done", c >= SHELF_ZONES.length);
+  };
+  var warn = function(key){ if(!warnEl) return; warnEl.textContent = t(key); warnEl.classList.add("on"); clearTimeout(me.wt); me.wt = setTimeout(function(){ warnEl.classList.remove("on"); }, 3200); };
+  stepUpdate();
   el.querySelector("#camDone").onclick = camClose;
   var fail = function(){
     if(CAM !== me) return;
@@ -4303,6 +4350,12 @@ function camOpen(target, title, input){
     var w = video.videoWidth, h = video.videoHeight, k = Math.min(1, 1600 / Math.max(w, h));
     var c = document.createElement("canvas"); c.width = Math.round(w*k); c.height = Math.round(h*k);
     c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+    if(std){
+      if(shelfCount() >= SHELF_MAX){ warn("camMaxShelf"); return; }
+      var q = shotQuality(c);
+      if(q.issue && me.rej < 2){ me.rej++; warn(q.issue); return; }
+      me.rej = 0;
+    }
     var fl = el.querySelector("#camFlash"); fl.classList.add("on"); setTimeout(function(){ fl.classList.remove("on"); }, 60);
     c.toBlob(function(blob){
       if(!blob) return;
@@ -4313,6 +4366,7 @@ function camOpen(target, title, input){
       var im = document.createElement("img"); im.src = URL.createObjectURL(blob);
       var strip = el.querySelector("#camStrip"); strip.appendChild(im); strip.scrollLeft = strip.scrollWidth;
       el.querySelector("#camCount").textContent = me.n + " " + t("camTaken");
+      stepUpdate();
     }, "image/jpeg", 0.85);
   };
 }
@@ -4327,7 +4381,7 @@ document.addEventListener("click", function(e){
   if(input.id === "mPhotoAdd"){ target = "merch"; title = t("displayTitle"); }
   else {
     target = input.getAttribute("data-photo-add");
-    title = target.indexOf("reqOut:") === 0 ? t(target.slice(7)) :
+    title = target === SHELF_TARGET ? t("hsShelves") : target.indexOf("reqOut:") === 0 ? t(target.slice(7)) :
             target.indexOf("reqIn:") === 0 ? t(target.slice(6)) :
             target.indexOf("req:") === 0 ? t(target.slice(4)) :
             target.indexOf("pull:") === 0 ? t("pullProofTitle") :
@@ -4352,6 +4406,7 @@ function uploadPhoto(catKey, file){
   // for one supervisor to quietly fill in the other's checkpoint set: the
   // name shown under every photo is read from the account that uploaded
   // it, not typed in by anyone.
+  if(catKey === SHELF_TARGET && shelfCount() >= SHELF_MAX){ toast(t("camMaxShelf")); return; }
   var isRoleTagged = catKey.indexOf("reqOut:") === 0 || catKey.indexOf("reqIn:") === 0;
   var byName = (isRoleTagged && S.currentUser) ? S.currentUser.fullName : null;
   var byUserId = (isRoleTagged && S.currentUser) ? S.currentUser.id : null;
@@ -4445,6 +4500,9 @@ function submitHandover(){
   photoSets.forEach(function(s){ s.keys.forEach(function(k){ allPhotos = allPhotos.concat(s.obj[k]); }); });
   if(anyPhotoUploading(allPhotos)){ toast(t("photosStillUploading")); return; }
 
+  if(isHandover && f.requiredPhotosOut.shelves.filter(function(p){ return p.id; }).length < SHELF_MIN){
+    toast(t("shelfMinErr").replace("%m", SHELF_MIN)); return;
+  }
   for(var si=0; si<photoSets.length; si++){
     var missing = photoSets[si].keys.filter(function(k){
       return !photoSets[si].obj[k].some(function(p){ return p.id; });
