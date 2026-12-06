@@ -1612,7 +1612,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v84</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v85</span>
       </div>
     </div>
     <div class="header-controls">
@@ -5573,7 +5573,10 @@ var OMAR_MERCH_PRODUCTS = {
 };
 function merchOmarProducts(){
   var u = S.currentUser;
-  return (u && u.role === "merchandiser" && OMAR_MERCH_PRODUCTS[u.department]) || [];
+  if(u && u.role === "merchandiser") return OMAR_MERCH_PRODUCTS[u.department] || [];
+  // Manager/admin opening the merch form (no department of their own): show every department's products.
+  if(u && (u.role === "manager" || u.role === "admin")) return [].concat(OMAR_MERCH_PRODUCTS.food, OMAR_MERCH_PRODUCTS.food2);
+  return [];
 }
 function merchOmarNeeded(){ return merchOmarProducts().length > 0; }
 function omarProdName(id){
@@ -5745,6 +5748,12 @@ function renderMerchForm(){
         '<div class="field"><label>'+t("time")+'</label><input type="time" id="m_time" value="'+esc(f.time)+'"></div>' +
       '</div>' +
     '</div>'});
+  if(merchOmarNeeded()){
+    if(!f.omar) f.omar = {status:"", notes:"", photos:[], items:{}};
+    merchOmarSync(f);
+    mslides.push({key:"omar", ico:"omar", title:t("omarM"), sub:t("omarSub"), lb:"omarM", status:f.omar.status, just:S.justCat === "momar",
+      html:'<div class="card omar-card">' + merchOmarBlock(f) + '</div>'});
+  }
   mslides.push({key:"display", ico:"displayTitle", title:t("displayTitle"), sub:t("displaySub"), lb:"displayTitle", status:f.display.status, just:S.justCat === "mdisplay",
     html:'<div class="card">' +
       '<div class="chip-row">' +
@@ -5754,12 +5763,6 @@ function renderMerchForm(){
       '<div class="field" style="margin-top:10px;"><textarea placeholder="'+t("notesPh")+'" id="m_displayNotes">'+esc(f.display.notes)+'</textarea></div>' +
       photoSection +
     '</div>'});
-  if(merchOmarNeeded()){
-    if(!f.omar) f.omar = {status:"", notes:"", photos:[], items:{}};
-    merchOmarSync(f);
-    mslides.push({key:"omar", ico:"omar", title:t("omarM"), sub:t("omarSub"), lb:"omarM", status:f.omar.status, just:S.justCat === "momar",
-      html:'<div class="card omar-card">' + merchOmarBlock(f) + '</div>'});
-  }
   mslides.push({key:"order", ico:"orderTitle", title:t("orderTitle"), sub:t("orderSub")+(f.hasOrder && f.orderItems.length ? " · "+f.orderItems.length+" "+t("itemsCountLabel") : ""), lb:"orderTitle",
     html:'<div class="card">' +
       '<label class="ack-row"><input type="checkbox" id="m_hasOrder"'+(f.hasOrder?" checked":"")+'><span>'+t("hasOrderLabel")+'</span></label>' +
