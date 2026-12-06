@@ -1626,7 +1626,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v88</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v89</span>
       </div>
     </div>
     <div class="header-controls">
@@ -4082,7 +4082,7 @@ function shelfZonesHtml(){
     });
     var add = (S.canWriteAssets && canModify && shelfCount(z) < SHELF_ZMAX) ?
       '<label class="photo-add">'+ICONS.camera+'<input type="file" accept="image/*" capture="environment" multiple data-photo-add="'+fullKey+'" data-zone="'+esc(z)+'"></label>' : "";
-    html += '<div class="shelf-zone'+(n >= SHELF_ZMIN ? " ok" : "")+'"><div class="shelf-zone-h"><b>'+esc(deptLabel(z))+'</b><span>'+(n >= SHELF_ZMIN ? "✓ " : "")+shelfCount(z)+'/'+SHELF_ZMAX+'</span></div>' +
+    html += '<div class="shelf-zone'+(n >= SHELF_ZMIN ? " ok" : "")+'"><div class="shelf-zone-h"><b>'+esc(deptLabel(z))+'</b><span>'+(n >= SHELF_ZMIN ? "✓ " : "")+shelfCount(z)+'</span></div>' +
       '<div class="photo-row">'+thumbs+add+'</div></div>';
   });
   return html;
@@ -4468,7 +4468,7 @@ var CAM = null, CAM_BYPASS = false;
    Three required zones in order, then a few optional close-ups. Change the numbers here to adjust the rule. */
 /* Shelf photos are taken per department (zone): each department needs at least SHELF_ZMIN photo and at most SHELF_ZMAX,
    and every photo is tagged with its zone so the log can show them grouped under the department name. */
-var SHELF_TARGET = "reqOut:shelves", SHELF_ZMIN = 1, SHELF_ZMAX = 3;
+var SHELF_TARGET = "reqOut:shelves", SHELF_ZMIN = 1, SHELF_ZMAX = 60; /* no practical limit: a busy department may need 10+ photos */
 function shelfZones(){ return MERCH_DEPARTMENTS.map(function(d){ return d.id; }); }
 function shelfAll(){ return ((S.form && S.form.requiredPhotosOut && S.form.requiredPhotosOut.shelves) || []); }
 function shelfCount(z){ return shelfAll().filter(function(p){ return !z || p.zone === z; }).length; }
@@ -4537,7 +4537,7 @@ function camOpen(target, title, input){
   var stepUpdate = function(){
     if(!stepEl) return;
     var z = S.shelfZone, c = shelfCount(z);
-    stepEl.textContent = deptLabel(z) + " · " + Math.min(c, SHELF_ZMAX) + "/" + SHELF_ZMAX;
+    stepEl.textContent = deptLabel(z) + " · " + c;
     stepEl.classList.toggle("done", c >= SHELF_ZMIN);
   };
   var warn = function(key){ if(!warnEl) return; warnEl.textContent = t(key); warnEl.classList.add("on"); clearTimeout(me.wt); me.wt = setTimeout(function(){ warnEl.classList.remove("on"); }, 3200); };
