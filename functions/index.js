@@ -47,6 +47,34 @@ async function push(userIds, title, body, id) {
   return res.successCount;
 }
 
+// Floor Link — manager <-> employee chat (Dec 2026): push the other side the moment a message is written.
+exports.chatNow = onDocumentCreated("chats/{uid}/messages/{id}", async (event) => {
+  const d = event.data.data();
+  const uid = event.params.uid;
+  let ids;
+  if (d.fromRole === "manager") ids = [uid];
+  else {
+    const snap = await db.collection("users").where("role", "in", ["manager", "admin"]).get();
+    ids = snap.docs.map((x) => x.id);
+  }
+  if (!ids.length) return;
+  const tokens = await tokensFor(ids);
+  if (!tokens.length) return;
+  const title = d.fromRole === "manager" ? "💬 رسالة من الإدارة" : `💬 ${d.fromName || "موظف"}`;
+  const body = String(d.text || "").slice(0, 140);
+  const res = await admin.messaging().sendEachForMulticast({
+    notification: { title, body },
+    data: { type: "chat", id: event.params.id },
+    tokens,
+  });
+  await Promise.all(res.responses.map((r, i) => {
+    const c = r.error && r.error.code;
+    if (c === "messaging/registration-token-not-registered" || c === "messaging/invalid-registration-token") {
+      return db.collection("fcm_tokens").where("token", "==", tokens[i]).get().then((q) => Promise.all(q.docs.map((x) => x.ref.delete()))).catch(() => {});
+    }
+  }));
+});
+
 exports.voiceNow = onDocumentCreated("voice_messages/{id}", async (event) => {
   const d = event.data.data();
   const ids = (d.recipientIds || []).slice(0, 200);

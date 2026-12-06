@@ -220,6 +220,40 @@ async function main() {
     await assertFails(otherEmployee.doc("voice_messages/v1").get());
   });
 
+  console.log("\nchats + suggestions privacy (Dec 2026)");
+  await testEnv.withSecurityRulesDisabled(async (c) => {
+    await c.firestore().doc("suggestions/s1").set({ byId: "employee-2", status: "new", text: "x" });
+  });
+  await check("a staff member cannot read or edit someone else's idea (catch-all no longer covers suggestions)", async () => {
+    await assertFails(employee.doc("suggestions/s1").get());
+    await assertFails(employee.doc("suggestions/s1").update({ status: "rewarded" }));
+    await assertSucceeds(otherEmployee.doc("suggestions/s1").get());
+    await assertSucceeds(manager.doc("suggestions/s1").update({ status: "seen" }));
+  });
+  await check("staff cannot start a chat thread or write to a missing one", async () => {
+    await assertFails(employee.doc("chats/employee-1").set({ uid: "employee-1", started: true }));
+    await assertFails(employee.doc("chats/employee-1/messages/m0").set({ text: "hi", fromId: "employee-1", fromRole: "staff" }));
+  });
+  await check("manager starts a thread and writes; the employee reads and replies", async () => {
+    await assertSucceeds(manager.doc("chats/employee-1").set({ uid: "employee-1", started: true, unreadStaff: 1 }));
+    await assertSucceeds(manager.doc("chats/employee-1/messages/m1").set({ text: "hello", fromId: "manager-1", fromRole: "manager" }));
+    await assertSucceeds(employee.doc("chats/employee-1/messages/m1").get());
+    await assertSucceeds(employee.doc("chats/employee-1/messages/m2").set({ text: "yes", fromId: "employee-1", fromRole: "staff" }));
+    await assertSucceeds(employee.doc("chats/employee-1").update({ lastText: "yes", unreadManager: 1, unreadStaff: 0 }));
+  });
+  await check("other staff cannot read or write the thread; staff cannot impersonate the manager or edit other fields", async () => {
+    await assertFails(otherEmployee.doc("chats/employee-1").get());
+    await assertFails(otherEmployee.doc("chats/employee-1/messages/m1").get());
+    await assertFails(otherEmployee.doc("chats/employee-1/messages/m3").set({ text: "x", fromId: "employee-2", fromRole: "staff" }));
+    await assertFails(employee.doc("chats/employee-1/messages/m4").set({ text: "x", fromId: "employee-1", fromRole: "manager" }));
+    await assertFails(employee.doc("chats/employee-1").update({ started: false }));
+    await assertFails(employee.doc("chats/employee-1/messages/m1").delete());
+  });
+  await check("viewer and anonymous have no chat access", async () => {
+    await assertFails(viewer.doc("chats/employee-1").get());
+    await assertFails(anon.doc("chats/employee-1").get());
+  });
+
   console.log(`\n${passed} passed, ${failed} failed\n`);
   await testEnv.cleanup();
   process.exit(failed ? 1 : 0);

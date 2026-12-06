@@ -173,6 +173,30 @@ service cloud.firestore {
       allow update, delete: if isManager();
     }
 
+    // ---------------- chats (manager <-> staff, Dec 2026) ----------------
+    // One thread per employee (chats/{uid}). Only the manager starts a thread; the employee
+    // can reply once it exists and sees only their own thread. Staff never see each other's.
+    match /chats/{uid} {
+      allow read: if isManager() || (isStaff() && !isViewer() && request.auth.uid == uid);
+      allow create, delete: if isManager();
+      allow update: if isManager()
+                    || (canWrite() && request.auth.uid == uid
+                        && request.resource.data.diff(resource.data).affectedKeys()
+                             .hasOnly(['lastText', 'lastAt', 'lastFrom', 'unreadManager', 'unreadStaff']));
+      match /messages/{id} {
+        allow read: if isManager() || (isStaff() && !isViewer() && request.auth.uid == uid);
+        allow create: if request.resource.data.text is string
+                      && request.resource.data.text.size() > 0
+                      && request.resource.data.text.size() <= 1000
+                      && request.resource.data.fromId == request.auth.uid
+                      && ((isManager() && request.resource.data.fromRole == 'manager')
+                          || (canWrite() && request.auth.uid == uid
+                              && request.resource.data.fromRole == 'staff'
+                              && exists(/databases/$(database)/documents/chats/$(uid))));
+        allow update, delete: if isManager();
+      }
+    }
+
     // ---------------- handover_sessions ----------------
     // Backs the dual-presence confirmation gate in Floor Link: before a
     // "handover" entry can be filled in, the outgoing supervisor starts a
@@ -851,13 +875,13 @@ service cloud.firestore {
     match /{collection}/{document=**} {
       allow read: if isStaff()
                   && !collection.matches('kitchen_.*')
-                  && !(collection in ['handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log'])
+                  && !(collection in ['handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'suggestions', 'chats'])
                   && (!isViewer() || collection in ['catalog', 'settings']);
       // fcm_tokens stays writable while someone is locked: a locked person
       // still has to keep receiving the reminder notifications.
       allow write: if canWrite()
                    && !collection.matches('kitchen_.*')
-                   && !(collection in ['handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'catalog', 'settings']);
+                   && !(collection in ['handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'catalog', 'settings', 'suggestions', 'chats']);
     }
   }
 }

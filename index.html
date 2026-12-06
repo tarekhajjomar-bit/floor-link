@@ -1597,6 +1597,19 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
 .omar-btns.sm{margin-bottom:0;} .omar-btns.sm .omar-btn{flex-direction:row; justify-content:center; gap:8px; padding:9px 8px; font-size:20px; border-radius:12px;} .omar-btns.sm .omar-btn span{font-size:15px;}
 .omar-badge{font-size:12.5px; font-weight:700; padding:2px 10px; border-radius:999px;} .omar-badge.ok{background:color-mix(in srgb,var(--green) 18%,var(--surface)); color:var(--green);} .omar-badge.bad{background:var(--red); color:#fff;}
 .log-cat.omar-log.bad{border:1px solid var(--red); border-radius:12px; padding:8px 10px;}
+.chat-sheet{display:flex; flex-direction:column; max-height:88vh;}
+.chat-list{display:flex; flex-direction:column; gap:6px; overflow:auto;}
+.chat-row{display:flex; align-items:center; gap:10px; padding:10px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:inherit; font:inherit; text-align:start; cursor:pointer;}
+.chat-row.unread{border-color:var(--teal); background:color-mix(in srgb,var(--teal) 8%,var(--surface));}
+.chat-av{width:36px; height:36px; border-radius:50%; background:var(--teal-tint,var(--paper-2)); color:var(--teal-deep,var(--ink)); display:flex; align-items:center; justify-content:center; font-weight:700; flex:none;}
+.chat-info{flex:1; min-width:0;} .chat-info b{display:block; font-size:14.5px;} .chat-info small{display:block; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.chat-n{min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:var(--red); color:#fff; font-size:11.5px; font-weight:700; line-height:20px; text-align:center;}
+.chat-msgs{flex:1; min-height:160px; max-height:52vh; overflow:auto; display:flex; flex-direction:column; gap:8px; padding:6px 2px 10px;}
+.chat-msg{display:flex; flex-direction:column; max-width:82%;} .chat-msg small{font-size:10.5px; color:var(--ink-soft); margin-top:2px;}
+.chat-msg.mine{align-self:flex-end; align-items:flex-end;} .chat-msg.theirs{align-self:flex-start; align-items:flex-start;}
+.chat-bub{padding:8px 12px; border-radius:16px; white-space:pre-wrap; word-break:break-word; font-size:14.5px; line-height:1.45;}
+.chat-msg.mine .chat-bub{background:var(--teal); color:#fff;} .chat-msg.theirs .chat-bub{background:var(--paper-2); color:var(--ink);}
+.chat-compose{display:flex; gap:8px; align-items:flex-end; margin-top:8px;} .chat-compose textarea{flex:1; resize:none;} .chat-compose .btn{flex:none; width:auto; padding:10px 16px;}
 </style>
 </head>
 <body>
@@ -1612,7 +1625,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v85</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v86</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1805,7 +1818,7 @@ en:{
   pendingBadge:"Pending", approvedBadge:"Approved", issuesBadge:"Issues flagged", reviewedBadge:"Approved",
   viewDetails:"Details", hideDetails:"Hide",
   markReviewed:"Approve", reviewed:"Approved by manager",
-  ideaTitle:"Got an idea?", ideaSub:"Something that would make the work easier or the shop better — tell the manager. Good ideas get adopted and thanked.", ideaBtn:"Send an idea", ideaPh:"Write your idea in a few lines…", ideaSend:"Send to the manager", ideaSent:"Thank you! Your idea was sent.", ideaCat_shelves:"Shelves", ideaCat_customers:"Customers", ideaCat_team:"Team & work", ideaCat_other:"Other", ideaStNew:"Sent", ideaStSeen:"Seen", ideaStAdopted:"Adopted — thank you!", ideaStRewarded:"Best idea of the quarter!", ideaRewardTitle:"Best idea of the quarter wins a reward!", ideaRewardText:"Every adopted idea gets a thank-you. The best idea that was put into action and worked each quarter wins 1 day off or 1 extra paid day.", ideaStWorked:"It worked!", ideaWorkedBtn:"It worked", ideaBest:"Best idea of the quarter", ideaBoardTitle:"Hall of fame — ideas that worked", ideaExTitle:"Not sure what to write? Tap an example to start from it:", ideaMgrReply:"Manager", ideaBoxTitle:"Ideas box", ideaNewWord:"new", ideaNone:"No ideas yet.", ideaAdopt:"Adopt", ideaMarkSeen:"Mark seen", ideaReplyPh:"Short reply or thanks (the employee will see it)…", ideaDelConfirm:"Delete this idea?",
+  chatTitle:"Messages", chatMgr:"Management", chatPh:"Write a message…", chatSend:"Send", chatEmpty:"No messages yet — start the conversation.", chatNone:"No conversations yet. Pick someone to message.", chatPick:"Message an employee", chatBack:"Back", chatYou:"You", ideaTitle:"Got an idea?", ideaSub:"Something that would make the work easier or the shop better — tell the manager. Good ideas get adopted and thanked.", ideaBtn:"Send an idea", ideaPh:"Write your idea in a few lines…", ideaSend:"Send to the manager", ideaSent:"Thank you! Your idea was sent.", ideaCat_shelves:"Shelves", ideaCat_customers:"Customers", ideaCat_team:"Team & work", ideaCat_other:"Other", ideaStNew:"Sent", ideaStSeen:"Seen", ideaStAdopted:"Adopted — thank you!", ideaStRewarded:"Best idea of the quarter!", ideaRewardTitle:"Best idea of the quarter wins a reward!", ideaRewardText:"Every adopted idea gets a thank-you. The best idea that was put into action and worked each quarter wins 1 day off or 1 extra paid day.", ideaStWorked:"It worked!", ideaWorkedBtn:"It worked", ideaBest:"Best idea of the quarter", ideaBoardTitle:"Hall of fame — ideas that worked", ideaExTitle:"Not sure what to write? Tap an example to start from it:", ideaMgrReply:"Manager", ideaBoxTitle:"Ideas box", ideaNewWord:"new", ideaNone:"No ideas yet.", ideaAdopt:"Adopt", ideaMarkSeen:"Mark seen", ideaReplyPh:"Short reply or thanks (the employee will see it)…", ideaDelConfirm:"Delete this idea?",
   omar:"Al-Hajj Omar Kashkaval", omarSub:"Daily check — required before you can submit", omarQ:"Is Al-Hajj Omar Kashkaval available on the shelf right now?", omarYes:"Available", omarNo:"Not available", omarPhoto:"Take a photo of the Al-Hajj Omar kashkaval on the shelf", omarPhotoEmpty:"Take a photo of the empty spot on the shelf", omarLive:"The photo must be taken live with the camera, not from the gallery.", omarNotePh:"How much is left / since when / what did you tell customers?", omarNeedStatus:"Answer the Al-Hajj Omar kashkaval question first.", omarNeedPhoto:"Take a live photo for the Al-Hajj Omar kashkaval check.", omarNeedNote:"Write a short note: why is the Al-Hajj Omar kashkaval not available?", omarM:"Al-Hajj Omar products", omarMQ:"Are the Al-Hajj Omar products in your department on the shelf right now?", omarMNote:"What is missing? Write which products are not available", omarMPhoto:"Photograph the Al-Hajj Omar products on the shelf", omarMPhotoEmpty:"Photograph the empty spot on the shelf", omarMNeedAll:"Answer for every Al-Hajj Omar product first.", omarMNeedNote:"Write which Al-Hajj Omar products are missing.",
   mgrNotePh:"Write what to fix or keep doing — they'll see it on their next handover…", mgrNoteLbl:"Note for the team", mnTitle:"Note from the manager", mnSub:"On your handover", mnGotIt:"Got it — I'll sort it",
   saveNote:"Save note",
@@ -2206,7 +2219,7 @@ ar:{
   pendingBadge:"قيد الانتظار", approvedBadge:"مكتمل", issuesBadge:"مشاكل موسومة", reviewedBadge:"تمت الموافقة",
   viewDetails:"التفاصيل", hideDetails:"إخفاء",
   markReviewed:"موافقة", reviewed:"تمت الموافقة من المدير",
-  ideaTitle:"عندك فكرة؟", ideaSub:"أي شي بيسهّل الشغل أو بيحسّن المحل — خبّر المدير. الأفكار الحلوة بتنعتمد وبتنشكر.", ideaBtn:"ابعت فكرة", ideaPh:"اكتب فكرتك بكم سطر…", ideaSend:"ابعتها للمدير", ideaSent:"يسلمو! وصلت فكرتك.", ideaCat_shelves:"الرفوف", ideaCat_customers:"الزباين", ideaCat_team:"الفريق والشغل", ideaCat_other:"غير هيك", ideaStNew:"انبعتت", ideaStSeen:"انشافت", ideaStAdopted:"انعتمدت — يعطيك العافية!", ideaStRewarded:"أفضل فكرة الربع!", ideaRewardTitle:"أفضل فكرة بالربع بتربح مكافأة!", ideaRewardText:"كل فكرة معتمدة بتنشكر. وأفضل فكرة انطبقت ونجحت بكل ربع بتربح يوم إجازة أو يوم إضافي مدفوع.", ideaStWorked:"نجحت!", ideaWorkedBtn:"نجحت", ideaBest:"أفضل فكرة الربع", ideaBoardTitle:"لوحة الشرف — أفكار نجحت", ideaExTitle:"مش عارف شو تكتب؟ دوس على مثال وعدّل عليه:", ideaMgrReply:"المدير", ideaBoxTitle:"صندوق الأفكار", ideaNewWord:"جديدة", ideaNone:"ما في أفكار لسا.", ideaAdopt:"اعتمدها", ideaMarkSeen:"شفتها", ideaReplyPh:"رد قصير أو شكر (بيوصل للموظف)…", ideaDelConfirm:"بدك تمسح هالفكرة؟",
+  chatTitle:"الرسائل", chatMgr:"الإدارة", chatPh:"اكتب رسالة…", chatSend:"إرسال", chatEmpty:"ما في رسائل لسا — ابدأ المحادثة.", chatNone:"ما في محادثات لسا. اختار موظف لتبعتله.", chatPick:"ابعت رسالة لموظف", chatBack:"رجوع", chatYou:"إنت", ideaTitle:"عندك فكرة؟", ideaSub:"أي شي بيسهّل الشغل أو بيحسّن المحل — خبّر المدير. الأفكار الحلوة بتنعتمد وبتنشكر.", ideaBtn:"ابعت فكرة", ideaPh:"اكتب فكرتك بكم سطر…", ideaSend:"ابعتها للمدير", ideaSent:"يسلمو! وصلت فكرتك.", ideaCat_shelves:"الرفوف", ideaCat_customers:"الزباين", ideaCat_team:"الفريق والشغل", ideaCat_other:"غير هيك", ideaStNew:"انبعتت", ideaStSeen:"انشافت", ideaStAdopted:"انعتمدت — يعطيك العافية!", ideaStRewarded:"أفضل فكرة الربع!", ideaRewardTitle:"أفضل فكرة بالربع بتربح مكافأة!", ideaRewardText:"كل فكرة معتمدة بتنشكر. وأفضل فكرة انطبقت ونجحت بكل ربع بتربح يوم إجازة أو يوم إضافي مدفوع.", ideaStWorked:"نجحت!", ideaWorkedBtn:"نجحت", ideaBest:"أفضل فكرة الربع", ideaBoardTitle:"لوحة الشرف — أفكار نجحت", ideaExTitle:"مش عارف شو تكتب؟ دوس على مثال وعدّل عليه:", ideaMgrReply:"المدير", ideaBoxTitle:"صندوق الأفكار", ideaNewWord:"جديدة", ideaNone:"ما في أفكار لسا.", ideaAdopt:"اعتمدها", ideaMarkSeen:"شفتها", ideaReplyPh:"رد قصير أو شكر (بيوصل للموظف)…", ideaDelConfirm:"بدك تمسح هالفكرة؟",
   omar:"قشقوان الحاج عمر", omarSub:"فحص يومي — إلزامي قبل ما تقدر ترسل", omarQ:"هل قشقوان الحاج عمر موجود على الرف هلق؟", omarYes:"موجود", omarNo:"مش موجود", omarPhoto:"صوّر قشقوان الحاج عمر على الرف", omarPhotoEmpty:"صوّر مكانه الفاضي على الرف", omarLive:"لازم الصورة تنصوّر مباشرة بالكاميرا، مش من الجاليري.", omarNotePh:"قديش ضايل / من إمتى / شو قلت للزباين؟", omarNeedStatus:"جاوب على سؤال قشقوان الحاج عمر أول.", omarNeedPhoto:"صوّر صورة مباشرة لفحص قشقوان الحاج عمر.", omarNeedNote:"اكتب ملاحظة قصيرة: ليش قشقوان الحاج عمر مش موجود؟", omarM:"بضاعة الحاج عمر", omarMQ:"هل بضاعة الحاج عمر اللي بقسمك موجودة على الرف هلق؟", omarMNote:"شو الناقص؟ اكتب أي منتج مش موجود", omarMPhoto:"صوّر بضاعة الحاج عمر على الرف", omarMPhotoEmpty:"صوّر مكان الناقص على الرف", omarMNeedAll:"جاوب عن كل منتج من بضاعة الحاج عمر أول.", omarMNeedNote:"اكتب أي منتجات من الحاج عمر مش موجودة.",
   mgrNotePh:"اكتب شو لازم يصلحوا أو يكملوا عليه — بتظهرلهم بالهاندأوفر الجاية…", mgrNoteLbl:"ملاحظة للفريق", mnTitle:"ملاحظة من المدير", mnSub:"على هاندأوفرك", mnGotIt:"تمام، رح صلّحها",
   saveNote:"حفظ الملاحظة",
@@ -2958,6 +2971,7 @@ function ensureSubs(){
   var mgr = isManagerUser(), mode = S.appMode, dash = S.view === "dashboard";
   startSub("voice", subscribeVoice);
   if(S.currentUser.role !== "kitchen") startSub("ideas", subscribeSuggestions);
+  if(S.currentUser.role !== "kitchen") startSub("chats", subscribeChats);
   if(isManagerUser() && mode === "accounts") startSub("userPrivate", subscribeUserPrivate);
   if(mode === "handover"){
     startSub("sessions", subscribeOpenHandoverSessions);
@@ -5074,6 +5088,124 @@ function subscribeSuggestions(){
     if(S.ideaModal && S.ideaModal.mgr) renderIdeaModal(); else if(!S.ideaModal) ideasRerender();
     ideaBtnUpdate();
   }, function(){ S.suggestionsLoaded = true; subRetry("ideas"); });
+}
+
+/* ================= CHAT: manager <-> employee (Dec 2026) =================
+   One thread per employee: chats/{uid} (summary + unread counters) and chats/{uid}/messages.
+   Only the manager starts a thread; the employee sees just their own thread and can reply. */
+function chatUid(){ return S.currentUser && S.currentUser.id; }
+function subscribeChats(){
+  if(!S.db || !S.currentUser) return;
+  var mgr = isManagerUser();
+  var ref = mgr ? S.db.collection("chats") : S.db.doc("chats/"+chatUid());
+  ref.onSnapshot(function(snap){
+    if(mgr) S.chats = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data() || {}); });
+    else S.chatMine = snap.exists ? Object.assign({id:snap.id}, snap.data() || {}) : null;
+    chatBtnUpdate();
+    if(S.chatModal) renderChatModal();
+  }, function(){ subRetry("chats"); });
+}
+function chatUnreadTotal(){
+  if(isManagerUser()) return (S.chats || []).reduce(function(a, c){ return a + (c.unreadManager || 0); }, 0);
+  return (S.chatMine && S.chatMine.unreadStaff) || 0;
+}
+function chatBtnUpdate(){
+  var show = !!(S.currentUser && S.db && !isViewerUser() && S.currentUser.role !== "kitchen" && S.currentUser.approved !== false && (isManagerUser() || S.chatMine));
+  var b = document.getElementById("chatHdrBtn");
+  if(!show){ if(b) b.remove(); return; }
+  if(!b){
+    b = document.createElement("button"); b.type = "button"; b.id = "chatHdrBtn"; b.className = "idea-hdr"; b.textContent = "💬";
+    b.onclick = function(){ openChat(isManagerUser() ? null : chatUid()); };
+    var slot = document.getElementById("hdrVoiceSlot") || document.querySelector(".header-controls");
+    if(!slot) return; slot.insertBefore(b, slot.firstChild);
+  }
+  b.setAttribute("aria-label", t("chatTitle"));
+  var n = chatUnreadTotal();
+  if(n) b.setAttribute("data-n", n); else b.removeAttribute("data-n");
+  if(n && !b.classList.contains("pulse")) b.classList.add("pulse"); else if(!n) b.classList.remove("pulse");
+}
+function openChat(uid){
+  S.chatModal = {uid: uid || null, text: ""};
+  S.chatMsgs = [];
+  if(S.chatUnsub){ S.chatUnsub(); S.chatUnsub = null; }
+  if(uid) chatListen(uid);
+  renderChatModal();
+}
+function closeChat(){
+  if(S.chatUnsub){ S.chatUnsub(); S.chatUnsub = null; }
+  S.chatModal = null; document.getElementById("modalHost").innerHTML = "";
+}
+function chatListen(uid){
+  S.chatUnsub = S.db.collection("chats/"+uid+"/messages").orderBy("createdAt","asc").limitToLast(150).onSnapshot(function(snap){
+    S.chatMsgs = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data() || {}); });
+    if(S.chatModal && S.chatModal.uid === uid){ chatMarkRead(uid); renderChatModal(true); }
+  }, function(){ toast(t("connError")); });
+}
+function chatMarkRead(uid){
+  var mgr = isManagerUser(), key = mgr ? "unreadManager" : "unreadStaff";
+  var th = mgr ? (S.chats || []).filter(function(c){ return c.id === uid; })[0] : S.chatMine;
+  if(th && th[key]){ var u = {}; u[key] = 0; S.db.doc("chats/"+uid).update(u).catch(function(){}); }
+}
+function chatPeerName(uid){
+  if(!isManagerUser()) return t("chatMgr");
+  var u = (S.users || []).filter(function(x){ return x.id === uid; })[0];
+  return u ? (u.fullName || u.username || uid) : uid;
+}
+function chatTime(iso){ try{ var d = new Date(iso), lc = S.lang === "ar" ? "ar-LB" : "en-GB"; return d.toLocaleTimeString(lc, {hour:"2-digit", minute:"2-digit"}) + " · " + d.toLocaleDateString(lc, {day:"numeric", month:"short"}); }catch(e){ return ""; } }
+function renderChatModal(keepInput){
+  var host = document.getElementById("modalHost"), m = S.chatModal;
+  if(!m){ host.innerHTML = ""; return; }
+  var mgr = isManagerUser();
+  if(!m.uid){ // manager's list of people
+    var threads = {}; (S.chats || []).forEach(function(c){ threads[c.id] = c; });
+    var people = (S.users || []).filter(function(u){ return !u.disabled && u.approved !== false && u.role !== "manager" && u.role !== "admin" && u.role !== "viewer" && u.id; });
+    people.sort(function(a, b){
+      var ta = (threads[a.id] || {}).lastAt || "", tb = (threads[b.id] || {}).lastAt || "";
+      return ta === tb ? String(a.fullName || "").localeCompare(String(b.fullName || "")) : String(tb).localeCompare(String(ta));
+    });
+    host.innerHTML = '<div class="modal-overlay" id="chatOverlay"><div class="modal-sheet chat-sheet"><div class="modal-head"><h2>💬 '+esc(t("chatTitle"))+'</h2><button type="button" class="modal-close" id="chatClose">'+ICONS.close+'</button></div>' +
+      '<div class="chat-list">' + (people.length ? people.map(function(u){
+        var th = threads[u.id] || {}, n = th.unreadManager || 0;
+        return '<button type="button" class="chat-row'+(n ? " unread" : "")+'" data-chat-open="'+esc(u.id)+'"><span class="chat-av">'+esc((u.fullName || "?").trim().charAt(0))+'</span>' +
+          '<span class="chat-info"><b>'+esc(u.fullName || u.username || "")+'</b><small>'+esc(th.lastText ? ((th.lastFrom === "manager" ? t("chatYou")+": " : "") + th.lastText) : t("chatPick"))+'</small></span>' +
+          (n ? '<span class="chat-n">'+n+'</span>' : '') + '</button>';
+      }).join("") : '<p class="hint">'+esc(t("chatNone"))+'</p>') + '</div></div></div>';
+    document.getElementById("chatClose").onclick = closeChat;
+    document.getElementById("chatOverlay").onclick = function(e){ if(e.target.id === "chatOverlay") closeChat(); };
+    Array.prototype.forEach.call(host.querySelectorAll("[data-chat-open]"), function(b){ b.onclick = function(){ openChat(this.getAttribute("data-chat-open")); }; });
+    return;
+  }
+  var prev = document.getElementById("chatText"), keep = keepInput && prev ? prev.value : m.text;
+  m.text = keep || "";
+  var me = chatUid();
+  var msgs = (S.chatMsgs || []).map(function(x){
+    var mine = x.fromId === me;
+    return '<div class="chat-msg '+(mine ? "mine" : "theirs")+'"><div class="chat-bub">'+esc(x.text)+'</div><small>'+esc(chatTime(x.createdAt))+'</small></div>';
+  }).join("");
+  host.innerHTML = '<div class="modal-overlay" id="chatOverlay"><div class="modal-sheet chat-sheet">' +
+    '<div class="modal-head">'+(mgr ? '<button type="button" class="link-btn" id="chatBack">‹ '+esc(t("chatBack"))+'</button>' : '')+'<h2>💬 '+esc(chatPeerName(m.uid))+'</h2><button type="button" class="modal-close" id="chatClose">'+ICONS.close+'</button></div>' +
+    '<div class="chat-msgs" id="chatMsgs">'+(msgs || '<p class="hint">'+esc(t("chatEmpty"))+'</p>')+'</div>' +
+    '<div class="chat-compose"><textarea id="chatText" rows="2" maxlength="1000" placeholder="'+esc(t("chatPh"))+'">'+esc(m.text)+'</textarea><button type="button" class="btn btn-primary" id="chatSend">'+esc(t("chatSend"))+'</button></div></div></div>';
+  var box = document.getElementById("chatMsgs"); box.scrollTop = box.scrollHeight;
+  var ta = document.getElementById("chatText"); ta.oninput = function(){ m.text = this.value; };
+  if(!keepInput) ta.focus();
+  document.getElementById("chatClose").onclick = closeChat;
+  document.getElementById("chatOverlay").onclick = function(e){ if(e.target.id === "chatOverlay") closeChat(); };
+  var back = document.getElementById("chatBack"); if(back) back.onclick = function(){ openChat(null); };
+  document.getElementById("chatSend").onclick = function(){ chatSend(this); };
+}
+function chatSend(btn){
+  var m = S.chatModal, u = S.currentUser; if(!m || !m.uid || !u) return;
+  var txt = (m.text || "").trim(); if(!txt) return;
+  var mgr = isManagerUser(), now = new Date().toISOString(), FV = firebase.firestore.FieldValue;
+  var thread = S.db.doc("chats/"+m.uid), msg = thread.collection("messages").doc();
+  var b = S.db.batch();
+  b.set(msg, {text: txt, fromId: u.id, fromName: u.fullName || u.username || "", fromRole: mgr ? "manager" : "staff", createdAt: now});
+  if(mgr) b.set(thread, {uid: m.uid, name: chatPeerName(m.uid), started: true, lastText: txt.slice(0, 120), lastAt: now, lastFrom: "manager", unreadStaff: FV.increment(1)}, {merge: true});
+  else b.update(thread, {lastText: txt.slice(0, 120), lastAt: now, lastFrom: "staff", unreadManager: FV.increment(1)});
+  btn.disabled = true;
+  b.commit().then(function(){ m.text = ""; btn.disabled = false; var ta = document.getElementById("chatText"); if(ta){ ta.value = ""; ta.focus(); } })
+   .catch(function(){ btn.disabled = false; toast(t("connError")); });
 }
 /* Header button (next to the mic) so the idea box is reachable from every screen, not only the dashboards. */
 function ideaBtnUpdate(){
@@ -7858,7 +7990,7 @@ function voiceAudLabel(aud, person){
   return c ? (S.lang === "ar" ? c.ar : c.en) : aud;
 }
 function renderVoiceUi(){
-  try{ ideaBtnUpdate(); }catch(e){}
+  try{ ideaBtnUpdate(); chatBtnUpdate(); }catch(e){}
   var fab = document.getElementById("voiceFab");
   var show = !!(S.currentUser && S.db && !isViewerUser());
   var mgr = isManagerUser(), n = mgr ? 0 : voiceUnheard().length;
