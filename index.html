@@ -1581,6 +1581,8 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
 .idea-board{margin-top:14px; padding-top:12px; border-top:1px solid var(--line);} .idea-board-i{margin-top:8px; padding:8px 10px; border-radius:12px; background:var(--paper-2);}
 .idea-board-i .idea-text{margin:4px 0 2px;} .idea-by{font-size:12.5px; color:var(--ink-soft);} .idea-q{font-size:11.5px; color:var(--ink-soft); font-weight:700;}
 .idea-chip.worked{background:color-mix(in srgb,var(--green) 16%,var(--surface)); color:var(--green);}
+
+.stat-row .stat{min-width:0;} .stat-row .stat b{font-size:clamp(15px,4.7vw,21px); overflow-wrap:anywhere; line-height:1.2;}
 </style>
 </head>
 <body>
@@ -1596,7 +1598,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v79</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v80</span>
       </div>
     </div>
     <div class="header-controls">
@@ -9621,7 +9623,7 @@ function render(){
     applyBrand("shoppies");   // attendance is Shoppies' own: show it in Shoppies red
     if(isAttendanceOwner()) renderAttendance(); else { S.appMode = "handover"; render(); }
   } else if(S.appMode === "delivery"){
-    applyBrand("");
+    applyBrand("shoppies");   // delivery is Shoppies' own: show it in Shoppies red like the other sections
     if(isManagerUser() || isViewerUser()) renderDelivery(); else { S.appMode = "handover"; render(); }
   } else if(S.appMode === "merch"){
     applyBrand(S.view === "dashboard" ? (S.merchFilters.company || S.merchForm.company) : S.merchForm.company);
