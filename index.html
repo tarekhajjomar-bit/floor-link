@@ -1610,7 +1610,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v82</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v83</span>
       </div>
     </div>
     <div class="header-controls">
@@ -3178,6 +3178,7 @@ function freshMerchForm(){
     date: now.toISOString().slice(0,10),
     time: now.toTimeString().slice(0,5),
     display:{status:"", notes:"", photos:[]},
+    omar:{status:"", notes:"", photos:[]},
     hasOrder:false,
     orderItems:[],
     orderEditIdx: -1,
@@ -4473,6 +4474,7 @@ function shotQuality(canvas){
 }
 function camAdd(target, file){
   if(target === "merch") uploadMerchPhoto(file);
+  else if(target === "momar") uploadMerchOmar(file);
   else if(target.indexOf("pull:") === 0) uploadPullPhoto(target.slice(5), file);
   else if(target.indexOf("orderItem:") === 0) uploadOrderItemPhoto(parseInt(target.slice(10),10), file);
   else uploadPhoto(target, file);
@@ -4566,12 +4568,13 @@ document.addEventListener("click", function(e){
   if(CAM_BYPASS || !e.target.closest) return;
   var lab = e.target.closest(".photo-add");
   if(!lab) return;
-  var input = lab.querySelector("input[data-photo-add], input#mPhotoAdd");
+  var input = lab.querySelector("input[data-photo-add], input#mPhotoAdd, input#mOmarAdd");
   if(!input) return;
   if(input.getAttribute("data-zone")) S.shelfZone = input.getAttribute("data-zone");
   e.preventDefault(); e.stopPropagation();
   var target, title;
   if(input.id === "mPhotoAdd"){ target = "merch"; title = t("displayTitle"); }
+  else if(input.id === "mOmarAdd"){ target = "momar"; title = t("omar"); }
   else {
     target = input.getAttribute("data-photo-add");
     title = target === SHELF_TARGET ? deptLabel(S.shelfZone) : target.indexOf("reqOut:") === 0 ? t(target.slice(7)) :
@@ -5558,6 +5561,42 @@ function wireDashboard(){
 
 /* ================= MERCHANDISER MODULE ================= */
 
+/* Al-Hajj Omar kashkaval check for merchandisers: only the departments that carry our own
+   products (Food, Food 2) — Non-Food, Chocolate etc. don't stock them, so no question there. */
+var OMAR_MERCH_DEPTS = ["food","food2"];
+function merchOmarNeeded(){
+  var u = S.currentUser;
+  return !!(u && u.role === "merchandiser" && OMAR_MERCH_DEPTS.indexOf(u.department) >= 0);
+}
+function merchOmarProblem(f){
+  if(!merchOmarNeeded()) return "";
+  if(!f.omar) return "omarNeedStatus";
+  if(!f.omar.status) return "omarNeedStatus";
+  if(!f.omar.photos.some(function(p){ return p.id; })) return "omarNeedPhoto";
+  if(f.omar.status === "issue" && !(f.omar.notes || "").trim()) return "omarNeedNote";
+  return "";
+}
+function uploadMerchOmar(file){
+  if(!S.assets) return;
+  var item = {url:URL.createObjectURL(file), id:null, pending:true, _file:file};
+  S.merchForm.omar.photos.push(item);
+  startPhotoUpload(item, renderMerchForm);
+}
+function merchOmarBlock(f){
+  var c = f.omar, thumbs = "";
+  c.photos.forEach(function(p, i){
+    thumbs += '<div class="photo-thumb'+(p.pending?" up":"")+'"><img src="'+esc(p.url)+'" alt="" data-img-zoom="'+esc(p.url)+'">' +
+      (p.failed ? '<button class="retry" type="button" data-momar-retry="'+i+'" aria-label="retry">↻</button>' : '') +
+      '<button class="rm" type="button" data-momar-rm="'+i+'">'+ICONS.close+'</button></div>';
+  });
+  var add = S.canWriteAssets ? '<label class="photo-add omar-add">'+ICONS.camera+'<input type="file" accept="image/*" capture="environment" id="mOmarAdd"></label>' : '<p class="hint">'+t("photoUnavailable")+'</p>';
+  return '<div class="omar-q">🧀 '+esc(t("omarQ"))+'</div>' +
+    '<div class="omar-btns"><button type="button" class="omar-btn yes'+(c.status === "ok" ? " sel" : "")+'" data-momar-status="ok">✅<span>'+esc(t("omarYes"))+'</span></button>' +
+    '<button type="button" class="omar-btn no'+(c.status === "issue" ? " sel" : "")+'" data-momar-status="issue">❌<span>'+esc(t("omarNo"))+'</span></button></div>' +
+    (c.status === "issue" ? '<div class="field"><textarea id="m_omarNotes" placeholder="'+esc(t("omarNotePh"))+'">'+esc(c.notes)+'</textarea></div>' : '') +
+    '<p class="omar-photo-h">📷 '+esc(c.status === "issue" ? t("omarPhotoEmpty") : t("omarPhoto"))+'</p>' +
+    '<div class="photo-row">'+thumbs+add+'</div><p class="hint">'+esc(t("omarLive"))+'</p>';
+}
 function uploadMerchPhoto(file){
   if(!S.assets) return;
   var item = {url:URL.createObjectURL(file), id:null, pending:true, _file:file};
@@ -5689,6 +5728,11 @@ function renderMerchForm(){
       '<div class="field" style="margin-top:10px;"><textarea placeholder="'+t("notesPh")+'" id="m_displayNotes">'+esc(f.display.notes)+'</textarea></div>' +
       photoSection +
     '</div>'});
+  if(merchOmarNeeded()){
+    if(!f.omar) f.omar = {status:"", notes:"", photos:[]};
+    mslides.push({key:"omar", ico:"omar", title:t("omar"), sub:t("omarSub"), lb:"omar", status:f.omar.status, just:S.justCat === "momar",
+      html:'<div class="card omar-card">' + merchOmarBlock(f) + '</div>'});
+  }
   mslides.push({key:"order", ico:"orderTitle", title:t("orderTitle"), sub:t("orderSub")+(f.hasOrder && f.orderItems.length ? " · "+f.orderItems.length+" "+t("itemsCountLabel") : ""), lb:"orderTitle",
     html:'<div class="card">' +
       '<label class="ack-row"><input type="checkbox" id="m_hasOrder"'+(f.hasOrder?" checked":"")+'><span>'+t("hasOrderLabel")+'</span></label>' +
@@ -5797,7 +5841,41 @@ function wireMerchForm(){
   if(scanItemBtn){
     scanItemBtn.onclick = function(){ openScanner("order"); };
   }
-  document.getElementById("merchForm").onsubmit = function(e){ e.preventDefault(); submitMerchVisit(); };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-momar-status]"), function(btn){
+    btn.onclick = function(){
+      var v = this.getAttribute("data-momar-status");
+      f.omar.status = (f.omar.status === v) ? "" : v;
+      S.justCat = "momar"; clearTimeout(S.justT); S.justT = setTimeout(function(){ S.justCat = null; }, 900);
+      renderMerchForm();
+    };
+  });
+  var mon = document.getElementById("m_omarNotes");
+  if(mon) mon.oninput = function(){ f.omar.notes = this.value; };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-momar-rm]"), function(btn){
+    btn.onclick = function(){ f.omar.photos.splice(parseInt(this.getAttribute("data-momar-rm"),10), 1); renderMerchForm(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-momar-retry]"), function(btn){
+    btn.onclick = function(e){
+      e.preventDefault(); e.stopPropagation();
+      var item = f.omar.photos[parseInt(this.getAttribute("data-momar-retry"),10)];
+      if(item && item.failed) startPhotoUpload(item, renderMerchForm);
+    };
+  });
+  var omInp = document.getElementById("mOmarAdd");
+  if(omInp) omInp.onchange = function(){
+    Array.prototype.slice.call(this.files || []).forEach(function(file){ uploadMerchOmar(file); });
+    this.value = "";
+  };
+  document.getElementById("merchForm").onsubmit = function(e){
+    e.preventDefault();
+    try{
+      if(merchOmarProblem(S.merchForm)){
+        var pi = (S.hsSlides || []).indexOf("omar");
+        if(pi >= 0 && pi !== S.hsStep) hsGo(pi, pi > S.hsStep ? 1 : -1);
+      }
+    }catch(err){}
+    submitMerchVisit();
+  };
 }
 
 function submitMerchVisit(){
@@ -5806,7 +5884,8 @@ function submitMerchVisit(){
     toast(t("merchReqError"));
     return;
   }
-  if(anyPhotoUploading(f.display.photos)){ toast(t("photosStillUploading")); return; }
+  if(anyPhotoUploading(f.display.photos) || (f.omar && anyPhotoUploading(f.omar.photos))){ toast(t("photosStillUploading")); return; }
+  if(merchOmarProblem(f)){ toast(t(merchOmarProblem(f))); return; }
   if(f.hasOrder){
     // Check "still uploading" FIRST. A photo that was just taken is pending
     // (no .id yet) for a few seconds — checking "needs a photo" first would
@@ -5846,6 +5925,7 @@ function submitMerchVisit(){
     submittedByUserId: S.currentUser ? S.currentUser.id : null,
     submittedByUsername: S.currentUser ? (S.currentUser.username || "") : null,
     display: {status: f.display.status, notes: f.display.notes.trim(), photos: photoIds},
+    omar: merchOmarNeeded() ? {status: f.omar.status, notes: (f.omar.notes || "").trim(), photos: f.omar.photos.filter(function(p){ return p.id; }).map(function(p){ return p.id; })} : null,
     hasOrder: !!f.hasOrder, orderItems: items,
     shortages: f.shortages.trim(),
     createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
@@ -5865,6 +5945,11 @@ function resolveMerchPhotoUrls(doc){
     var clone = Object.assign({}, doc.display);
     clone.photoUrls = (clone.photos || []).map(function(id){ return id; });
     doc.display = clone;
+  }
+  if(doc.omar){
+    var oc = Object.assign({}, doc.omar);
+    oc.photoUrls = (oc.photos || []).map(function(id){ return id; });
+    doc.omar = oc;
   }
   return Object.assign({}, doc);
 }
@@ -5954,6 +6039,11 @@ function merchLogCard(l){
   var body = "";
   if(open){
     body += '<div class="log-body">';
+    if(l.omar && l.omar.status){
+      body += '<div class="log-cat omar-log '+(l.omar.status === "ok" ? "ok" : "bad")+'"><div class="log-cat-head"><b>🧀 '+esc(t("omar"))+'</b><span class="omar-badge '+(l.omar.status === "ok" ? "ok" : "bad")+'">'+esc(t(l.omar.status === "ok" ? "omarYes" : "omarNo"))+'</span></div>' +
+        (l.omar.notes ? '<p class="log-note">'+esc(l.omar.notes)+'</p>' : '') +
+        ((l.omar.photoUrls || []).length ? '<div class="thumb-gallery">'+l.omar.photoUrls.map(function(u){ return '<img class="thumb-sm" src="'+esc(u)+'">'; }).join("")+'</div>' : '') + '</div>';
+    }
     body += '<div class="log-cat"><div class="log-cat-head"><b>'+t("displayTitle")+'</b>'+dBadge+'</div>' +
       '<p class="log-note">'+esc((l.display||{}).notes || "—")+'</p>' +
       '<div class="thumb-gallery">'+((l.display||{}).photoUrls||[]).map(function(u){ return '<img class="thumb-sm" src="'+esc(u)+'">'; }).join("")+'</div>' +
