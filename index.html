@@ -1626,7 +1626,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v89</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v90</span>
       </div>
     </div>
     <div class="header-controls">
@@ -4102,6 +4102,8 @@ function hsGo(i, dir){
   var body = slides[i].querySelector(".hs-body"); if(body) body.scrollTop = 0;
   hsFit();
 }
+/* In a two-phone handover the kashkaval proof belongs to the OUTGOING supervisor; the incoming one is never blocked by it. */
+function omarNeededHere(f){ return !(f.entryType === "handover" && myReqRole() === "in"); }
 function omarProblem(f){
   if(!f.omar.status) return "omarNeedStatus";
   if(!f.omar.photos.some(function(p){ return p.id; })) return "omarNeedPhoto";
@@ -4110,7 +4112,7 @@ function omarProblem(f){
 }
 function hsProblemSlide(f){
   var iso = f.entryType === "handover";
-  if(omarProblem(f)) return "omar";
+  if(omarNeededHere(f) && omarProblem(f)) return "omar";
   var groups = iso ? [["out", f.requiredPhotosOut, f.requiredNotesOut, HANDOVER_OUT_PHOTO_KEYS],["in", f.requiredPhotosIn, f.requiredNotesIn, HANDOVER_IN_PHOTO_KEYS]] : [["", f.requiredPhotos, f.requiredNotes, REQUIRED_PHOTO_KEYS]];
   for(var g=0; g<groups.length; g++){
     var G = groups[g];
@@ -4698,7 +4700,7 @@ function submitHandover(){
   var f = S.form;
   var needIncoming = f.entryType === "handover";
   var isHandover = needIncoming;
-  if(omarProblem(f)){ toast(t(omarProblem(f))); return; }
+  if(omarNeededHere(f) && omarProblem(f)){ toast(t(omarProblem(f))); return; }
   if(!f.outgoingName.trim() || (needIncoming && !f.incomingName.trim()) || !f.date){
     toast(needIncoming ? t("reqError") : t("reqErrorSolo"));
     return;
