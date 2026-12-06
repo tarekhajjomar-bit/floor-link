@@ -1593,6 +1593,8 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
 .omar-btn.no.sel{background:color-mix(in srgb,var(--red) 22%,var(--surface)); border-color:var(--red);}
 .omar-photo-h{margin:6px 0 8px; font-weight:700; font-size:15px;}
 .omar-add{width:96px; height:96px;}
+.omar-prod{margin-bottom:8px;} .omar-prod>b{display:block; font-size:16px; margin-bottom:6px;}
+.omar-btns.sm{margin-bottom:0;} .omar-btns.sm .omar-btn{flex-direction:row; justify-content:center; gap:8px; padding:9px 8px; font-size:20px; border-radius:12px;} .omar-btns.sm .omar-btn span{font-size:15px;}
 .omar-badge{font-size:12.5px; font-weight:700; padding:2px 10px; border-radius:999px;} .omar-badge.ok{background:color-mix(in srgb,var(--green) 18%,var(--surface)); color:var(--green);} .omar-badge.bad{background:var(--red); color:#fff;}
 .log-cat.omar-log.bad{border:1px solid var(--red); border-radius:12px; padding:8px 10px;}
 </style>
@@ -1610,7 +1612,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v83</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v84</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1804,7 +1806,7 @@ en:{
   viewDetails:"Details", hideDetails:"Hide",
   markReviewed:"Approve", reviewed:"Approved by manager",
   ideaTitle:"Got an idea?", ideaSub:"Something that would make the work easier or the shop better — tell the manager. Good ideas get adopted and thanked.", ideaBtn:"Send an idea", ideaPh:"Write your idea in a few lines…", ideaSend:"Send to the manager", ideaSent:"Thank you! Your idea was sent.", ideaCat_shelves:"Shelves", ideaCat_customers:"Customers", ideaCat_team:"Team & work", ideaCat_other:"Other", ideaStNew:"Sent", ideaStSeen:"Seen", ideaStAdopted:"Adopted — thank you!", ideaStRewarded:"Best idea of the quarter!", ideaRewardTitle:"Best idea of the quarter wins a reward!", ideaRewardText:"Every adopted idea gets a thank-you. The best idea that was put into action and worked each quarter wins 1 day off or 1 extra paid day.", ideaStWorked:"It worked!", ideaWorkedBtn:"It worked", ideaBest:"Best idea of the quarter", ideaBoardTitle:"Hall of fame — ideas that worked", ideaExTitle:"Not sure what to write? Tap an example to start from it:", ideaMgrReply:"Manager", ideaBoxTitle:"Ideas box", ideaNewWord:"new", ideaNone:"No ideas yet.", ideaAdopt:"Adopt", ideaMarkSeen:"Mark seen", ideaReplyPh:"Short reply or thanks (the employee will see it)…", ideaDelConfirm:"Delete this idea?",
-  omar:"Al-Hajj Omar Kashkaval", omarSub:"Daily check — required before you can submit", omarQ:"Is Al-Hajj Omar Kashkaval available on the shelf right now?", omarYes:"Available", omarNo:"Not available", omarPhoto:"Take a photo of the Al-Hajj Omar kashkaval on the shelf", omarPhotoEmpty:"Take a photo of the empty spot on the shelf", omarLive:"The photo must be taken live with the camera, not from the gallery.", omarNotePh:"How much is left / since when / what did you tell customers?", omarNeedStatus:"Answer the Al-Hajj Omar kashkaval question first.", omarNeedPhoto:"Take a live photo for the Al-Hajj Omar kashkaval check.", omarNeedNote:"Write a short note: why is the Al-Hajj Omar kashkaval not available?",
+  omar:"Al-Hajj Omar Kashkaval", omarSub:"Daily check — required before you can submit", omarQ:"Is Al-Hajj Omar Kashkaval available on the shelf right now?", omarYes:"Available", omarNo:"Not available", omarPhoto:"Take a photo of the Al-Hajj Omar kashkaval on the shelf", omarPhotoEmpty:"Take a photo of the empty spot on the shelf", omarLive:"The photo must be taken live with the camera, not from the gallery.", omarNotePh:"How much is left / since when / what did you tell customers?", omarNeedStatus:"Answer the Al-Hajj Omar kashkaval question first.", omarNeedPhoto:"Take a live photo for the Al-Hajj Omar kashkaval check.", omarNeedNote:"Write a short note: why is the Al-Hajj Omar kashkaval not available?", omarM:"Al-Hajj Omar products", omarMQ:"Are the Al-Hajj Omar products in your department on the shelf right now?", omarMNote:"What is missing? Write which products are not available", omarMPhoto:"Photograph the Al-Hajj Omar products on the shelf", omarMPhotoEmpty:"Photograph the empty spot on the shelf", omarMNeedAll:"Answer for every Al-Hajj Omar product first.", omarMNeedNote:"Write which Al-Hajj Omar products are missing.",
   mgrNotePh:"Write what to fix or keep doing — they'll see it on their next handover…", mgrNoteLbl:"Note for the team", mnTitle:"Note from the manager", mnSub:"On your handover", mnGotIt:"Got it — I'll sort it",
   saveNote:"Save note",
   photos:"Photos",
@@ -2205,7 +2207,7 @@ ar:{
   viewDetails:"التفاصيل", hideDetails:"إخفاء",
   markReviewed:"موافقة", reviewed:"تمت الموافقة من المدير",
   ideaTitle:"عندك فكرة؟", ideaSub:"أي شي بيسهّل الشغل أو بيحسّن المحل — خبّر المدير. الأفكار الحلوة بتنعتمد وبتنشكر.", ideaBtn:"ابعت فكرة", ideaPh:"اكتب فكرتك بكم سطر…", ideaSend:"ابعتها للمدير", ideaSent:"يسلمو! وصلت فكرتك.", ideaCat_shelves:"الرفوف", ideaCat_customers:"الزباين", ideaCat_team:"الفريق والشغل", ideaCat_other:"غير هيك", ideaStNew:"انبعتت", ideaStSeen:"انشافت", ideaStAdopted:"انعتمدت — يعطيك العافية!", ideaStRewarded:"أفضل فكرة الربع!", ideaRewardTitle:"أفضل فكرة بالربع بتربح مكافأة!", ideaRewardText:"كل فكرة معتمدة بتنشكر. وأفضل فكرة انطبقت ونجحت بكل ربع بتربح يوم إجازة أو يوم إضافي مدفوع.", ideaStWorked:"نجحت!", ideaWorkedBtn:"نجحت", ideaBest:"أفضل فكرة الربع", ideaBoardTitle:"لوحة الشرف — أفكار نجحت", ideaExTitle:"مش عارف شو تكتب؟ دوس على مثال وعدّل عليه:", ideaMgrReply:"المدير", ideaBoxTitle:"صندوق الأفكار", ideaNewWord:"جديدة", ideaNone:"ما في أفكار لسا.", ideaAdopt:"اعتمدها", ideaMarkSeen:"شفتها", ideaReplyPh:"رد قصير أو شكر (بيوصل للموظف)…", ideaDelConfirm:"بدك تمسح هالفكرة؟",
-  omar:"قشقوان الحاج عمر", omarSub:"فحص يومي — إلزامي قبل ما تقدر ترسل", omarQ:"هل قشقوان الحاج عمر موجود على الرف هلق؟", omarYes:"موجود", omarNo:"مش موجود", omarPhoto:"صوّر قشقوان الحاج عمر على الرف", omarPhotoEmpty:"صوّر مكانه الفاضي على الرف", omarLive:"لازم الصورة تنصوّر مباشرة بالكاميرا، مش من الجاليري.", omarNotePh:"قديش ضايل / من إمتى / شو قلت للزباين؟", omarNeedStatus:"جاوب على سؤال قشقوان الحاج عمر أول.", omarNeedPhoto:"صوّر صورة مباشرة لفحص قشقوان الحاج عمر.", omarNeedNote:"اكتب ملاحظة قصيرة: ليش قشقوان الحاج عمر مش موجود؟",
+  omar:"قشقوان الحاج عمر", omarSub:"فحص يومي — إلزامي قبل ما تقدر ترسل", omarQ:"هل قشقوان الحاج عمر موجود على الرف هلق؟", omarYes:"موجود", omarNo:"مش موجود", omarPhoto:"صوّر قشقوان الحاج عمر على الرف", omarPhotoEmpty:"صوّر مكانه الفاضي على الرف", omarLive:"لازم الصورة تنصوّر مباشرة بالكاميرا، مش من الجاليري.", omarNotePh:"قديش ضايل / من إمتى / شو قلت للزباين؟", omarNeedStatus:"جاوب على سؤال قشقوان الحاج عمر أول.", omarNeedPhoto:"صوّر صورة مباشرة لفحص قشقوان الحاج عمر.", omarNeedNote:"اكتب ملاحظة قصيرة: ليش قشقوان الحاج عمر مش موجود؟", omarM:"بضاعة الحاج عمر", omarMQ:"هل بضاعة الحاج عمر اللي بقسمك موجودة على الرف هلق؟", omarMNote:"شو الناقص؟ اكتب أي منتج مش موجود", omarMPhoto:"صوّر بضاعة الحاج عمر على الرف", omarMPhotoEmpty:"صوّر مكان الناقص على الرف", omarMNeedAll:"جاوب عن كل منتج من بضاعة الحاج عمر أول.", omarMNeedNote:"اكتب أي منتجات من الحاج عمر مش موجودة.",
   mgrNotePh:"اكتب شو لازم يصلحوا أو يكملوا عليه — بتظهرلهم بالهاندأوفر الجاية…", mgrNoteLbl:"ملاحظة للفريق", mnTitle:"ملاحظة من المدير", mnSub:"على هاندأوفرك", mnGotIt:"تمام، رح صلّحها",
   saveNote:"حفظ الملاحظة",
   photos:"الصور",
@@ -3178,7 +3180,7 @@ function freshMerchForm(){
     date: now.toISOString().slice(0,10),
     time: now.toTimeString().slice(0,5),
     display:{status:"", notes:"", photos:[]},
-    omar:{status:"", notes:"", photos:[]},
+    omar:{status:"", notes:"", photos:[], items:{}},
     hasOrder:false,
     orderItems:[],
     orderEditIdx: -1,
@@ -4574,7 +4576,7 @@ document.addEventListener("click", function(e){
   e.preventDefault(); e.stopPropagation();
   var target, title;
   if(input.id === "mPhotoAdd"){ target = "merch"; title = t("displayTitle"); }
-  else if(input.id === "mOmarAdd"){ target = "momar"; title = t("omar"); }
+  else if(input.id === "mOmarAdd"){ target = "momar"; title = t("omarM"); }
   else {
     target = input.getAttribute("data-photo-add");
     title = target === SHELF_TARGET ? deptLabel(S.shelfZone) : target.indexOf("reqOut:") === 0 ? t(target.slice(7)) :
@@ -5563,17 +5565,36 @@ function wireDashboard(){
 
 /* Al-Hajj Omar kashkaval check for merchandisers: only the departments that carry our own
    products (Food, Food 2) — Non-Food, Chocolate etc. don't stock them, so no question there. */
-var OMAR_MERCH_DEPTS = ["food","food2"];
-function merchOmarNeeded(){
+var OMAR_MERCH_PRODUCTS = {
+  food:  [{id:"jam", ar:"مربيات الحاج عمر", en:"Al-Hajj Omar jams"}],
+  food2: [{id:"blossom", ar:"ماء الزهر وماء الورد الحاج عمر", en:"Al-Hajj Omar orange blossom & rose water"},
+          {id:"olive_oil", ar:"زيت زيتون الحاج عمر", en:"Al-Hajj Omar olive oil"},
+          {id:"pickles", ar:"كبيس الحاج عمر", en:"Al-Hajj Omar pickles"}]
+};
+function merchOmarProducts(){
   var u = S.currentUser;
-  return !!(u && u.role === "merchandiser" && OMAR_MERCH_DEPTS.indexOf(u.department) >= 0);
+  return (u && u.role === "merchandiser" && OMAR_MERCH_PRODUCTS[u.department]) || [];
+}
+function merchOmarNeeded(){ return merchOmarProducts().length > 0; }
+function omarProdName(id){
+  var all = [].concat(OMAR_MERCH_PRODUCTS.food, OMAR_MERCH_PRODUCTS.food2);
+  for(var i=0;i<all.length;i++) if(all[i].id === id) return S.lang === "ar" ? all[i].ar : all[i].en;
+  return id;
+}
+// Overall status is derived from the per-product answers: any missing → "issue".
+function merchOmarSync(f){
+  if(!f.omar.items) f.omar.items = {};
+  var prods = merchOmarProducts(), any = false, all = true;
+  prods.forEach(function(pr){ var v = f.omar.items[pr.id]; if(!v) all = false; else if(v === "issue") any = true; });
+  f.omar.status = !prods.length || !all ? "" : (any ? "issue" : "ok");
 }
 function merchOmarProblem(f){
   if(!merchOmarNeeded()) return "";
-  if(!f.omar) return "omarNeedStatus";
-  if(!f.omar.status) return "omarNeedStatus";
+  if(!f.omar) return "omarMNeedAll";
+  merchOmarSync(f);
+  if(!f.omar.status) return "omarMNeedAll";
   if(!f.omar.photos.some(function(p){ return p.id; })) return "omarNeedPhoto";
-  if(f.omar.status === "issue" && !(f.omar.notes || "").trim()) return "omarNeedNote";
+  if(f.omar.status === "issue" && !(f.omar.notes || "").trim()) return "omarMNeedNote";
   return "";
 }
 function uploadMerchOmar(file){
@@ -5583,6 +5604,7 @@ function uploadMerchOmar(file){
   startPhotoUpload(item, renderMerchForm);
 }
 function merchOmarBlock(f){
+  merchOmarSync(f);
   var c = f.omar, thumbs = "";
   c.photos.forEach(function(p, i){
     thumbs += '<div class="photo-thumb'+(p.pending?" up":"")+'"><img src="'+esc(p.url)+'" alt="" data-img-zoom="'+esc(p.url)+'">' +
@@ -5590,11 +5612,15 @@ function merchOmarBlock(f){
       '<button class="rm" type="button" data-momar-rm="'+i+'">'+ICONS.close+'</button></div>';
   });
   var add = S.canWriteAssets ? '<label class="photo-add omar-add">'+ICONS.camera+'<input type="file" accept="image/*" capture="environment" id="mOmarAdd"></label>' : '<p class="hint">'+t("photoUnavailable")+'</p>';
-  return '<div class="omar-q">🧀 '+esc(t("omarQ"))+'</div>' +
-    '<div class="omar-btns"><button type="button" class="omar-btn yes'+(c.status === "ok" ? " sel" : "")+'" data-momar-status="ok">✅<span>'+esc(t("omarYes"))+'</span></button>' +
-    '<button type="button" class="omar-btn no'+(c.status === "issue" ? " sel" : "")+'" data-momar-status="issue">❌<span>'+esc(t("omarNo"))+'</span></button></div>' +
-    (c.status === "issue" ? '<div class="field"><textarea id="m_omarNotes" placeholder="'+esc(t("omarNotePh"))+'">'+esc(c.notes)+'</textarea></div>' : '') +
-    '<p class="omar-photo-h">📷 '+esc(c.status === "issue" ? t("omarPhotoEmpty") : t("omarPhoto"))+'</p>' +
+  var rows = merchOmarProducts().map(function(pr){
+    var v = c.items[pr.id] || "";
+    return '<div class="omar-prod"><b>'+esc(S.lang === "ar" ? pr.ar : pr.en)+'</b><div class="omar-btns sm">' +
+      '<button type="button" class="omar-btn yes'+(v === "ok" ? " sel" : "")+'" data-momar-item="'+pr.id+':ok">✅<span>'+esc(t("omarYes"))+'</span></button>' +
+      '<button type="button" class="omar-btn no'+(v === "issue" ? " sel" : "")+'" data-momar-item="'+pr.id+':issue">❌<span>'+esc(t("omarNo"))+'</span></button></div></div>';
+  }).join("");
+  return '<div class="omar-q">🧀 '+esc(t("omarMQ"))+'</div>' + rows +
+    (c.status === "issue" ? '<div class="field"><textarea id="m_omarNotes" placeholder="'+esc(t("omarMNote"))+'">'+esc(c.notes)+'</textarea></div>' : '') +
+    '<p class="omar-photo-h">📷 '+esc(c.status === "issue" ? t("omarMPhotoEmpty") : t("omarMPhoto"))+'</p>' +
     '<div class="photo-row">'+thumbs+add+'</div><p class="hint">'+esc(t("omarLive"))+'</p>';
 }
 function uploadMerchPhoto(file){
@@ -5729,8 +5755,9 @@ function renderMerchForm(){
       photoSection +
     '</div>'});
   if(merchOmarNeeded()){
-    if(!f.omar) f.omar = {status:"", notes:"", photos:[]};
-    mslides.push({key:"omar", ico:"omar", title:t("omar"), sub:t("omarSub"), lb:"omar", status:f.omar.status, just:S.justCat === "momar",
+    if(!f.omar) f.omar = {status:"", notes:"", photos:[], items:{}};
+    merchOmarSync(f);
+    mslides.push({key:"omar", ico:"omar", title:t("omarM"), sub:t("omarSub"), lb:"omarM", status:f.omar.status, just:S.justCat === "momar",
       html:'<div class="card omar-card">' + merchOmarBlock(f) + '</div>'});
   }
   mslides.push({key:"order", ico:"orderTitle", title:t("orderTitle"), sub:t("orderSub")+(f.hasOrder && f.orderItems.length ? " · "+f.orderItems.length+" "+t("itemsCountLabel") : ""), lb:"orderTitle",
@@ -5841,10 +5868,12 @@ function wireMerchForm(){
   if(scanItemBtn){
     scanItemBtn.onclick = function(){ openScanner("order"); };
   }
-  Array.prototype.forEach.call(document.querySelectorAll("[data-momar-status]"), function(btn){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-momar-item]"), function(btn){
     btn.onclick = function(){
-      var v = this.getAttribute("data-momar-status");
-      f.omar.status = (f.omar.status === v) ? "" : v;
+      var pv = this.getAttribute("data-momar-item").split(":");
+      if(!f.omar.items) f.omar.items = {};
+      f.omar.items[pv[0]] = (f.omar.items[pv[0]] === pv[1]) ? "" : pv[1];
+      merchOmarSync(f);
       S.justCat = "momar"; clearTimeout(S.justT); S.justT = setTimeout(function(){ S.justCat = null; }, 900);
       renderMerchForm();
     };
@@ -5925,7 +5954,7 @@ function submitMerchVisit(){
     submittedByUserId: S.currentUser ? S.currentUser.id : null,
     submittedByUsername: S.currentUser ? (S.currentUser.username || "") : null,
     display: {status: f.display.status, notes: f.display.notes.trim(), photos: photoIds},
-    omar: merchOmarNeeded() ? {status: f.omar.status, notes: (f.omar.notes || "").trim(), photos: f.omar.photos.filter(function(p){ return p.id; }).map(function(p){ return p.id; })} : null,
+    omar: merchOmarNeeded() ? {status: f.omar.status, notes: (f.omar.notes || "").trim(), items: merchOmarProducts().map(function(pr){ return {id:pr.id, status:f.omar.items[pr.id]}; }), photos: f.omar.photos.filter(function(p){ return p.id; }).map(function(p){ return p.id; })} : null,
     hasOrder: !!f.hasOrder, orderItems: items,
     shortages: f.shortages.trim(),
     createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
@@ -6040,7 +6069,8 @@ function merchLogCard(l){
   if(open){
     body += '<div class="log-body">';
     if(l.omar && l.omar.status){
-      body += '<div class="log-cat omar-log '+(l.omar.status === "ok" ? "ok" : "bad")+'"><div class="log-cat-head"><b>🧀 '+esc(t("omar"))+'</b><span class="omar-badge '+(l.omar.status === "ok" ? "ok" : "bad")+'">'+esc(t(l.omar.status === "ok" ? "omarYes" : "omarNo"))+'</span></div>' +
+      body += '<div class="log-cat omar-log '+(l.omar.status === "ok" ? "ok" : "bad")+'"><div class="log-cat-head"><b>🧀 '+esc(t("omarM"))+'</b><span class="omar-badge '+(l.omar.status === "ok" ? "ok" : "bad")+'">'+esc(t(l.omar.status === "ok" ? "omarYes" : "omarNo"))+'</span></div>' +
+        (l.omar.items || []).map(function(it){ return '<p class="log-note">'+(it.status === "ok" ? "✅ " : "❌ ")+esc(omarProdName(it.id))+'</p>'; }).join("") +
         (l.omar.notes ? '<p class="log-note">'+esc(l.omar.notes)+'</p>' : '') +
         ((l.omar.photoUrls || []).length ? '<div class="thumb-gallery">'+l.omar.photoUrls.map(function(u){ return '<img class="thumb-sm" src="'+esc(u)+'">'; }).join("")+'</div>' : '') + '</div>';
     }
