@@ -94,6 +94,7 @@ async function checkNewHandovers() {
     if (type === "handover" && d.incomingName) body += ` ← ${d.incomingName}`;
     body += ` · ${branchName(d.company)}`;
     if (d.time) body += ` · ${d.time}`;
+    if (d.omar && d.omar.status === "issue") body += "\n🧀 أشقوان الحاج عمر مش موجود!" + (d.omar.notes ? " — " + d.omar.notes : "");
     if (d.pending && d.pending.urgent) body += "\n🚨 في شي مستعجل";
     else if (d.status === "issues") body += "\n⚠️ في مشاكل بالتسليم";
     await sendToTokens(managerTokens, title, body, { type: "handover", id: doc.id });

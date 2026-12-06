@@ -260,7 +260,7 @@ service cloud.firestore {
                     && (
                          (request.auth.uid == resource.data.outgoingUserId &&
                           request.resource.data.draft.diff(resource.data.get('draft', {})).affectedKeys()
-                            .hasOnly(['requiredPhotosOut','requiredNotesOut','outgoingSig','ackOut','cash','inventory','cleanliness','pending','staffNotes','closingCheck','date','time']))
+                            .hasOnly(['requiredPhotosOut','requiredNotesOut','outgoingSig','ackOut','omar','cash','inventory','cleanliness','pending','staffNotes','closingCheck','date','time']))
                          ||
                          (request.auth.uid == resource.data.incomingUserId &&
                           request.resource.data.draft.diff(resource.data.get('draft', {})).affectedKeys()

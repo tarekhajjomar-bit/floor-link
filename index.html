@@ -1583,6 +1583,18 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
 .idea-chip.worked{background:color-mix(in srgb,var(--green) 16%,var(--surface)); color:var(--green);}
 
 .stat-row .stat{min-width:0;} .stat-row .stat b{font-size:clamp(15px,4.7vw,21px); overflow-wrap:anywhere; line-height:1.2;}
+
+.omar-card{border:2px solid color-mix(in srgb,#f0b429 60%,var(--line));}
+.omar-q{font-size:21px; font-weight:700; line-height:1.35; margin:2px 0 14px;}
+.omar-btns{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;}
+.omar-btn{display:flex; flex-direction:column; align-items:center; gap:6px; padding:22px 8px; border-radius:18px; border:2px solid var(--line); background:var(--surface); color:inherit; font:inherit; font-size:34px; line-height:1; cursor:pointer;}
+.omar-btn span{font-size:17px; font-weight:700;}
+.omar-btn.yes.sel{background:color-mix(in srgb,var(--green) 22%,var(--surface)); border-color:var(--green);}
+.omar-btn.no.sel{background:color-mix(in srgb,var(--red) 22%,var(--surface)); border-color:var(--red);}
+.omar-photo-h{margin:6px 0 8px; font-weight:700; font-size:15px;}
+.omar-add{width:96px; height:96px;}
+.omar-badge{font-size:12.5px; font-weight:700; padding:2px 10px; border-radius:999px;} .omar-badge.ok{background:color-mix(in srgb,var(--green) 18%,var(--surface)); color:var(--green);} .omar-badge.bad{background:var(--red); color:#fff;}
+.log-cat.omar-log.bad{border:1px solid var(--red); border-radius:12px; padding:8px 10px;}
 </style>
 </head>
 <body>
@@ -1598,7 +1610,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v80</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v81</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1792,6 +1804,7 @@ en:{
   viewDetails:"Details", hideDetails:"Hide",
   markReviewed:"Approve", reviewed:"Approved by manager",
   ideaTitle:"Got an idea?", ideaSub:"Something that would make the work easier or the shop better — tell the manager. Good ideas get adopted and thanked.", ideaBtn:"Send an idea", ideaPh:"Write your idea in a few lines…", ideaSend:"Send to the manager", ideaSent:"Thank you! Your idea was sent.", ideaCat_shelves:"Shelves", ideaCat_customers:"Customers", ideaCat_team:"Team & work", ideaCat_other:"Other", ideaStNew:"Sent", ideaStSeen:"Seen", ideaStAdopted:"Adopted — thank you!", ideaStRewarded:"Best idea of the quarter!", ideaRewardTitle:"Best idea of the quarter wins a reward!", ideaRewardText:"Every adopted idea gets a thank-you. The best idea that was put into action and worked each quarter wins 1 day off or 1 extra paid day.", ideaStWorked:"It worked!", ideaWorkedBtn:"It worked", ideaBest:"Best idea of the quarter", ideaBoardTitle:"Hall of fame — ideas that worked", ideaExTitle:"Not sure what to write? Tap an example to start from it:", ideaMgrReply:"Manager", ideaBoxTitle:"Ideas box", ideaNewWord:"new", ideaNone:"No ideas yet.", ideaAdopt:"Adopt", ideaMarkSeen:"Mark seen", ideaReplyPh:"Short reply or thanks (the employee will see it)…", ideaDelConfirm:"Delete this idea?",
+  omar:"Al-Hajj Omar Kashkaval", omarSub:"Daily check — required before you can submit", omarQ:"Is Al-Hajj Omar Kashkaval available on the shelf right now?", omarYes:"Available", omarNo:"Not available", omarPhoto:"Take a photo of the Al-Hajj Omar kashkaval on the shelf", omarPhotoEmpty:"Take a photo of the empty spot on the shelf", omarLive:"The photo must be taken live with the camera, not from the gallery.", omarNotePh:"How much is left / since when / what did you tell customers?", omarNeedStatus:"Answer the Al-Hajj Omar kashkaval question first.", omarNeedPhoto:"Take a live photo for the Al-Hajj Omar kashkaval check.", omarNeedNote:"Write a short note: why is the Al-Hajj Omar kashkaval not available?",
   mgrNotePh:"Write what to fix or keep doing — they'll see it on their next handover…", mgrNoteLbl:"Note for the team", mnTitle:"Note from the manager", mnSub:"On your handover", mnGotIt:"Got it — I'll sort it",
   saveNote:"Save note",
   photos:"Photos",
@@ -2192,6 +2205,7 @@ ar:{
   viewDetails:"التفاصيل", hideDetails:"إخفاء",
   markReviewed:"موافقة", reviewed:"تمت الموافقة من المدير",
   ideaTitle:"عندك فكرة؟", ideaSub:"أي شي بيسهّل الشغل أو بيحسّن المحل — خبّر المدير. الأفكار الحلوة بتنعتمد وبتنشكر.", ideaBtn:"ابعت فكرة", ideaPh:"اكتب فكرتك بكم سطر…", ideaSend:"ابعتها للمدير", ideaSent:"يسلمو! وصلت فكرتك.", ideaCat_shelves:"الرفوف", ideaCat_customers:"الزباين", ideaCat_team:"الفريق والشغل", ideaCat_other:"غير هيك", ideaStNew:"انبعتت", ideaStSeen:"انشافت", ideaStAdopted:"انعتمدت — يعطيك العافية!", ideaStRewarded:"أفضل فكرة الربع!", ideaRewardTitle:"أفضل فكرة بالربع بتربح مكافأة!", ideaRewardText:"كل فكرة معتمدة بتنشكر. وأفضل فكرة انطبقت ونجحت بكل ربع بتربح يوم إجازة أو يوم إضافي مدفوع.", ideaStWorked:"نجحت!", ideaWorkedBtn:"نجحت", ideaBest:"أفضل فكرة الربع", ideaBoardTitle:"لوحة الشرف — أفكار نجحت", ideaExTitle:"مش عارف شو تكتب؟ دوس على مثال وعدّل عليه:", ideaMgrReply:"المدير", ideaBoxTitle:"صندوق الأفكار", ideaNewWord:"جديدة", ideaNone:"ما في أفكار لسا.", ideaAdopt:"اعتمدها", ideaMarkSeen:"شفتها", ideaReplyPh:"رد قصير أو شكر (بيوصل للموظف)…", ideaDelConfirm:"بدك تمسح هالفكرة؟",
+  omar:"أشقوان الحاج عمر", omarSub:"فحص يومي — إلزامي قبل ما تقدر ترسل", omarQ:"هل أشقوان الحاج عمر موجود على الرف هلق؟", omarYes:"موجود", omarNo:"مش موجود", omarPhoto:"صوّر أشقوان الحاج عمر على الرف", omarPhotoEmpty:"صوّر مكانه الفاضي على الرف", omarLive:"لازم الصورة تنصوّر مباشرة بالكاميرا، مش من الجاليري.", omarNotePh:"قديش ضايل / من إمتى / شو قلت للزباين؟", omarNeedStatus:"جاوب على سؤال أشقوان الحاج عمر أول.", omarNeedPhoto:"صوّر صورة مباشرة لفحص أشقوان الحاج عمر.", omarNeedNote:"اكتب ملاحظة قصيرة: ليش أشقوان الحاج عمر مش موجود؟",
   mgrNotePh:"اكتب شو لازم يصلحوا أو يكملوا عليه — بتظهرلهم بالهاندأوفر الجاية…", mgrNoteLbl:"ملاحظة للفريق", mnTitle:"ملاحظة من المدير", mnSub:"على هاندأوفرك", mnGotIt:"تمام، رح صلّحها",
   saveNote:"حفظ الملاحظة",
   photos:"الصور",
@@ -2546,7 +2560,7 @@ var HANDOVER_IN_NOTE_KEYS = ["chicken","cheese"];
    firestore.rules); the client-side gating below (isMyReqRole, sigBlock's
    editable check, etc.) is what keeps the UI honest about it, not the only
    thing stopping a tampered client. */
-var DRAFT_OUT_ONLY_KEYS = ["requiredPhotosOut","requiredNotesOut","outgoingSig","ackOut"];
+var DRAFT_OUT_ONLY_KEYS = ["requiredPhotosOut","requiredNotesOut","outgoingSig","ackOut","omar"];
 var DRAFT_IN_ONLY_KEYS = ["requiredPhotosIn","requiredNotesIn","incomingSig","ackIn","counterCheck"];
 var DRAFT_SHARED_KEYS = ["cash","inventory","cleanliness","pending","staffNotes","closingCheck","date","time"];
 
@@ -2578,7 +2592,7 @@ function draftPhotoSetValue(obj, keys){
 function draftFieldValue(f, key){
   if(key === "requiredPhotosOut") return draftPhotoSetValue(f.requiredPhotosOut, HANDOVER_OUT_PHOTO_KEYS);
   if(key === "requiredPhotosIn") return draftPhotoSetValue(f.requiredPhotosIn, HANDOVER_IN_PHOTO_KEYS);
-  if(key === "cash" || key === "inventory" || key === "cleanliness"){
+  if(key === "cash" || key === "inventory" || key === "cleanliness" || key === "omar"){
     var c = f[key];
     return {status: c.status, notes: c.notes, photos: draftKeepPhotos(c.photos)};
   }
@@ -2668,6 +2682,7 @@ var Q_ICON = {
   shortagesTitle:['red','<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M12 9v4M12 16.5v.01"/>'],
   cash:['green','<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v.01M18 14.5v.01"/>'],
   inventory:['blue','<path d="M3 9l9-5 9 5v8l-9 5-9-5z"/><path d="M3 9l9 5 9-5M12 14v8"/><path d="M7.5 6.5l9 5"/>'],
+  omar:['yellow','<path d="M3 18l18-7V5L3 12z"/><path d="M3 12v6h18v-7"/><circle cx="14" cy="14" r="1"/><circle cx="8" cy="15.5" r=".9"/>'],
   cleanliness:['teal','<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4M5 17v3M3.5 18.5h3"/>'],
   shiftDetails:['purple','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
   pending:['orange','<path d="M6 3v18"/><path d="M6 4h11l-2 4 2 4H6"/>'],
@@ -2824,6 +2839,8 @@ function freshForm(){
     cash:{status:"", notes:"", photos:[]},
     inventory:{status:"", notes:"", photos:[]},
     cleanliness:{status:"", notes:"", photos:[]},
+    // Daily proof that Al-Hajj Omar kashkaval is on the shelf: status ok = available, issue = not available.
+    omar:{status:"", notes:"", photos:[]},
     pending:{notes:"", urgent:false},
     staffNotes:"",
     closingCheck:false,
@@ -3510,7 +3527,7 @@ function initNotificationsOnLogin(){
 }
 
 function computeStatus(f){
-  if(f.pending.urgent || f.cash.status === "issue" || f.inventory.status === "issue" || f.cleanliness.status === "issue"){
+  if(f.pending.urgent || f.cash.status === "issue" || f.inventory.status === "issue" || f.cleanliness.status === "issue" || f.omar.status === "issue"){
     return "issues";
   }
   var noteSetsToCheck = f.entryType === "handover" ?
@@ -3676,6 +3693,22 @@ function storyStripHtml(f){
     '<div class="story-bar"><i style="width:'+pct+'%"></i></div>' +
     '<p class="story-msg">'+esc(msg)+'</p></div>';
 }
+/* Big yes/no question + live camera photo: is Al-Hajj Omar kashkaval on the shelf right now? */
+function omarBlock(f){
+  var c = f.omar, thumbs = "";
+  c.photos.forEach(function(p, i){
+    thumbs += '<div class="photo-thumb'+(p.pending?" up":"")+'"><img src="'+esc(p.url)+'" alt="" data-img-zoom="'+esc(p.url)+'">' +
+      (p.failed ? '<button class="retry" type="button" data-photo-retry="omar|'+i+'" aria-label="retry">↻</button>' : '') +
+      '<button class="rm" type="button" data-photo-rm="omar:'+i+'">'+ICONS.close+'</button></div>';
+  });
+  var add = S.canWriteAssets ? '<label class="photo-add omar-add">'+ICONS.camera+'<input type="file" accept="image/*" capture="environment" data-photo-add="omar"></label>' : '<p class="hint">'+t("photoUnavailable")+'</p>';
+  return '<div class="omar-q">🧀 '+esc(t("omarQ"))+'</div>' +
+    '<div class="omar-btns"><button type="button" class="omar-btn yes'+(c.status === "ok" ? " sel" : "")+'" data-cat-status="omar:ok">✅<span>'+esc(t("omarYes"))+'</span></button>' +
+    '<button type="button" class="omar-btn no'+(c.status === "issue" ? " sel" : "")+'" data-cat-status="omar:issue">❌<span>'+esc(t("omarNo"))+'</span></button></div>' +
+    (c.status === "issue" ? '<div class="field"><textarea data-cat-notes="omar" placeholder="'+esc(t("omarNotePh"))+'">'+esc(c.notes)+'</textarea></div>' : '') +
+    '<p class="omar-photo-h">📷 '+esc(c.status === "issue" ? t("omarPhotoEmpty") : t("omarPhoto"))+'</p>' +
+    '<div class="photo-row">'+thumbs+add+'</div><p class="hint">'+esc(t("omarLive"))+'</p>';
+}
 function catBlock(key, titleKey, subKey, f){
   var cat = f[key];
   var okSel = cat.status === "ok" ? " sel" : "";
@@ -3782,6 +3815,7 @@ function renderForm(){
   document.body.classList.remove("hs-lock");
   ensureSubs();
   var f = S.form;
+  if(!f.omar) f.omar = {status:"", notes:"", photos:[]};   // drafts saved before the Al-Hajj Omar check existed
 
   // Dual-presence gate: a "handover" entry cannot be filled in until BOTH
   // the outgoing and incoming supervisor have confirmed, each from their
@@ -3863,6 +3897,9 @@ function renderForm(){
       (f.entryType === "handover" ?
         '<button type="button" class="link-btn" id="cancelHandoverBtn" style="margin-top:10px;">'+t("cancelHandoverBtn")+'</button>' : "") +
     '</div>'});
+
+  addSlide({key:"omar", ico:"omar", title:t("omar"), sub:t("omarSub"), lb:"omar", status:f.omar.status, just:S.justCat === "omar",
+    html:'<div class="card omar-card">' + omarBlock(f) + '</div>'});
 
   [["cash","cash","cashSub","storyCash"],["inventory","inventory","inventorySub","storyInv"],["cleanliness","cleanliness","cleanlinessSub","storyClean"]].forEach(function(c){
     addSlide({key:c[0], ico:c[0], title:t(c[1]), sub:t(c[2]), lb:c[3], status:f[c[0]].status, just:S.justCat === c[0],
@@ -4047,8 +4084,15 @@ function hsGo(i, dir){
   var body = slides[i].querySelector(".hs-body"); if(body) body.scrollTop = 0;
   hsFit();
 }
+function omarProblem(f){
+  if(!f.omar.status) return "omarNeedStatus";
+  if(!f.omar.photos.some(function(p){ return p.id; })) return "omarNeedPhoto";
+  if(f.omar.status === "issue" && !(f.omar.notes || "").trim()) return "omarNeedNote";
+  return "";
+}
 function hsProblemSlide(f){
   var iso = f.entryType === "handover";
+  if(omarProblem(f)) return "omar";
   var groups = iso ? [["out", f.requiredPhotosOut, f.requiredNotesOut, HANDOVER_OUT_PHOTO_KEYS],["in", f.requiredPhotosIn, f.requiredNotesIn, HANDOVER_IN_PHOTO_KEYS]] : [["", f.requiredPhotos, f.requiredNotes, REQUIRED_PHOTO_KEYS]];
   for(var g=0; g<groups.length; g++){
     var G = groups[g];
@@ -4574,7 +4618,7 @@ function saveFormDraft(){
   try{
     var f = S.form, keep = function(arr){ return (arr||[]).filter(function(p){ return p.id; }).map(function(p){ return {id:p.id, url:p.url, byName:p.byName||null, byUserId:p.byUserId||null, zone:p.zone||undefined}; }); };
     var d = JSON.parse(JSON.stringify(f, function(k, v){ return (k === "outgoingSig" || k === "incomingSig" || k === "submitting" || k === "_file") ? undefined : v; }));
-    ["cash","inventory","cleanliness"].forEach(function(c){ if(d[c]) d[c].photos = keep(f[c].photos); });
+    ["cash","inventory","cleanliness","omar"].forEach(function(c){ if(d[c]) d[c].photos = keep(f[c].photos); });
     d.requiredPhotos = {}; REQUIRED_PHOTO_KEYS.forEach(function(k){ d.requiredPhotos[k] = keep(f.requiredPhotos[k]); });
     d.requiredPhotosOut = {}; HANDOVER_OUT_PHOTO_KEYS.forEach(function(k){ d.requiredPhotosOut[k] = keep(f.requiredPhotosOut[k]); });
     d.requiredPhotosIn = {}; HANDOVER_IN_PHOTO_KEYS.forEach(function(k){ d.requiredPhotosIn[k] = keep(f.requiredPhotosIn[k]); });
@@ -4634,6 +4678,7 @@ function submitHandover(){
   var f = S.form;
   var needIncoming = f.entryType === "handover";
   var isHandover = needIncoming;
+  if(omarProblem(f)){ toast(t(omarProblem(f))); return; }
   if(!f.outgoingName.trim() || (needIncoming && !f.incomingName.trim()) || !f.date){
     toast(needIncoming ? t("reqError") : t("reqErrorSolo"));
     return;
@@ -4644,7 +4689,7 @@ function submitHandover(){
     toast(t("connError"));
     return;
   }
-  var allPhotos = [].concat(f.cash.photos, f.inventory.photos, f.cleanliness.photos);
+  var allPhotos = [].concat(f.omar.photos, f.cash.photos, f.inventory.photos, f.cleanliness.photos);
   var photoSets = isHandover ? [{label:t("reqPhotosOutgoingHead").replace("{name}", f.outgoingName), obj:f.requiredPhotosOut, keys:HANDOVER_OUT_PHOTO_KEYS}, {label:t("reqPhotosIncomingHead").replace("{name}", f.incomingName), obj:f.requiredPhotosIn, keys:HANDOVER_IN_PHOTO_KEYS}]
                               : [{label:"", obj:f.requiredPhotos, keys:REQUIRED_PHOTO_KEYS}];
   photoSets.forEach(function(s){ s.keys.forEach(function(k){ allPhotos = allPhotos.concat(s.obj[k]); }); });
@@ -4832,6 +4877,7 @@ function submitHandoverAfterSigs(f, isHandover){
       cash: {status: f.cash.status, notes: f.cash.notes.trim(), photos: photoIds("cash")},
       inventory: {status: f.inventory.status, notes: f.inventory.notes.trim(), photos: photoIds("inventory")},
       cleanliness: {status: f.cleanliness.status, notes: f.cleanliness.notes.trim(), photos: photoIds("cleanliness")},
+      omar: {status: f.omar.status, notes: f.omar.notes.trim(), photos: photoIds("omar")},
       pending: {notes: f.pending.notes.trim(), urgent: !!f.pending.urgent},
       staffNotes: f.staffNotes.trim(),
       closingCheck: f.entryType === "closing" ? !!f.closingCheck : false,
@@ -5238,6 +5284,11 @@ function logCard(l){
   var body = "";
   if(open){
     body += '<div class="log-body">';
+    if(l.omar && l.omar.status){
+      body += '<div class="log-cat omar-log '+(l.omar.status === "ok" ? "ok" : "bad")+'"><div class="log-cat-head"><b>🧀 '+esc(t("omar"))+'</b><span class="omar-badge '+(l.omar.status === "ok" ? "ok" : "bad")+'">'+esc(t(l.omar.status === "ok" ? "omarYes" : "omarNo"))+'</span></div>' +
+        (l.omar.notes ? '<p class="log-note">'+esc(l.omar.notes)+'</p>' : '') +
+        ((l.omar.photoUrls || []).length ? '<div class="thumb-gallery">'+l.omar.photoUrls.map(function(u){ return '<img class="thumb-sm" src="'+esc(u)+'">'; }).join("")+'</div>' : '') + '</div>';
+    }
     body += catLogBlock(t("cash"), l.cash);
     body += catLogBlock(t("inventory"), l.inventory);
     body += catLogBlock(t("cleanliness"), l.cleanliness);
@@ -9663,7 +9714,7 @@ document.getElementById("deptKitchenBtn").onclick = function(){ S.appMode = "kit
 document.getElementById("deptExpiryBtn").onclick = function(){ S.appMode = "expiry"; S.view = "form"; logActivity("view"); render(); playSectionTransition(); };
 
 function resolvePhotoUrls(doc){
-  ["cash","inventory","cleanliness"].forEach(function(k){
+  ["cash","inventory","cleanliness","omar"].forEach(function(k){
     if(doc[k]){
       var clone = Object.assign({}, doc[k]);
       clone.photoUrls = (clone.photos || []).map(function(id){ return id; });
