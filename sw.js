@@ -29,6 +29,10 @@ try {
     console.log("[sw] background push received:", payload);
     const n = payload.notification || {};
     const title = n.title || "Floor Link";
+    try {
+      const b = parseInt((payload.data || {}).badge, 10);
+      if (b > 0 && self.navigator && self.navigator.setAppBadge) self.navigator.setAppBadge(b);
+    } catch (e) {}
     self.registration.showNotification(title, {
       body: n.body || "",
       icon: NOTIF_ICON,
@@ -56,7 +60,7 @@ self.addEventListener("notificationclick", (event) => {
   );
 });
 
-const CACHE_NAME = "floorlink-shell-v86";
+const CACHE_NAME = "floorlink-shell-v87";
 const SHELL_FILES = [
   "./",
   "./index.html",

@@ -47,6 +47,40 @@ async function push(userIds, title, body, id) {
   return res.successCount;
 }
 
+// Number shown on the app icon: unread messages for an employee (their thread), or the sum over all threads for the manager.
+async function chatBadge(staffUid) {
+  try {
+    if (staffUid) { const t = await db.doc(`chats/${staffUid}`).get(); return (t.exists && t.data().unreadStaff) || 0; }
+    const all = await db.collection("chats").where("unreadManager", ">", 0).get();
+    return all.docs.reduce((a, x) => a + (x.data().unreadManager || 0), 0);
+  } catch (e) { return 0; }
+}
+const beirutHourNow = () => Number(new Date().toLocaleString("en-US", { timeZone: "Asia/Beirut", hour: "numeric", hour12: false })) % 24;
+
+// Re-push every 30 minutes (not 23:00–07:00 Beirut, for up to 24 h) until the employee opens the manager's message.
+exports.chatReminders = onSchedule("every 10 minutes", async () => {
+  const h = beirutHourNow();
+  if (h >= 23 || h < 7) return;
+  const snap = await db.collection("chats").where("unreadStaff", ">", 0).get();
+  const now = Date.now();
+  for (const doc of snap.docs) {
+    const d = doc.data();
+    if (d.lastFrom !== "manager") continue;
+    const last = new Date(d.lastAt || 0).getTime();
+    if (now - last < 30 * 60 * 1000 || now - last > 24 * 3600 * 1000) continue;
+    if (now - (d.lastRemindAt || 0) < 30 * 60 * 1000) continue;
+    const tokens = await tokensFor([doc.id]);
+    if (tokens.length) {
+      await admin.messaging().sendEachForMulticast({
+        notification: { title: "🔴 عندك رسالة من الإدارة لسا ما قريتها", body: String(d.lastText || "").slice(0, 140) },
+        data: { type: "chat", id: doc.id, badge: String(d.unreadStaff || 1) },
+        tokens,
+      });
+    }
+    await doc.ref.update({ lastRemindAt: now });
+  }
+});
+
 // Floor Link — manager <-> employee chat (Dec 2026): push the other side the moment a message is written.
 exports.chatNow = onDocumentCreated("chats/{uid}/messages/{id}", async (event) => {
   const d = event.data.data();
@@ -62,9 +96,10 @@ exports.chatNow = onDocumentCreated("chats/{uid}/messages/{id}", async (event) =
   if (!tokens.length) return;
   const title = d.fromRole === "manager" ? "💬 رسالة من الإدارة" : `💬 ${d.fromName || "موظف"}`;
   const body = String(d.text || "").slice(0, 140);
+  const badge = await chatBadge(d.fromRole === "manager" ? uid : null);
   const res = await admin.messaging().sendEachForMulticast({
     notification: { title, body },
-    data: { type: "chat", id: event.params.id },
+    data: { type: "chat", id: event.params.id, badge: String(badge) },
     tokens,
   });
   await Promise.all(res.responses.map((r, i) => {

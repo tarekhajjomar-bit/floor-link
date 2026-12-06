@@ -1625,7 +1625,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v86</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v87</span>
       </div>
     </div>
     <div class="header-controls">
@@ -5112,7 +5112,7 @@ function chatUnreadTotal(){
 function chatBtnUpdate(){
   var show = !!(S.currentUser && S.db && !isViewerUser() && S.currentUser.role !== "kitchen" && S.currentUser.approved !== false && (isManagerUser() || S.chatMine));
   var b = document.getElementById("chatHdrBtn");
-  if(!show){ if(b) b.remove(); return; }
+  if(!show){ if(b) b.remove(); if(!S.currentUser) chatAppBadge(0); return; }
   if(!b){
     b = document.createElement("button"); b.type = "button"; b.id = "chatHdrBtn"; b.className = "idea-hdr"; b.textContent = "💬";
     b.onclick = function(){ openChat(isManagerUser() ? null : chatUid()); };
@@ -5123,6 +5123,14 @@ function chatBtnUpdate(){
   var n = chatUnreadTotal();
   if(n) b.setAttribute("data-n", n); else b.removeAttribute("data-n");
   if(n && !b.classList.contains("pulse")) b.classList.add("pulse"); else if(!n) b.classList.remove("pulse");
+  chatAppBadge(n);
+}
+/* Number on the app icon (installed app: iPhone 16.4+ / Android), like WhatsApp. Cleared when everything is read. */
+function chatAppBadge(n){
+  try{
+    if(n > 0 && navigator.setAppBadge) navigator.setAppBadge(n);
+    else if(!n && navigator.clearAppBadge) navigator.clearAppBadge();
+  }catch(e){}
 }
 function openChat(uid){
   S.chatModal = {uid: uid || null, text: ""};
