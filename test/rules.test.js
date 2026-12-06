@@ -239,7 +239,7 @@ async function main() {
     await assertSucceeds(manager.doc("chats/employee-1/messages/m1").set({ text: "hello", fromId: "manager-1", fromRole: "manager" }));
     await assertSucceeds(employee.doc("chats/employee-1/messages/m1").get());
     await assertSucceeds(employee.doc("chats/employee-1/messages/m2").set({ text: "yes", fromId: "employee-1", fromRole: "staff" }));
-    await assertSucceeds(employee.doc("chats/employee-1").update({ lastText: "yes", unreadManager: 1, unreadStaff: 0 }));
+    await assertSucceeds(employee.doc("chats/employee-1").update({ lastText: "yes", unreadManager: 1, unreadStaff: 0, staffReadAt: "2026-12-06T10:00:00Z" }));
   });
   await check("other staff cannot read or write the thread; staff cannot impersonate the manager or edit other fields", async () => {
     await assertFails(otherEmployee.doc("chats/employee-1").get());

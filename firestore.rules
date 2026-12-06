@@ -182,7 +182,7 @@ service cloud.firestore {
       allow update: if isManager()
                     || (canWrite() && request.auth.uid == uid
                         && request.resource.data.diff(resource.data).affectedKeys()
-                             .hasOnly(['lastText', 'lastAt', 'lastFrom', 'unreadManager', 'unreadStaff']));
+                             .hasOnly(['lastText', 'lastAt', 'lastFrom', 'unreadManager', 'unreadStaff', 'staffReadAt', 'managerReadAt']));
       match /messages/{id} {
         allow read: if isManager() || (isStaff() && !isViewer() && request.auth.uid == uid);
         allow create: if request.resource.data.text is string
