@@ -6,7 +6,7 @@
 <title>Floor Link — Retail Operations</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Pacifico&family=El+Messiri:wght@600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -105,13 +105,11 @@ body{
 }
 [dir="rtl"] body{font-family:'Noto Naskh Arabic',system-ui,sans-serif;}
 /* Type (Dec 2026, chosen by the owner): Lalezar for titles, Noto Naskh Arabic for text —
-   no generic "AI" fonts. Omar keeps El Messiri, its own brand face. script-font is Shoppies' Pacifico wordmark. */
+   no generic "AI" fonts, for both companies. Only these two fonts are loaded. */
 .display-font{font-family:'Lalezar',system-ui,sans-serif; font-weight:400;}
 .display-font, .display-font *{font-synthesis:none;}
 [dir="rtl"] .display-font{font-family:'Lalezar',system-ui,sans-serif; font-weight:400;}
-:root[data-brand="omar"] .display-font{font-family:'El Messiri',system-ui,sans-serif; font-weight:700;}
-.script-font{font-family:'Pacifico',cursive; font-weight:400;}
-.serif-accent{font-family:'Instrument Serif',serif; font-style:italic;}
+.script-font{font-family:'Lalezar',system-ui,sans-serif; font-weight:400;}
 button,input,select,textarea{font-family:inherit; color:inherit;}
 h1,h2,h3,p{margin:0;}
 
@@ -1656,7 +1654,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v98</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v99</span>
       </div>
     </div>
     <div class="header-controls">
