@@ -1626,7 +1626,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v90</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v91</span>
       </div>
     </div>
     <div class="header-controls">
@@ -2031,7 +2031,7 @@ en:{
 
   scanBarcodeBtn:"Scan barcode", scannerTitle:"Scan product barcode",
   scannerHint:"Point the camera at a barcode.", scannerUnsupported:"Live barcode scanning isn't supported on this device/browser — enter the barcode manually instead.",
-  cameraDenied:"Camera access was denied or is unavailable — enter the barcode manually instead.",
+  cameraDenied:"Camera access was denied or is unavailable — enter the barcode manually instead.", camErrDenied:"The camera is blocked for this app. Open the phone Settings → Apps → (Chrome / Floor Link) → Permissions → Camera → Allow, then try again.", camErrBusy:"The camera is busy or locked by another app. Close other apps that use the camera (or restart the phone), then try again.", camErrNone:"No camera was found on this phone.", camErrOther:"The live camera could not start.", scanPhotoBtn:"📷 Take a photo of the barcode instead", scanRetryBtn:"Try the live camera again", scanPhotoFail:"Could not read a barcode from the photo — move closer, keep it sharp and well lit, or type it manually.",
   barcodeLabel:"Barcode", barcodeManualPh:"Enter barcode number",
   useManualEntry:"Enter manually instead",
   expiryProductName:"Product name", expiryProductPh:"Product name",
@@ -2432,7 +2432,7 @@ ar:{
 
   scanBarcodeBtn:"مسح باركود", scannerTitle:"مسح باركود المنتج",
   scannerHint:"وجّه الكاميرا نحو الباركود.", scannerUnsupported:"مسح الباركود المباشر مو مدعوم على هذا الجهاز/المتصفح — أدخل الباركود يدويًا.",
-  cameraDenied:"تم رفض صلاحية الكاميرا أو غير متوفرة — أدخل الباركود يدويًا.",
+  cameraDenied:"تم رفض صلاحية الكاميرا أو غير متوفرة — أدخل الباركود يدويًا.", camErrDenied:"الكاميرا مسكّرة عن التطبيق. افتح إعدادات التلفون ← التطبيقات ← (Chrome أو فلور لينك) ← الأذونات ← الكاميرا ← سماح، وبعدين جرّب مرة تانية.", camErrBusy:"الكاميرا مشغولة أو محجوزة من تطبيق تاني. سكّر أي تطبيق عم يستعمل الكاميرا (أو سكّر وشغّل التلفون) وجرّب مرة تانية.", camErrNone:"ما لقيت كاميرا بهالتلفون.", camErrOther:"الكاميرا المباشرة ما قدرت تشتغل.", scanPhotoBtn:"📷 صوّر الباركود بدالها", scanRetryBtn:"جرّب الكاميرا المباشرة مرة تانية", scanPhotoFail:"ما قدرت أقرا الباركود من الصورة — قرّب وخلّيه واضح ومضوي، أو دخّله يدوي.",
   barcodeLabel:"الباركود", barcodeManualPh:"أدخل رقم الباركود",
   useManualEntry:"أدخل يدويًا بدل هيك",
   expiryProductName:"اسم المنتج", expiryProductPh:"اسم المنتج",
@@ -8809,6 +8809,11 @@ function stopCameraScan(){
   }catch(e){}
 }
 
+function scanErrText(err){
+  var n = (err && (err.name || "")) + " " + String(err && err.message || err || "");
+  var k = /NotAllowed|Permission|denied/i.test(n) ? "camErrDenied" : /NotReadable|TrackStart|in use|busy|Could not start/i.test(n) ? "camErrBusy" : /NotFound|DevicesNotFound|no camera/i.test(n) ? "camErrNone" : "camErrOther";
+  return t(k) + (k === "camErrOther" && n.trim() ? " (" + n.trim().slice(0, 80) + ")" : "");
+}
 function startCameraScan(){
   if(typeof Html5Qrcode === "undefined"){
     S.scanTarget.stage = "unsupported";
@@ -8844,8 +8849,8 @@ function startCameraScan(){
       handleScannedBarcode(decodedText);
     },
     function(){ /* per-frame scan miss — ignore */ }
-  ).catch(function(){
-    if(S.scanTarget){ S.scanTarget.qr = null; S.scanTarget.stage = "denied"; renderScanner(); }
+  ).catch(function(err){
+    if(S.scanTarget){ S.scanTarget.qr = null; S.scanTarget.stage = "denied"; S.scanTarget.err = err; renderScanner(); }
   });
 }
 
@@ -8971,9 +8976,12 @@ function renderScanner(){
       '<div style="padding:14px;"><button type="button" class="btn btn-secondary" id="scanManualBtn">'+t("useManualEntry")+'</button></div>';
   } else if(stage === "unsupported" || stage === "denied"){
     html += '<div style="flex:1; display:flex; align-items:center; justify-content:center; padding:24px;">' +
-      '<p style="color:#fff; text-align:center; font-size:13.5px;">'+(stage==="unsupported"?t("scannerUnsupported"):t("cameraDenied"))+'</p>' +
+      '<p style="color:#fff; text-align:center; font-size:14px; line-height:1.6;">'+(stage==="unsupported"?t("scannerUnsupported"):esc(scanErrText(S.scanTarget.err)))+'</p>' +
     '</div>' +
-    '<div class="scanner-form"><button type="button" class="btn btn-primary" id="scanManualBtn2">'+t("useManualEntry")+'</button></div>';
+    '<div class="scanner-form">' +
+      '<label class="btn btn-primary" style="display:block; text-align:center; cursor:pointer;">'+t("scanPhotoBtn")+'<input type="file" accept="image/*" capture="environment" id="scanPhotoInput" style="display:none"></label>' +
+      '<button type="button" class="btn btn-secondary" id="scanRetryBtn" style="margin-top:8px;">'+t("scanRetryBtn")+'</button>' +
+      '<button type="button" class="btn btn-secondary" id="scanManualBtn2" style="margin-top:8px;">'+t("useManualEntry")+'</button></div>';
   } else if(stage === "manual"){
     html += '<div style="flex:1;"></div>' +
       '<div class="scanner-form">' +
@@ -9019,6 +9027,18 @@ function wireScanner(){
   if(stage === "unsupported" || stage === "denied"){
     var btn = document.getElementById("scanManualBtn2");
     if(btn) btn.onclick = function(){ S.scanTarget.stage = "manual"; renderScanner(); };
+    var rb = document.getElementById("scanRetryBtn");
+    if(rb) rb.onclick = function(){ S.scanTarget.stage = "camera"; S.scanTarget.err = null; renderScanner(); startCameraScan(); };
+    // The phone's own camera app works even when the live video stream can't start, so a photo of the barcode is the reliable fallback.
+    var pi = document.getElementById("scanPhotoInput");
+    if(pi) pi.onchange = function(){
+      var file = this.files && this.files[0]; this.value = "";
+      if(!file || typeof Html5Qrcode === "undefined") return;
+      var tmp = document.createElement("div"); tmp.id = "qrFileDiv"; tmp.style.display = "none"; document.body.appendChild(tmp);
+      var rd = new Html5Qrcode("qrFileDiv");
+      rd.scanFile(file, false).then(function(txt){ try{ rd.clear(); }catch(e){} tmp.remove(); handleScannedBarcode(txt); })
+        .catch(function(){ try{ rd.clear(); }catch(e){} tmp.remove(); toast(t("scanPhotoFail")); });
+    };
   }
   if(stage === "manual"){
     document.getElementById("manualBarcodeNextBtn").onclick = function(){
