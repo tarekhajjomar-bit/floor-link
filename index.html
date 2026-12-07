@@ -741,6 +741,7 @@ main{max-width:640px; margin:0 auto; padding:16px; padding-bottom:64px;}
   --ic-feedback:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 5h16v11H9l-5 4z%22/%3E%3Cpath d=%22M12 8.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 10.3l2-.3z%22/%3E%3C/svg%3E");
   --ic-attendance:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%228.5%22/%3E%3Cpath d=%22M12 7v5l3.2 2%22/%3E%3C/svg%3E");
   --ic-job:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223.5%22 y=%227%22 width=%2217%22 height=%2212.5%22 rx=%222%22/%3E%3Cpath d=%22M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7%22/%3E%3Cpath d=%22M3.5 12.5h17%22/%3E%3C/svg%3E");
+  --ic-chef:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 18v-7l14-6 4 5v8z%22/%3E%3Cpath d=%22M3 11h18%22/%3E%3Ccircle cx=%228%22 cy=%2214.5%22 r=%221%22/%3E%3Ccircle cx=%2215%22 cy=%2214%22 r=%221%22/%3E%3C/svg%3E");
   --ic-kitchen:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M7 11a4 4 0 1 1 2.2-7.3A4 4 0 0 1 17 5a3.5 3.5 0 0 1 0 6%22/%3E%3Cpath d=%22M7 11v8h10v-8%22/%3E%3Cpath d=%22M7 15h10%22/%3E%3C/svg%3E");
   --ic-more:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%226%22 cy=%2212%22 r=%221.3%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%221.3%22/%3E%3Ccircle cx=%2218%22 cy=%2212%22 r=%221.3%22/%3E%3C/svg%3E");
   --ic-mic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%229%22 y=%223%22 width=%226%22 height=%2211%22 rx=%223%22/%3E%3Cpath d=%22M5.5 11a6.5 6.5 0 0 0 13 0%22/%3E%3Cpath d=%22M12 17.5V21%22/%3E%3C/svg%3E");
@@ -848,7 +849,7 @@ body *{-webkit-tap-highlight-color:transparent;}
 #deptbar .fb-dot{margin-inline-start:auto;}
 #deptHandoverBtn{--ic:var(--ic-handover);} #deptMerchBtn{--ic:var(--ic-merch);} #deptAccountsBtn{--ic:var(--ic-users);}
 #deptExpiryBtn{--ic:var(--ic-expiry);} #deptDeliveryBtn{--ic:var(--ic-delivery);} #deptFeedbackBtn{--ic:var(--ic-feedback);}
-#deptAttendanceBtn{--ic:var(--ic-attendance);} #deptJobBtn{--ic:var(--ic-job);} #deptKitchenBtn{--ic:var(--ic-kitchen);}
+#deptAttendanceBtn{--ic:var(--ic-attendance);} #deptJobBtn{--ic:var(--ic-job);} #deptKitchenBtn{--ic:var(--ic-kitchen);} #deptChefBtn{--ic:var(--ic-chef);}
 
 /* Form / Dashboard switch: a real segmented control */
 #subtabbar{
@@ -1612,6 +1613,8 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
 .chat-seen{color:#4fc3f7; font-weight:700;} .chat-sent{opacity:.7;} .chat-tick{font-size:13px; opacity:.6;} .chat-tick.seen{color:#4fc3f7; opacity:1; font-weight:700;}
 .chat-compose{display:flex; gap:8px; align-items:flex-end; margin-top:8px;} .chat-compose textarea{flex:1; resize:none;} .chat-compose .btn{flex:none; width:auto; padding:10px 16px;}
 .chef-welcome{display:flex; flex-direction:column; gap:4px; padding:14px 16px; margin-bottom:12px; border-radius:16px; background:linear-gradient(135deg,var(--red-deep,#8e1d14),var(--red,#c9291b)); color:#fff; border:1.5px solid #f2c14e; box-shadow:0 4px 18px rgba(201,41,27,.25);} .chef-welcome small{font-size:13px; opacity:.9;} .chef-welcome b{font-size:22px;} .chef-welcome em{font-style:normal; font-size:12.5px; opacity:.9;} .chef-welcome p{margin:8px 0 0; font-size:14px; line-height:1.55; font-weight:500;} .chef-chips{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;} .chef-chips span{background:rgba(255,255,255,.2); padding:3px 10px; border-radius:99px; font-size:12.5px; font-weight:600;}
+.chef-hub-head{padding:14px 16px; margin-bottom:10px; border-radius:16px; background:linear-gradient(135deg,var(--red-deep,#8e1d14),var(--red,#c9291b)); color:#fff; border:1.5px solid #f2c14e;} .chef-hub-head b{font-size:19px;}
+.chef-hub-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:6px;} .chef-hub-stats>div{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 6px; text-align:center;} .chef-hub-stats b{display:block; font-size:22px;} .chef-hub-stats span{font-size:11.5px; color:var(--ink-soft);} .chef-hub-stats .warn b{color:var(--red,#c9291b);}
 </style>
 </head>
 <body>
@@ -1627,7 +1630,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v93</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v94</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1658,6 +1661,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
     <button class="tab-btn" id="deptAttendanceBtn" type="button" style="display:none;"></button>
     <button class="tab-btn" id="deptJobBtn" type="button" style="display:none;"></button>
     <button class="tab-btn" id="deptKitchenBtn" type="button" style="display:none;"></button>
+    <button class="tab-btn" id="deptChefBtn" type="button" style="display:none;"></button>
   </div>
 </div>
 <div class="tabbar" id="subtabbar" style="max-width:640px; margin:10px auto 0; padding-inline:16px;">
@@ -1821,7 +1825,7 @@ en:{
   viewDetails:"Details", hideDetails:"Hide",
   markReviewed:"Approve", reviewed:"Approved by manager",
   chatTitle:"Messages", chatMgr:"Management", chatPh:"Write a message…", chatSend:"Send", chatEmpty:"No messages yet — start the conversation.", chatNone:"No conversations yet. Pick someone to message.", chatPick:"Message an employee", chatBack:"Back", chatYou:"You", chatRead:"Read", chatSentLbl:"Sent", ideaTitle:"Got an idea?", ideaSub:"Something that would make the work easier or the shop better — tell the manager. Good ideas get adopted and thanked.", ideaBtn:"Send an idea", ideaPh:"Write your idea in a few lines…", ideaSend:"Send to the manager", ideaSent:"Thank you! Your idea was sent.", ideaCat_shelves:"Shelves", ideaCat_customers:"Customers", ideaCat_team:"Team & work", ideaCat_other:"Other", ideaStNew:"Sent", ideaStSeen:"Seen", ideaStAdopted:"Adopted — thank you!", ideaStRewarded:"Best idea of the quarter!", ideaRewardTitle:"Best idea of the quarter wins a reward!", ideaRewardText:"Every adopted idea gets a thank-you. The best idea that was put into action and worked each quarter wins 1 day off or 1 extra paid day.", ideaStWorked:"It worked!", ideaWorkedBtn:"It worked", ideaBest:"Best idea of the quarter", ideaBoardTitle:"Hall of fame — ideas that worked", ideaExTitle:"Not sure what to write? Tap an example to start from it:", ideaMgrReply:"Manager", ideaBoxTitle:"Ideas box", ideaNewWord:"new", ideaNone:"No ideas yet.", ideaAdopt:"Adopt", ideaMarkSeen:"Mark seen", ideaReplyPh:"Short reply or thanks (the employee will see it)…", ideaDelConfirm:"Delete this idea?",
-  omar:"Al-Hajj Omar Kashkaval", omarSub:"Daily check — required before you can submit", omarQ:"Is Al-Hajj Omar Kashkaval available on the shelf right now?", omarYes:"Available", omarNo:"Not available", omarPhoto:"Take a photo of the Al-Hajj Omar kashkaval on the shelf", omarPhotoEmpty:"Take a photo of the empty spot on the shelf", omarLive:"The photo must be taken live with the camera, not from the gallery.", omarNotePh:"How much is left / since when / what did you tell customers?", omarNeedStatus:"Answer the Al-Hajj Omar kashkaval question first.", omarNeedPhoto:"Take a live photo for the Al-Hajj Omar kashkaval check.", omarNeedNote:"Write a short note: why is the Al-Hajj Omar kashkaval not available?", chefLines:["The dairy & cheese fridge is the first thing a customer's eye lands on — and you decide how it looks.", "Your section is not just a fridge, it is the face of the shop.", "Customers judge a shop by how clean its fridge is, and yours is always in order.", "Management made you responsible for this section because they trust you.", "Every photo you take is proof of your work.", "A real chef cares about the small details, and you are one of them.", "A tidy fridge means customers who come back.", "You are management's eyes in this section.", "A new day, a fresh fridge, and you are the right person for it.", "Well-organised, fresh stock — that is your signature.", "Your tidy work lets the whole branch run with peace of mind.", "Dairy and cheese need a skilled hand, and you have it."], chefRole:"In charge of the Dairy & Cheese section", chefGm:"Good morning", chefGa:"Good afternoon", chefGe:"Good evening", chefStreak:"%d days in a row", chefMonth:"%d reports this month", chefThanks:"Well done, Chef {name} 👏", chefWelcome:"Welcome, Chef {name}", chefWelcomeSub:"Start with the morning receiving, then photograph the fridge when you finish.", recvTitle:"Morning receiving", recvSub:"Did today's delivery arrive correctly? Log any problem.", recvOkLbl:"All received correctly", recvIssueLbl:"There is a problem", recvNotePh:"What is the problem? (missing, damaged, wrong item, warm…)", recvNeedStatus:"Answer the morning receiving first.", recvNeedNote:"Write what the receiving problem is.", fridgeTitle:"Fridge photo", fridgeSub:"Photograph the fridge when you finish — required.", fridgeNeedPhoto:"Photograph the fridge before you submit.", omarM:"Al-Hajj Omar products", omarMQ:"Are the Al-Hajj Omar products in your department on the shelf right now?", omarMNote:"What is missing? Write which products are not available", omarMPhoto:"Photograph the Al-Hajj Omar products on the shelf", omarMPhotoEmpty:"Photograph the empty spot on the shelf", omarMNeedAll:"Answer for every Al-Hajj Omar product first.", omarMNeedNote:"Write which Al-Hajj Omar products are missing.",
+  omar:"Al-Hajj Omar Kashkaval", omarSub:"Daily check — required before you can submit", omarQ:"Is Al-Hajj Omar Kashkaval available on the shelf right now?", omarYes:"Available", omarNo:"Not available", omarPhoto:"Take a photo of the Al-Hajj Omar kashkaval on the shelf", omarPhotoEmpty:"Take a photo of the empty spot on the shelf", omarLive:"The photo must be taken live with the camera, not from the gallery.", omarNotePh:"How much is left / since when / what did you tell customers?", omarNeedStatus:"Answer the Al-Hajj Omar kashkaval question first.", omarNeedPhoto:"Take a live photo for the Al-Hajj Omar kashkaval check.", omarNeedNote:"Write a short note: why is the Al-Hajj Omar kashkaval not available?", chefLines:["The dairy & cheese fridge is the first thing a customer's eye lands on — and you decide how it looks.", "Your section is not just a fridge, it is the face of the shop.", "Customers judge a shop by how clean its fridge is, and yours is always in order.", "Management made you responsible for this section because they trust you.", "Every photo you take is proof of your work.", "A real chef cares about the small details, and you are one of them.", "A tidy fridge means customers who come back.", "You are management's eyes in this section.", "A new day, a fresh fridge, and you are the right person for it.", "Well-organised, fresh stock — that is your signature.", "Your tidy work lets the whole branch run with peace of mind.", "Dairy and cheese need a skilled hand, and you have it.", "Many customers decide what to buy from the first glance at the fridge — and that first glance is yours.", "Behind every cheese sold is the effort of many people, and you are the last and most important link.", "The right date in the right place is respect for the customer, and you give it.", "Not just anyone is handed this phone. You were chosen because you are different.", "Quality shows in the details: tidy, clean, fresh. You know that.", "The customer doesn't know your name, but they know your work from the fridge.", "Every morning you open the fridge, you open the reputation of the whole branch.", "Good work doesn't need an audience, but you photograph it and it shows.", "You are not an ordinary employee, you are responsible for a whole section.", "Being honest at receiving protects the shop from big losses, and you are the honest one.", "Logging a problem early saves the shop a lot.", "A section that runs right shows there is a real chef behind it.", "Knowing what is in the fridge and what is missing is professional work.", "Your work isn't always watched, but its result is seen on the shelf every day.", "Cheese takes patience and care, and you have both.", "Day after day, you are building a name for this section.", "The whole branch relies on you in this section, and you deserve that trust.", "We are proud of you, Chef. Keep going."], chefRole:"In charge of the Dairy & Cheese section", chefGm:"Good morning", chefGa:"Good afternoon", chefGe:"Good evening", chefStreak:"%d days in a row", chefMonth:"%d reports this month", chefThanks:"Well done, Chef {name} 👏", chefWelcome:"Welcome, Chef {name}", chefWelcomeSub:"Start with the morning receiving, then photograph the fridge when you finish.", recvTitle:"Morning receiving", recvSub:"Did today's delivery arrive correctly? Log any problem.", recvOkLbl:"All received correctly", recvIssueLbl:"There is a problem", recvNotePh:"What is the problem? (missing, damaged, wrong item, warm…)", recvNeedStatus:"Answer the morning receiving first.", recvNeedNote:"Write what the receiving problem is.", fridgeTitle:"Fridge photo", fridgeSub:"Photograph the fridge when you finish — required.", fridgeNeedPhoto:"Photograph the fridge before you submit.", omarM:"Al-Hajj Omar products", omarMQ:"Are the Al-Hajj Omar products in your department on the shelf right now?", omarMNote:"What is missing? Write which products are not available", omarMPhoto:"Photograph the Al-Hajj Omar products on the shelf", omarMPhotoEmpty:"Photograph the empty spot on the shelf", omarMNeedAll:"Answer for every Al-Hajj Omar product first.", omarMNeedNote:"Write which Al-Hajj Omar products are missing.",
   mgrNotePh:"Write what to fix or keep doing — they'll see it on their next handover…", mgrNoteLbl:"Note for the team", mnTitle:"Note from the manager", mnSub:"On your handover", mnGotIt:"Got it — I'll sort it",
   saveNote:"Save note",
   photos:"Photos",
@@ -2062,7 +2066,7 @@ en:{
   deptFeedbackLabel:"Feedback",
   deptAttendanceLabel:"Attendance",
   deptJobLabel:"Job Description",
-  deptKitchenLabel:"Kitchen",
+  deptKitchenLabel:"Kitchen", deptChefLabel:"Charcuterie", chefHubTitle:"Charcuterie — Dairy & Cheese", chefHubMonth:"Reports this month", chefHubIssues:"Receiving problems", chefHubLast:"Last report", chefHubNone:"No chef reports yet. They appear here once the chef files one.", chefHubDays:"Days with a report",
   kcTitle:"Shoppies Kitchen", kcSub:"Today's summary from Kitchen OS. Everything is done inside Kitchen OS.", kcOpen:"Open Kitchen OS",
   kcLoading:"Loading the kitchen…", kcRefresh:"Refresh", kcUpdated:"updated", kcProd:"Production today", kcQc:"Waiting for chef check",
   kcHeld:"Batches on hold", kcExp:"Expired / expiring", kcTemp:"Temperature out of limits", kcFaults:"Open faults", kcWaste:"Waste, 7 days",
@@ -2222,7 +2226,7 @@ ar:{
   viewDetails:"التفاصيل", hideDetails:"إخفاء",
   markReviewed:"موافقة", reviewed:"تمت الموافقة من المدير",
   chatTitle:"الرسائل", chatMgr:"الإدارة", chatPh:"اكتب رسالة…", chatSend:"إرسال", chatEmpty:"ما في رسائل لسا — ابدأ المحادثة.", chatNone:"ما في محادثات لسا. اختار موظف لتبعتله.", chatPick:"ابعت رسالة لموظف", chatBack:"رجوع", chatYou:"إنت", chatRead:"قرأها", chatSentLbl:"انبعتت", ideaTitle:"عندك فكرة؟", ideaSub:"أي شي بيسهّل الشغل أو بيحسّن المحل — خبّر المدير. الأفكار الحلوة بتنعتمد وبتنشكر.", ideaBtn:"ابعت فكرة", ideaPh:"اكتب فكرتك بكم سطر…", ideaSend:"ابعتها للمدير", ideaSent:"يسلمو! وصلت فكرتك.", ideaCat_shelves:"الرفوف", ideaCat_customers:"الزباين", ideaCat_team:"الفريق والشغل", ideaCat_other:"غير هيك", ideaStNew:"انبعتت", ideaStSeen:"انشافت", ideaStAdopted:"انعتمدت — يعطيك العافية!", ideaStRewarded:"أفضل فكرة الربع!", ideaRewardTitle:"أفضل فكرة بالربع بتربح مكافأة!", ideaRewardText:"كل فكرة معتمدة بتنشكر. وأفضل فكرة انطبقت ونجحت بكل ربع بتربح يوم إجازة أو يوم إضافي مدفوع.", ideaStWorked:"نجحت!", ideaWorkedBtn:"نجحت", ideaBest:"أفضل فكرة الربع", ideaBoardTitle:"لوحة الشرف — أفكار نجحت", ideaExTitle:"مش عارف شو تكتب؟ دوس على مثال وعدّل عليه:", ideaMgrReply:"المدير", ideaBoxTitle:"صندوق الأفكار", ideaNewWord:"جديدة", ideaNone:"ما في أفكار لسا.", ideaAdopt:"اعتمدها", ideaMarkSeen:"شفتها", ideaReplyPh:"رد قصير أو شكر (بيوصل للموظف)…", ideaDelConfirm:"بدك تمسح هالفكرة؟",
-  omar:"قشقوان الحاج عمر", omarSub:"فحص يومي — إلزامي قبل ما تقدر ترسل", omarQ:"هل قشقوان الحاج عمر موجود على الرف هلق؟", omarYes:"موجود", omarNo:"مش موجود", omarPhoto:"صوّر قشقوان الحاج عمر على الرف", omarPhotoEmpty:"صوّر مكانه الفاضي على الرف", omarLive:"لازم الصورة تنصوّر مباشرة بالكاميرا، مش من الجاليري.", omarNotePh:"قديش ضايل / من إمتى / شو قلت للزباين؟", omarNeedStatus:"جاوب على سؤال قشقوان الحاج عمر أول.", omarNeedPhoto:"صوّر صورة مباشرة لفحص قشقوان الحاج عمر.", omarNeedNote:"اكتب ملاحظة قصيرة: ليش قشقوان الحاج عمر مش موجود؟", chefLines:["براد الألبان والأجبان هو أول شي بتقع عليه عين الزبون، وإنت اللي بتخلّيه يبيّن.", "قسمك مش براد بس، هو واجهة المحل.", "الزبون بيحكم على المحل من نضافة براده، وبرادك دايماً مرتّب.", "الإدارة اختارتك مسؤول هالقسم لأنها بتثق فيك.", "كل صورة بتصوّرها هي شهادة على شغلك.", "الشيف الحقيقي بيهتم بالتفاصيل الصغيرة، وإنت منهن.", "براد مرتّب يعني زبون بيرجع.", "إنت عيون الإدارة بهالقسم.", "يوم جديد وبراد جديد، وإنت أهل له.", "بضاعة منظّمة وطازة، هيدا توقيعك.", "شغلك المرتّب هو اللي بيخلّي الفرع يشتغل مرتاح.", "الأجبان والألبان بدها إيد شاطرة، وإنت الشاطر."], chefRole:"مسؤول قسم الألبان والأجبان", chefGm:"صباح الخير", chefGa:"نهارك سعيد", chefGe:"مساء الخير", chefStreak:"%d أيام متتالية", chefMonth:"%d تقارير هالشهر", chefThanks:"تسلم إيدك شيف {name} 👏", chefWelcome:"أهلاً شيف {name}", chefWelcomeSub:"ابدأ بالاستلام الصبحي، ولما تخلّص صوّر البراد.", recvTitle:"استلام الصبح", recvSub:"البضاعة اللي إجت اليوم مستلمة مزبوط؟ سجّل أي مشكلة.", recvOkLbl:"كل شي مستلم مزبوط", recvIssueLbl:"في مشكلة", recvNotePh:"شو المشكلة؟ (ناقص، تالف، صنف غلط، مش بارد…)", recvNeedStatus:"جاوب عن استلام الصبح أول.", recvNeedNote:"اكتب شو مشكلة الاستلام.", fridgeTitle:"صورة البراد", fridgeSub:"صوّر البراد لما تخلّص — إلزامي.", fridgeNeedPhoto:"صوّر البراد قبل ما ترسل.", omarM:"بضاعة الحاج عمر", omarMQ:"هل بضاعة الحاج عمر اللي بقسمك موجودة على الرف هلق؟", omarMNote:"شو الناقص؟ اكتب أي منتج مش موجود", omarMPhoto:"صوّر بضاعة الحاج عمر على الرف", omarMPhotoEmpty:"صوّر مكان الناقص على الرف", omarMNeedAll:"جاوب عن كل منتج من بضاعة الحاج عمر أول.", omarMNeedNote:"اكتب أي منتجات من الحاج عمر مش موجودة.",
+  omar:"قشقوان الحاج عمر", omarSub:"فحص يومي — إلزامي قبل ما تقدر ترسل", omarQ:"هل قشقوان الحاج عمر موجود على الرف هلق؟", omarYes:"موجود", omarNo:"مش موجود", omarPhoto:"صوّر قشقوان الحاج عمر على الرف", omarPhotoEmpty:"صوّر مكانه الفاضي على الرف", omarLive:"لازم الصورة تنصوّر مباشرة بالكاميرا، مش من الجاليري.", omarNotePh:"قديش ضايل / من إمتى / شو قلت للزباين؟", omarNeedStatus:"جاوب على سؤال قشقوان الحاج عمر أول.", omarNeedPhoto:"صوّر صورة مباشرة لفحص قشقوان الحاج عمر.", omarNeedNote:"اكتب ملاحظة قصيرة: ليش قشقوان الحاج عمر مش موجود؟", chefLines:["براد الألبان والأجبان هو أول شي بتقع عليه عين الزبون، وإنت اللي بتخلّيه يبيّن.", "قسمك مش براد بس، هو واجهة المحل.", "الزبون بيحكم على المحل من نضافة براده، وبرادك دايماً مرتّب.", "الإدارة اختارتك مسؤول هالقسم لأنها بتثق فيك.", "كل صورة بتصوّرها هي شهادة على شغلك.", "الشيف الحقيقي بيهتم بالتفاصيل الصغيرة، وإنت منهن.", "براد مرتّب يعني زبون بيرجع.", "إنت عيون الإدارة بهالقسم.", "يوم جديد وبراد جديد، وإنت أهل له.", "بضاعة منظّمة وطازة، هيدا توقيعك.", "شغلك المرتّب هو اللي بيخلّي الفرع يشتغل مرتاح.", "الأجبان والألبان بدها إيد شاطرة، وإنت الشاطر.", "كتير زباين بيقرروا شو بيشتروا من أول نظرة على البراد، ونظرتهم الأولى عندك.", "ورا كل جبنة بتنباع في تعب ناس كتير، وإنت آخر حلقة بالسلسلة وأهمها.", "التاريخ الصح بالمكان الصح هو احترام للزبون، وإنت بتحترمه.", "مش أي حدا بيسلّموه التلفون هيدا. اختاروك لأنك مختلف.", "الجودة بتبيّن بالتفاصيل: مرتّب، نضيف، طازة. وإنت بتعرف هالشي.", "الزبون ما بيعرف اسمك، بس بيعرف شغلك من براده.", "كل صباح بتفتح البراد، بتفتح معه سمعة الفرع كله.", "الشغل المتقن ما بيحتاج مين يشوفه، بس إنت بتصوّره وبيبيّن.", "إنت مش موظف عادي، إنت مسؤول عن قسم كامل.", "الأمانة بالاستلام بتحمي المحل من خسارة كبيرة، وإنت الأمين.", "لما تسجّل مشكلة بكير، بتوفّر على المحل كتير.", "القسم اللي بيمشي مزبوط بيبيّن إنو وراه شيف حقيقي.", "بتعرف شو بالبراد وشو ناقص، وهاد هو الشغل الاحترافي.", "شغلك مش مشاهَد دايماً، بس نتيجته مشاهَدة كل يوم عالرف.", "الأجبان بتحتاج صبر وعناية، وإنت عندك الصبر والعناية.", "يوم بعد يوم، بتبني اسم لهالقسم.", "الفرع كله بيعتمد عليك بهالقسم، وإنت أهل للاعتماد.", "فخورين فيك شيف، كمّل."], chefRole:"مسؤول قسم الألبان والأجبان", chefGm:"صباح الخير", chefGa:"نهارك سعيد", chefGe:"مساء الخير", chefStreak:"%d أيام متتالية", chefMonth:"%d تقارير هالشهر", chefThanks:"تسلم إيدك شيف {name} 👏", chefWelcome:"أهلاً شيف {name}", chefWelcomeSub:"ابدأ بالاستلام الصبحي، ولما تخلّص صوّر البراد.", recvTitle:"استلام الصبح", recvSub:"البضاعة اللي إجت اليوم مستلمة مزبوط؟ سجّل أي مشكلة.", recvOkLbl:"كل شي مستلم مزبوط", recvIssueLbl:"في مشكلة", recvNotePh:"شو المشكلة؟ (ناقص، تالف، صنف غلط، مش بارد…)", recvNeedStatus:"جاوب عن استلام الصبح أول.", recvNeedNote:"اكتب شو مشكلة الاستلام.", fridgeTitle:"صورة البراد", fridgeSub:"صوّر البراد لما تخلّص — إلزامي.", fridgeNeedPhoto:"صوّر البراد قبل ما ترسل.", omarM:"بضاعة الحاج عمر", omarMQ:"هل بضاعة الحاج عمر اللي بقسمك موجودة على الرف هلق؟", omarMNote:"شو الناقص؟ اكتب أي منتج مش موجود", omarMPhoto:"صوّر بضاعة الحاج عمر على الرف", omarMPhotoEmpty:"صوّر مكان الناقص على الرف", omarMNeedAll:"جاوب عن كل منتج من بضاعة الحاج عمر أول.", omarMNeedNote:"اكتب أي منتجات من الحاج عمر مش موجودة.",
   mgrNotePh:"اكتب شو لازم يصلحوا أو يكملوا عليه — بتظهرلهم بالهاندأوفر الجاية…", mgrNoteLbl:"ملاحظة للفريق", mnTitle:"ملاحظة من المدير", mnSub:"على هاندأوفرك", mnGotIt:"تمام، رح صلّحها",
   saveNote:"حفظ الملاحظة",
   photos:"الصور",
@@ -2463,7 +2467,7 @@ ar:{
   deptFeedbackLabel:"الفيدباك",
   deptAttendanceLabel:"الحضور",
   deptJobLabel:"الوصف الوظيفي",
-  deptKitchenLabel:"المطبخ",
+  deptKitchenLabel:"المطبخ", deptChefLabel:"الشركتيه", chefHubTitle:"الشركتيه — ألبان وأجبان", chefHubMonth:"تقارير هالشهر", chefHubIssues:"مشاكل استلام", chefHubLast:"آخر تقرير", chefHubNone:"ما في تقارير من الشيف لسا. بتظهر هون أول ما يرفع أول تقرير.", chefHubDays:"أيام فيها تقرير",
   kcTitle:"مطبخ شوبيز", kcSub:"ملخص اليوم من Kitchen OS. الشغل كلو بيصير جوّا Kitchen OS.", kcOpen:"افتح Kitchen OS",
   kcLoading:"عم نحمّل المطبخ…", kcRefresh:"تحديث", kcUpdated:"آخر تحديث", kcProd:"إنتاج اليوم", kcQc:"بانتظار فحص الشيف",
   kcHeld:"دفعات محجوزة", kcExp:"منتهي / قريب ينتهي", kcTemp:"حرارة برّا الحدود", kcFaults:"أعطال مفتوحة", kcWaste:"هدر ٧ أيام",
@@ -3263,6 +3267,9 @@ function updateDeptSwitch(){
       kcBtn.classList.toggle("active", S.appMode === "kitchen");
     }
   } catch(e){ canKitchen = false; }
+  var canChef = isManagerUser() && !isViewerUser();
+  var chBtn = document.getElementById("deptChefBtn");
+  if(chBtn){ chBtn.style.display = canChef ? "" : "none"; chBtn.textContent = t("deptChefLabel"); chBtn.classList.toggle("active", S.appMode === "chef"); }
   jbBtn.style.display = canJob ? "" : "none";
   jbBtn.textContent = t("deptJobLabel");
   jbBtn.classList.toggle("active", S.appMode === "job");
@@ -3289,12 +3296,12 @@ function updateDeptSwitch(){
   m.classList.toggle("active", S.appMode === "merch");
   a.classList.toggle("active", S.appMode === "accounts");
   x.classList.toggle("active", S.appMode === "expiry");
-  var visibleCount = (canHandover?1:0)+(canMerch?1:0)+(canAccounts?1:0)+(canExpiry?1:0)+(canDelivery?1:0)+(canFeedback?1:0)+(canAttendance?1:0)+(canJob?1:0)+(canKitchen?1:0);
+  var visibleCount = (canHandover?1:0)+(canMerch?1:0)+(canAccounts?1:0)+(canExpiry?1:0)+(canDelivery?1:0)+(canFeedback?1:0)+(canAttendance?1:0)+(canJob?1:0)+(canKitchen?1:0)+(canChef?1:0);
   document.getElementById("deptbar").style.display = visibleCount > 1 ? "" : "none";
   var tf = document.getElementById("tabForm");
   var td = document.getElementById("tabDash");
   var sub = document.getElementById("subtabbar");
-  if(S.appMode === "accounts" || S.appMode === "delivery" || S.appMode === "feedback" || S.appMode === "attendance" || S.appMode === "job" || S.appMode === "kitchen" || isViewerUser()){
+  if(S.appMode === "accounts" || S.appMode === "delivery" || S.appMode === "feedback" || S.appMode === "attendance" || S.appMode === "job" || S.appMode === "kitchen" || S.appMode === "chef" || isViewerUser()){
     sub.style.display = "none";
   } else {
     sub.style.display = "";
@@ -5963,8 +5970,8 @@ function renderMerchForm(){
     mslides.push({key:"omar", ico:"omar", title:t("omarM"), sub:t("omarSub"), lb:"omarM", status:f.omar.status, just:S.justCat === "momar",
       html:'<div class="card omar-card">' + merchOmarBlock(f) + '</div>'});
   }
-  mslides.push({key:"display", ico:"displayTitle", title:merchChefNeeded() ? t("fridgeTitle") : t("displayTitle"), sub:merchChefNeeded() ? t("fridgeSub") : t("displaySub"), lb:merchChefNeeded() ? "fridgeTitle" : "displayTitle", status:f.display.status, just:S.justCat === "mdisplay",
-    html:'<div class="card">' +
+  mslides.push({key:"display", ico:"displayTitle", title:merchChefNeeded() ? t("fridgeTitle") : t("displayTitle"), sub:merchChefNeeded() ? t("fridgeSub") : t("displaySub"), lb:merchChefNeeded() ? "fridgeTitle" : "displayTitle", status:merchChefNeeded() ? (f.display.photos.length ? "ok" : "") : f.display.status, just:S.justCat === "mdisplay",
+    html:merchChefNeeded() ? '<div class="card">' + photoSection + '</div>' : '<div class="card">' +
       '<div class="chip-row">' +
         '<button type="button" class="chip chip-ok'+okSel+'" data-mdisplay-status="ok">'+t("statusOk")+'</button>' +
         '<button type="button" class="chip chip-issue'+issSel+'" data-mdisplay-status="issue">'+t("statusIssue")+'</button>' +
@@ -6007,7 +6014,8 @@ function wireMerchForm(){
   if(mCompanySel) mCompanySel.onchange = function(){ f.company = this.value; applyBrand(f.company); hsRefreshInfo(); };
   document.getElementById("m_date").onchange = function(){ f.date = this.value; hsRefreshInfo(); };
   document.getElementById("m_time").onchange = function(){ f.time = this.value; hsRefreshInfo(); };
-  document.getElementById("m_displayNotes").oninput = function(){ f.display.notes = this.value; };
+  var dnEl = document.getElementById("m_displayNotes");
+  if(dnEl) dnEl.oninput = function(){ f.display.notes = this.value; };
   document.getElementById("m_hasOrder").onchange = function(){ f.hasOrder = this.checked; renderMerchForm(); };
   var qsBtn = document.getElementById("openQuickShortageBtn");
   if(qsBtn) qsBtn.onclick = openQuickShortageModal;
@@ -6186,7 +6194,7 @@ function submitMerchVisit(){
     date: f.date, time: f.time,
     submittedByUserId: S.currentUser ? S.currentUser.id : null,
     submittedByUsername: S.currentUser ? (S.currentUser.username || "") : null,
-    display: {status: f.display.status, notes: f.display.notes.trim(), photos: photoIds},
+    display: {status: merchChefNeeded() ? "ok" : f.display.status, notes: f.display.notes.trim(), photos: photoIds},
     recv: merchChefNeeded() ? {status: f.recv.status, notes: (f.recv.notes || "").trim(), photos: f.recv.photos.filter(function(p){ return p.id; }).map(function(p){ return p.id; })} : null,
     omar: merchOmarNeeded() ? {status: f.omar.status, notes: (f.omar.notes || "").trim(), items: merchOmarProducts().map(function(pr){ return {id:pr.id, status:f.omar.items[pr.id]}; }), photos: f.omar.photos.filter(function(p){ return p.id; }).map(function(p){ return p.id; })} : null,
     hasOrder: !!f.hasOrder, orderItems: items,
@@ -6292,9 +6300,41 @@ function renderMerchDashboard(){
   wireMerchDashboard();
 }
 
+/* Manager-only "Charcuterie" section: the chef's own reports (morning receiving, fridge photo, orders) in one place, not mixed with the other merchandisers. */
+function chefLogs(){
+  return (S.merchLogs || []).filter(function(l){ return l.recv && l.recv.status; });
+}
+function renderChefHub(){
+  updateUserChip(); setActiveTab(); updateDeptSwitch();
+  var list = chefLogs(), ym = new Date().toISOString().slice(0, 7), days = {}, month = 0, issues = 0;
+  list.forEach(function(l){
+    if(l.date) days[l.date] = true;
+    if(l.date && l.date.slice(0, 7) === ym){ month++; if(l.recv.status === "issue") issues++; }
+  });
+  var last = list.length ? list[0] : null;
+  var html = '<div class="chef-hub-head"><b>🧀 '+esc(t("chefHubTitle"))+'</b></div>';
+  if(!S.db) html += '<div class="empty">'+esc(t("dbUnavailable"))+'</div>';
+  else if(!S.merchLogsLoaded) html += '<div class="empty">'+esc(t("loading"))+'</div>';
+  else {
+    html += '<div class="chef-hub-stats"><div><b>'+month+'</b><span>'+esc(t("chefHubMonth"))+'</span></div>' +
+      '<div class="'+(issues ? "warn" : "")+'"><b>'+issues+'</b><span>'+esc(t("chefHubIssues"))+'</span></div>' +
+      '<div><b>'+Object.keys(days).length+'</b><span>'+esc(t("chefHubDays"))+'</span></div></div>';
+    if(last) html += '<p class="hint" style="margin:6px 4px 10px;">'+esc(t("chefHubLast"))+': '+esc(last.merchName || "")+' · '+esc(fmtDate(last.date))+' · '+esc(last.time || "")+'</p>';
+    html += list.length ? list.map(merchLogCard).join("") : '<div class="empty">'+esc(t("chefHubNone"))+'</div>';
+  }
+  document.getElementById("main").innerHTML = html;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-delete-mlog]"), function(btn){
+    btn.onclick = function(){ requestDelete("merch_visits", this.getAttribute("data-delete-mlog")); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mtoggle]"), function(el){
+    el.onclick = function(){ var id = this.getAttribute("data-mtoggle"); S.merchExpanded[id] = !S.merchExpanded[id]; renderChefHub(); };
+  });
+}
+
 function merchLogCard(l){
   var open = !!S.merchExpanded[l.id];
   var dstatus = (l.display || {}).status;
+  if((l.recv && l.recv.status === "issue") || (l.omar && l.omar.status === "issue")) dstatus = "issue";
   var dBadge = dstatus === "issue" ? statusBadge("issues") : dstatus === "ok" ? statusBadge("approved") : "";
   var head = '<div class="log-head" data-mtoggle="'+l.id+'">' +
     '<div class="info">' +
@@ -10051,6 +10091,9 @@ function render(){
     applyBrand("");
     if(!canSeeJobDesc()){ S.appMode = "handover"; render(); }
     else if(S.currentUser.role === "merchandiser") renderMerchJobDesc(); else renderJobDesc();
+  } else if(S.appMode === "chef"){
+    applyBrand("shoppies");
+    if(isManagerUser()) renderChefHub(); else { S.appMode = "handover"; render(); }
   } else if(S.appMode === "kitchen"){
     applyBrand("shoppies");   // the kitchen is Shoppies' own
     if(S.kitchenAccess){ try { renderKitchen(); } catch(e){ S.appMode = "handover"; render(); } } else { S.appMode = "handover"; render(); }
@@ -10094,6 +10137,7 @@ document.getElementById("deptDeliveryBtn").onclick = function(){ S.appMode = "de
 document.getElementById("deptFeedbackBtn").onclick = function(){ S.appMode = "feedback"; render(); playSectionTransition(); };
 document.getElementById("deptAttendanceBtn").onclick = function(){ S.appMode = "attendance"; render(); playSectionTransition(); };
 document.getElementById("deptJobBtn").onclick = function(){ S.appMode = "job"; render(); playSectionTransition(); };
+document.getElementById("deptChefBtn").onclick = function(){ S.appMode = "chef"; render(); playSectionTransition(); };
 document.getElementById("deptKitchenBtn").onclick = function(){ S.appMode = "kitchen"; render(); playSectionTransition(); try { loadKitchenSummary(false); } catch(e){} };
 document.getElementById("deptExpiryBtn").onclick = function(){ S.appMode = "expiry"; S.view = "form"; logActivity("view"); render(); playSectionTransition(); };
 
@@ -10388,7 +10432,7 @@ boot();
 (function(){
   var MAX_TABS = 5;
   var ICON = {deptHandoverBtn:"handover", deptMerchBtn:"merch", deptAccountsBtn:"users", deptExpiryBtn:"expiry",
-    deptDeliveryBtn:"delivery", deptFeedbackBtn:"feedback", deptAttendanceBtn:"attendance", deptJobBtn:"job", deptKitchenBtn:"kitchen"};
+    deptDeliveryBtn:"delivery", deptFeedbackBtn:"feedback", deptAttendanceBtn:"attendance", deptJobBtn:"job", deptKitchenBtn:"kitchen", deptChefBtn:"chef"};
   var bar = document.getElementById("deptbar");
   var header = document.querySelector(".app-header");
   var controls = document.querySelector(".header-controls");
@@ -10400,8 +10444,8 @@ boot();
   controls.insertBefore(slot, controls.firstChild);
 
   var SHORT = {
-    en:{deptHandoverBtn:"Handover", deptMerchBtn:"Merch", deptAccountsBtn:"Accounts", deptExpiryBtn:"Expiry", deptDeliveryBtn:"Delivery", deptFeedbackBtn:"Feedback", deptAttendanceBtn:"Attendance", deptJobBtn:"My job", deptKitchenBtn:"Kitchen"},
-    ar:{deptHandoverBtn:"الوردية", deptMerchBtn:"المارشندايز", deptAccountsBtn:"الحسابات", deptExpiryBtn:"الصلاحية", deptDeliveryBtn:"الدليفري", deptFeedbackBtn:"الفيدباك", deptAttendanceBtn:"الحضور", deptJobBtn:"وظيفتي", deptKitchenBtn:"المطبخ"}
+    en:{deptHandoverBtn:"Handover", deptMerchBtn:"Merch", deptAccountsBtn:"Accounts", deptExpiryBtn:"Expiry", deptDeliveryBtn:"Delivery", deptFeedbackBtn:"Feedback", deptAttendanceBtn:"Attendance", deptJobBtn:"My job", deptKitchenBtn:"Kitchen", deptChefBtn:"Charcuterie"},
+    ar:{deptHandoverBtn:"الوردية", deptMerchBtn:"المارشندايز", deptAccountsBtn:"الحسابات", deptExpiryBtn:"الصلاحية", deptDeliveryBtn:"الدليفري", deptFeedbackBtn:"الفيدباك", deptAttendanceBtn:"الحضور", deptJobBtn:"وظيفتي", deptKitchenBtn:"المطبخ", deptChefBtn:"الشركتيه"}
   };
   function short(b){ return (SHORT[isAr() ? "ar" : "en"] || {})[b.id] || label(b); }
   function isAr(){ return document.documentElement.dir === "rtl"; }
@@ -10539,6 +10583,7 @@ boot();
     deptFeedbackBtn:'<svg viewBox="0 0 120 120"><path d="M16 24h72a8 8 0 0 1 8 8v40a8 8 0 0 1-8 8H50L30 98V80H16a8 8 0 0 1-8-8V32a8 8 0 0 1 8-8z"/><path d="M60 56l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/></svg>',
     deptAttendanceBtn:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="44"/><path d="M60 34v28l18 10"/></svg>',
     deptJobBtn:'<svg viewBox="0 0 120 120"><rect x="14" y="36" width="92" height="64" rx="10"/><path d="M44 36V24a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v12M14 64h92"/></svg>',
+    deptChefBtn:'<svg viewBox="0 0 120 120"><path d="M14 90V50l70-30 22 26v44z"/><path d="M14 52h92"/><circle cx="40" cy="72" r="5"/><circle cx="76" cy="68" r="5"/></svg>',
     deptKitchenBtn:'<svg viewBox="0 0 120 120"><path d="M34 70v32h52V70"/><path d="M30 72a20 20 0 1 1 6-38 22 22 0 0 1 44 0 20 20 0 1 1 10 38z"/></svg>'
   };
   var main = document.getElementById("main"); if(!main) return;
