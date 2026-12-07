@@ -72,8 +72,7 @@ exports.chatReminders = onSchedule("every 10 minutes", async () => {
     const tokens = await tokensFor([doc.id]);
     if (tokens.length) {
       await admin.messaging().sendEachForMulticast({
-        notification: { title: "🔴 عندك رسالة من الإدارة لسا ما قريتها", body: String(d.lastText || "").slice(0, 140) },
-        data: { type: "chat", id: doc.id, badge: String(d.unreadStaff || 1) },
+        data: { type: "chat", id: doc.id, badge: String(d.unreadStaff || 1), title: "🔴 عندك رسالة من الإدارة لسا ما قريتها", body: String(d.lastText || "").slice(0, 140) },
         tokens,
       });
     }
@@ -98,8 +97,8 @@ exports.chatNow = onDocumentCreated("chats/{uid}/messages/{id}", async (event) =
   const body = String(d.text || "").slice(0, 140);
   const badge = await chatBadge(d.fromRole === "manager" ? uid : null);
   const res = await admin.messaging().sendEachForMulticast({
-    notification: { title, body },
-    data: { type: "chat", id: event.params.id, badge: String(badge) },
+    // data-only on purpose: the service worker then always runs, shows the notification itself and sets the icon badge
+    data: { type: "chat", id: event.params.id, badge: String(badge), title, body },
     tokens,
   });
   await Promise.all(res.responses.map((r, i) => {
