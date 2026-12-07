@@ -1655,6 +1655,71 @@ html,body{overflow-x:clip;}
 .chef-tabs button{min-height:44px;}
 .section-title{letter-spacing:0;}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}}
+/* =====================================================================
+   v103 — iOS/Google-style presentation (Dec 2026). Presentation only:
+   grouped surfaces, large titles, flat header and tab bar, system type.
+   Brand tint still comes from --teal (Shoppies red / Omar charcoal).
+   ===================================================================== */
+:root{
+  --paper:#F2F2F7; --paper-2:#E5E5EA; --surface:#FFFFFF; --ink:#000; --ink-soft:#3C3C43; --ink-dim:#8A8A8E;
+  --line:#C6C6C8; --line-soft:#E5E5EA; --r-card:14px; --r-ctl:12px;
+  --shadow-card:none; --shadow-sm:none;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#000; --paper-2:#1C1C1E; --surface:#1C1C1E; --ink:#fff; --ink-soft:#EBEBF5; --ink-dim:#98989F; --line:#38383A; --line-soft:#2C2C2E;}}
+:root[data-theme="dark"]{--paper:#000; --paper-2:#1C1C1E; --surface:#1C1C1E; --ink:#fff; --ink-soft:#EBEBF5; --ink-dim:#98989F; --line:#38383A; --line-soft:#2C2C2E;}
+body,html{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Noto Sans Arabic","Geeza Pro",system-ui,sans-serif !important;}
+.display-font,[dir="rtl"] .display-font,.brand-text h1,.fl-hero h2,.section-title,h1,h2,h3{font-family:inherit !important; letter-spacing:0;}
+/* header: flat, light, with only the garland kept */
+.app-header{background:color-mix(in srgb,var(--paper) 92%,transparent) !important; color:var(--ink) !important; box-shadow:none !important; border-bottom:.5px solid var(--line); -webkit-backdrop-filter:saturate(1.8) blur(18px); backdrop-filter:saturate(1.8) blur(18px);}
+.app-header .pill-btn,.app-header #logoutBtn,#hdrVoiceSlot .voice-fab{background:var(--surface) !important; color:var(--teal) !important; border:0 !important; box-shadow:none !important; border-radius:12px !important;}
+.app-header #userChip{background:var(--teal) !important; color:#fff !important;}
+.brand-text span,#appBuild{color:var(--ink-dim) !important; opacity:1 !important;}
+.brand-mark{background:var(--surface); border:.5px solid var(--line);}
+.xm-snow{display:none !important;}
+.xm-lights::before{background:var(--line);}
+.xm-lights b{box-shadow:none !important;}
+/* greeting becomes a large title (no gradient banner) */
+.fl-hero{background:none !important; border:0 !important; box-shadow:none !important; color:var(--ink) !important; padding:8px 4px 6px !important; min-height:0 !important; display:block !important; overflow:visible !important;}
+.fl-hero::before,.fl-hero::after,.fl-hero svg{display:none !important;}
+.fl-hero small{display:block; color:var(--ink-dim) !important; font-size:13px; opacity:1 !important; margin-bottom:2px;}
+.fl-hero h2{font-size:32px !important; line-height:1.15; font-weight:800; color:var(--ink) !important; margin:0;}
+.fl-hero p{color:var(--ink-dim) !important; font-size:15px; margin:4px 0 0; opacity:1 !important;}
+/* grouped cards */
+.card{background:var(--surface); border:0 !important; border-radius:var(--r-card) !important; box-shadow:none !important;}
+.section-title{font-size:17px; font-weight:700;}
+.field input,.field select,.field textarea,.oi-input{background:var(--paper-2) !important; border:0 !important; border-radius:10px !important;}
+.field input:focus,.field select:focus,.field textarea:focus{background:var(--paper-2) !important; box-shadow:0 0 0 2px color-mix(in srgb,var(--teal) 55%,transparent) !important;}
+.btn,.btn-primary{border-radius:14px !important; min-height:50px; font-size:16px; font-weight:700;}
+.btn-primary{background:var(--teal) !important; box-shadow:none !important;}
+.chip{border:0 !important; background:var(--paper-2) !important; border-radius:12px !important;}
+.chip.sel{background:color-mix(in srgb,var(--teal) 14%,var(--surface)) !important; color:var(--teal) !important; box-shadow:inset 0 0 0 1.5px var(--teal) !important;}
+.chip.chip-ok.sel{color:var(--green) !important; box-shadow:inset 0 0 0 1.5px var(--green) !important; background:var(--green-tint) !important;}
+.chip.chip-issue.sel{color:var(--red) !important; box-shadow:inset 0 0 0 1.5px var(--red) !important; background:var(--red-tint) !important;}
+/* segmented controls (top tabs of each section) */
+.tabbar,.tabs,.sub-tabs{background:var(--paper-2) !important; border:0 !important; border-radius:10px !important; padding:2px !important; box-shadow:none !important;}
+.tabbar .tab-btn,.tabs .tab-btn{border-radius:8px !important; color:var(--ink) !important; font-weight:500;}
+.tabbar .tab-btn.active,.tabs .tab-btn.active{background:var(--surface) !important; color:var(--ink) !important; font-weight:700; box-shadow:0 1px 3px rgba(0,0,0,.12) !important;}
+/* bottom tab bar: flat, hairline, no pill */
+#flNav{background:color-mix(in srgb,var(--surface) 90%,transparent) !important; border-top:.5px solid var(--line) !important;}
+#flNav button.active::after{display:none !important;}
+#flNav button{color:var(--ink-dim);}
+#flNav button.active,:root[data-theme="dark"] #flNav button.active,:root:not([data-theme="light"]) #flNav button.active{color:var(--teal) !important;}
+.empty{border:0 !important; background:var(--surface) !important; border-radius:var(--r-card) !important;}
+.hs-banner{background:var(--surface) !important; border:0 !important; box-shadow:none !important; border-radius:var(--r-card) !important;}
+.hs-wm{display:none !important;}
+main .card > .section-title:first-child::before{display:none !important;}
+.chef-tabs button{border:0 !important; background:var(--paper-2) !important; color:var(--ink) !important; border-radius:10px !important;}
+.chef-tabs button.active{background:var(--surface) !important; color:var(--ink) !important; font-weight:700; box-shadow:0 1px 3px rgba(0,0,0,.12);}
+.chef-hub-head{background:var(--surface) !important; color:var(--ink) !important; border:0 !important;}
+.chef-hub-stats>div{border:0 !important;}
+.chef-welcome{border-radius:var(--r-card) !important;}
+.hs-banner::after{display:none !important;}
+.hs-art{background:color-mix(in srgb,var(--tone) 14%,var(--surface)) !important; box-shadow:none !important; border-radius:12px !important;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper-2:#2C2C2E;}}
+:root[data-theme="dark"]{--paper-2:#2C2C2E;}
+.tabbar,.tabs,.sub-tabs,.deptbar-pill{background:var(--paper-2) !important;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabbar .tab-btn.active,:root:not([data-theme="light"]) .tabs .tab-btn.active,:root:not([data-theme="light"]) .chef-tabs button.active{background:#636366 !important; color:#fff !important;}}
+:root[data-theme="dark"] .tabbar .tab-btn.active,:root[data-theme="dark"] .tabs .tab-btn.active,:root[data-theme="dark"] .chef-tabs button.active{background:#636366 !important; color:#fff !important;}
 </style>
 </head>
 <body>
@@ -1670,7 +1735,7 @@ html,body{overflow-x:clip;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v102</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v103</span>
       </div>
     </div>
     <div class="header-controls">
