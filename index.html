@@ -1615,6 +1615,34 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
 .chef-welcome{display:flex; flex-direction:column; gap:4px; padding:14px 16px; margin-bottom:12px; border-radius:16px; background:linear-gradient(135deg,var(--red-deep,#8e1d14),var(--red,#c9291b)); color:#fff; border:1.5px solid #f2c14e; box-shadow:0 4px 18px rgba(201,41,27,.25);} .chef-welcome small{font-size:13px; opacity:.9;} .chef-welcome b{font-size:22px;} .chef-welcome em{font-style:normal; font-size:12.5px; opacity:.9;} .chef-welcome p{margin:8px 0 0; font-size:14px; line-height:1.55; font-weight:500;} .chef-chips{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;} .chef-chips span{background:rgba(255,255,255,.2); padding:3px 10px; border-radius:99px; font-size:12.5px; font-weight:600;}
 .chef-hub-head{padding:14px 16px; margin-bottom:10px; border-radius:16px; background:linear-gradient(135deg,var(--red-deep,#8e1d14),var(--red,#c9291b)); color:#fff; border:1.5px solid #f2c14e;} .chef-hub-head b{font-size:19px;}
 .chef-hub-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:6px;} .chef-hub-stats>div{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 6px; text-align:center;} .chef-hub-stats b{display:block; font-size:22px;} .chef-hub-stats span{font-size:11.5px; color:var(--ink-soft);} .chef-hub-stats .warn b{color:var(--red,#c9291b);}
+.chef-tabs{display:flex; gap:6px; margin-bottom:12px; overflow-x:auto;}
+.chef-tabs button{flex:1 0 auto; min-height:44px; padding:8px 14px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; font-weight:700; font-size:14px;}
+.chef-tabs button.active{background:var(--ink); color:var(--surface); border-color:var(--ink);}
+.chef-tabs button:focus-visible, .ck-item:focus-visible{outline:2px solid var(--ink); outline-offset:2px;}
+.chef-hub-stats.two{grid-template-columns:repeat(2,1fr);}
+.chef-h{font-size:14px; font-weight:700; margin:16px 4px 8px; color:var(--ink-soft);}
+.co-newbtn{width:100%; margin-bottom:12px;}
+.co-card{border-inline-start:4px solid var(--amber);}
+.co-card.ready{border-inline-start-color:var(--green);}
+.co-card.late{border-inline-start-color:var(--red); background:var(--red-tint);}
+.co-top{display:flex; justify-content:space-between; align-items:baseline; gap:10px;}
+.co-top b{font-size:16px;}
+.co-time{font-weight:700; color:var(--ink-soft); white-space:nowrap;}
+.co-card.late .co-time{color:var(--red);}
+.co-items{margin:6px 0; font-size:15px; line-height:1.5; white-space:pre-wrap;}
+.co-btns{display:flex; gap:10px; align-items:center; margin-top:10px;}
+.co-btns .btn{flex:1;}
+.ck-list{display:flex; flex-direction:column; gap:8px;}
+.ck-item{display:flex; align-items:center; gap:10px; min-height:48px; padding:8px 12px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; font-size:14.5px; text-align:start;}
+.ck-item i{flex:0 0 26px; height:26px; border-radius:8px; border:2px solid var(--line); display:grid; place-items:center;}
+.ck-item i svg{width:16px; height:16px;}
+.ck-item.on{border-color:var(--green); background:var(--green-tint);}
+.ck-item.on i{background:var(--green); border-color:var(--green); color:var(--surface);}
+.ck-temp{font-size:22px !important; font-weight:700; max-width:140px;}
+.ck-temp.high{border-color:var(--red) !important; color:var(--red);}
+.ck-row.warn, .chef-hub-stats>div.warn{border-color:var(--red);}
+.ws-qty{display:flex; gap:10px; align-items:center;}
+.ws-qty input{max-width:120px;}
 </style>
 </head>
 <body>
@@ -1630,7 +1658,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v95</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v96</span>
       </div>
     </div>
     <div class="header-controls">
@@ -3267,7 +3295,7 @@ function updateDeptSwitch(){
       kcBtn.classList.toggle("active", S.appMode === "kitchen");
     }
   } catch(e){ canKitchen = false; }
-  var canChef = isManagerUser() && !isViewerUser();
+  var canChef = chefDeskAllowed();
   var chBtn = document.getElementById("deptChefBtn");
   if(chBtn){ chBtn.style.display = canChef ? "" : "none"; chBtn.textContent = t("deptChefLabel"); chBtn.classList.toggle("active", S.appMode === "chef"); }
   jbBtn.style.display = canJob ? "" : "none";
@@ -6329,6 +6357,433 @@ function renderChefHub(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-mtoggle]"), function(el){
     el.onclick = function(){ var id = this.getAttribute("data-mtoggle"); S.merchExpanded[id] = !S.merchExpanded[id]; renderChefHub(); };
   });
+}
+
+/* ================= CHEF DESK (Charcuterie, Dec 2026) =================
+   Three things for the charcuterie chef, all in the "Charcuterie" section:
+   1) customer orders  — anyone on staff adds one, the chef marks it ready, then picked up;
+   2) open / close checklist with the fridge temperature (over CHEF_TEMP_MAX °C alerts the manager);
+   3) waste log — item, quantity, reason and a photo.
+   The chef (merchandiser in a CHEF_DEPTS department) sees their own branch; the manager sees all,
+   plus the existing reports tab. Push notifications come from functions/index.js (chefOrderNow, chefCheckNow). */
+Object.assign(STR.en, {
+  chefTabOrders:"Orders", chefTabCheck:"Checklist", chefTabWaste:"Waste", chefTabReports:"Reports", chefDeskLabel:"Charcuterie",
+  coNew:"New customer order", coCustomer:"Customer name", coPhone:"Phone (optional)", coItems:"What do they want?",
+  coItemsPh:"e.g. half a kilo of basterma, thinly sliced", coReadyAt:"Ready by", coNote:"Note (optional)", coSave:"Send to the chef",
+  coSaved:"Order sent to the chef", coNeed:"Write the customer name and what they want", coBranch:"Branch",
+  coOpen:"Being prepared", coReady:"Ready — waiting for pickup", coDoneToday:"Picked up today", coNone:"No open orders",
+  coMarkReady:"Ready", coMarkDone:"Picked up", coCancel:"Cancel", coCancelQ:"Cancel this order?", coBy:"from", coLate:"late",
+  ckMorning:"Morning", ckEvening:"Evening", ckTemp:"Fridge temperature (°C)", ckTempHigh:"Too warm! Over %d °C — the manager will be told.",
+  ckTempPhoto:"Photo of the thermometer", ckNote:"Note", ckNotePh:"What's not done, or what you did about the temperature",
+  ckSave:"Save the checklist", ckSaved:"Checklist saved — thank you", ckNeedTemp:"Write the fridge temperature",
+  ckNeedNote:"Some items aren't ticked, or the temperature is high — write a note", ckToday:"Today",
+  ckDone:"done", ckNotDone:"not done yet", ckHistory:"Last checks", ckNone:"No checks yet",
+  ckM1:"Slicer and knives cleaned", ckM2:"Fridge clean and arranged", ckM3:"Cheeses and cold cuts covered",
+  ckM4:"Anything old or dried removed from the display", ckM5:"Oldest at the front", ckM6:"Uniform, cap and gloves on",
+  ckE1:"Slicer cleaned and blade taken apart", ckE2:"Every cheese and cold cut wrapped and covered", ckE3:"Display and shelves cleaned",
+  ckE4:"Floor and sink clean", ckE5:"Fridge closed and running",
+  wsNew:"Record waste", wsItem:"Item", wsQty:"Quantity", wsKg:"kg", wsPcs:"pcs", wsReason:"Why?",
+  wsR_spoiled:"Spoiled / mould", wsR_dried:"Dried out", wsR_expired:"Expired", wsR_damaged:"Fell / damaged", wsR_other:"Other",
+  wsPhoto:"Photo", wsSave:"Save", wsSaved:"Saved", wsNeed:"Write the item, quantity, reason and take a photo",
+  wsMonth:"This month", wsTimes:"entries", wsNone:"Nothing recorded this month", wsTop:"Most by reason",
+  chefDeskOpenOrders:"Open orders", chefDeskTodayCheck:"Today's checks", chefDeskWaste:"Waste this month"
+});
+Object.assign(STR.ar, {
+  chefTabOrders:"الطلبيات", chefTabCheck:"تشيك ليست", chefTabWaste:"التلف", chefTabReports:"التقارير", chefDeskLabel:"الشركتيه",
+  coNew:"طلبية زبون جديدة", coCustomer:"اسم الزبون", coPhone:"رقم التلفون (اختياري)", coItems:"شو بدو؟",
+  coItemsPh:"مثلاً: نص كيلو بسطرما مفرومة رفيع", coReadyAt:"بدها تكون جاهزة الساعة", coNote:"ملاحظة (اختياري)", coSave:"ابعتها للشيف",
+  coSaved:"وصلت الطلبية للشيف", coNeed:"اكتب اسم الزبون وشو بدو", coBranch:"الفرع",
+  coOpen:"عم تتحضّر", coReady:"جاهزة — ناطرة الزبون", coDoneToday:"تسلّمت اليوم", coNone:"ما في طلبيات مفتوحة",
+  coMarkReady:"جاهزة", coMarkDone:"تسلّمت", coCancel:"إلغاء", coCancelQ:"أكيد بدك تلغي هالطلبية؟", coBy:"من", coLate:"متأخرة",
+  ckMorning:"الصبح", ckEvening:"المسا", ckTemp:"حرارة البراد (°C)", ckTempHigh:"البراد سخن! فوق %d درجات — رح يوصل تنبيه للمدير.",
+  ckTempPhoto:"صورة الميزان", ckNote:"ملاحظة", ckNotePh:"شو ما انعمل، أو شو عملت بخصوص الحرارة",
+  ckSave:"احفظ التشيك ليست", ckSaved:"انحفظت — يعطيك العافية", ckNeedTemp:"اكتب حرارة البراد",
+  ckNeedNote:"في بنود مش معلّمة أو الحرارة عالية — اكتب ملاحظة", ckToday:"اليوم",
+  ckDone:"خالص", ckNotDone:"بعد ما انعمل", ckHistory:"آخر تشيكات", ckNone:"بعد ما في تشيكات",
+  ckM1:"نضّفت ماكينة الفرم والسكاكين", ckM2:"البراد نضيف ومرتّب", ckM3:"الأجبان واللحوم مغطّاية",
+  ckM4:"شلت أي شي قديم أو ناشف من الواجهة", ckM5:"الأقدم قدّام", ckM6:"لابس الزي والطاقية والكفوف",
+  ckE1:"نضّفت ماكينة الفرم وفكّيت الشفرة", ckE2:"لفّيت وغطّيت كل الأجبان واللحوم", ckE3:"نضّفت الواجهة والرفوف",
+  ckE4:"الأرض والمجلى نضاف", ckE5:"البراد مسكّر وشغّال",
+  wsNew:"سجّل تلف", wsItem:"الصنف", wsQty:"الكمية", wsKg:"كيلو", wsPcs:"قطعة", wsReason:"ليش؟",
+  wsR_spoiled:"خرب / عفن", wsR_dried:"نشف", wsR_expired:"خلصت صلاحيته", wsR_damaged:"وقع / انضرب", wsR_other:"غيره",
+  wsPhoto:"صورة", wsSave:"احفظ", wsSaved:"انحفظ", wsNeed:"اكتب الصنف والكمية والسبب وصوّر",
+  wsMonth:"هالشهر", wsTimes:"مرّة", wsNone:"ما في تلف مسجّل هالشهر", wsTop:"حسب السبب",
+  chefDeskOpenOrders:"طلبيات مفتوحة", chefDeskTodayCheck:"تشيك اليوم", chefDeskWaste:"تلف هالشهر"
+});
+
+var CHEF_TEMP_MAX = 5;
+var CHEF_CHECK_ITEMS = {morning:["ckM1","ckM2","ckM3","ckM4","ckM5","ckM6"], evening:["ckE1","ckE2","ckE3","ckE4","ckE5"]};
+var CHEF_WASTE_REASONS = ["spoiled","dried","expired","damaged","other"];
+
+function chefDeskAllowed(){ return (isManagerUser() && !isViewerUser()) || merchChefNeeded(); }
+function chefCompany(){ return (S.currentUser && S.currentUser.company) || "omar_abrin"; }
+function chefLocalDate(d){ d = d || new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+function chefLocalTime(d){ d = d || new Date(); return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); }
+function chefMine(doc){ return isManagerUser() || doc.company === chefCompany(); }
+function chefFreshCheck(){
+  var kind = new Date().getHours() < 14 ? "morning" : "evening";
+  return {kind:kind, items:{}, temp:"", note:"", photos:[], saving:false};
+}
+S.chef = S.chef || {
+  tab:"", orders:[], checks:[], waste:[], loaded:{}, unsubs:{},
+  orderForm:{customer:"", phone:"", items:"", readyAt:"", note:"", company:"", saving:false, open:false},
+  checkForm:chefFreshCheck(),
+  wasteForm:{item:"", qty:"", unit:"kg", reason:"", note:"", photos:[], saving:false, open:false}
+};
+
+function chefSubscribe(){
+  if(!S.db) return;
+  var since = function(days){ var d = new Date(); d.setDate(d.getDate() - days); return d.toISOString(); };
+  var sub = function(key, coll, days){
+    if(S.chef.unsubs[key]) return;
+    S.chef.unsubs[key] = S.db.collection(coll).where("createdAt", ">=", since(days)).onSnapshot(function(snap){
+      S.chef[key] = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); }).filter(chefMine)
+        .sort(function(a, b){ return String(b.createdAt).localeCompare(String(a.createdAt)); });
+      S.chef.loaded[key] = true;
+      if(key === "orders") chefTellPhone();
+      if(S.appMode === "chef") renderChefDesk();
+    }, function(){ S.chef.loaded[key] = "error"; S.chef.unsubs[key] = null; if(S.appMode === "chef") renderChefDesk(); });
+  };
+  sub("orders", "chef_orders", 14);
+  sub("checks", "chef_checks", 35);
+  sub("waste", "chef_waste", 62);
+}
+
+/* On the chef's locked Shoppies phone, Floor Link keeps running in the background: tell the phone
+   about new orders (it rings a notification) and how many are open (the number on its home screen). */
+function chefTellPhone(){
+  var bridge = window.ShoppiesWeb;
+  if(!bridge || !merchChefNeeded()) return;
+  var open = S.chef.orders.filter(function(o){ return o.status === "new"; });
+  try { if(bridge.chefOpen) bridge.chefOpen(open.length); } catch(e){}
+  var first = !S.chef.seen;
+  S.chef.seen = S.chef.seen || {};
+  open.forEach(function(o){
+    if(S.chef.seen[o.id]) return;
+    S.chef.seen[o.id] = true;
+    if(first || o.createdById === S.currentUser.id || !bridge.chefOrder) return;
+    try { bridge.chefOrder(o.id, "طلبية جديدة: " + (o.customer || "") + (o.readyAt ? " — الساعة " + o.readyAt : ""), o.items || ""); } catch(e){}
+  });
+}
+function chefTabs(){
+  var tabs = ["orders", "check", "waste"];
+  if(isManagerUser()) tabs.push("reports");
+  return tabs;
+}
+function renderChefDesk(){
+  updateUserChip(); setActiveTab(); updateDeptSwitch();
+  chefSubscribe();
+  var tabs = chefTabs();
+  if(tabs.indexOf(S.chef.tab) < 0) S.chef.tab = "orders";
+  if(S.chef.tab === "reports"){ renderChefHub(); chefInjectTabs(); return; }
+  var html = chefTabsHtml();
+  if(!merchChefNeeded()) html += chefSummaryHtml();
+  if(!S.db) html += '<div class="empty">'+esc(t("dbUnavailable"))+'</div>';
+  else if(S.chef.tab === "orders") html += chefOrdersHtml();
+  else if(S.chef.tab === "check") html += chefCheckHtml();
+  else html += chefWasteHtml();
+  document.getElementById("main").innerHTML = html;
+  chefWire();
+}
+function chefTabsHtml(){
+  var labels = {orders:"chefTabOrders", check:"chefTabCheck", waste:"chefTabWaste", reports:"chefTabReports"};
+  var open = S.chef.orders.filter(function(o){ return o.status === "new"; }).length;
+  return '<div class="chef-tabs" role="tablist">' + chefTabs().map(function(k){
+    var n = (k === "orders" && open) ? ' <span class="fb-dot">'+open+'</span>' : '';
+    return '<button type="button" role="tab" id="chefTab_'+k+'" data-chef-tab="'+k+'" class="'+(S.chef.tab === k ? "active" : "")+'">'+esc(t(labels[k]))+n+'</button>';
+  }).join("") + '</div>';
+}
+/* The reports tab reuses renderChefHub (which writes #main itself); put the tab row back on top. */
+function chefInjectTabs(){
+  var main = document.getElementById("main");
+  main.insertAdjacentHTML("afterbegin", chefTabsHtml());
+  chefWireTabs();
+}
+function chefSummaryHtml(){
+  var open = S.chef.orders.filter(function(o){ return o.status === "new" || o.status === "ready"; }).length;
+  var today = chefLocalDate(), kinds = {};
+  S.chef.checks.forEach(function(c){ if(c.date === today) kinds[c.kind] = true; });
+  var ym = today.slice(0, 7), kg = 0;
+  S.chef.waste.forEach(function(w){ if(String(w.date || "").slice(0, 7) === ym && w.unit === "kg") kg += Number(w.qty) || 0; });
+  return '<div class="chef-hub-stats"><div><b>'+open+'</b><span>'+esc(t("chefDeskOpenOrders"))+'</span></div>' +
+    '<div><b>'+Object.keys(kinds).length+'/2</b><span>'+esc(t("chefDeskTodayCheck"))+'</span></div>' +
+    '<div><b>'+(Math.round(kg * 10) / 10)+'</b><span>'+esc(t("chefDeskWaste"))+' ('+esc(t("wsKg"))+')</span></div></div>';
+}
+
+/* ---------- 1) customer orders ---------- */
+function chefOrderCard(o){
+  var late = o.status === "new" && o.readyAt && o.date === chefLocalDate() && o.readyAt < chefLocalTime();
+  var btns = "";
+  if(o.status === "new") btns += '<button type="button" class="btn btn-primary" data-co-ready="'+o.id+'">'+esc(t("coMarkReady"))+'</button>';
+  if(o.status === "ready") btns += '<button type="button" class="btn btn-primary" data-co-done="'+o.id+'">'+esc(t("coMarkDone"))+'</button>';
+  if((o.status === "new" || o.status === "ready") && (isManagerUser() || (S.currentUser && o.createdById === S.currentUser.id) || merchChefNeeded()))
+    btns += '<button type="button" class="link-btn" data-co-cancel="'+o.id+'">'+esc(t("coCancel"))+'</button>';
+  return '<div class="card co-card'+(late ? " late" : "")+(o.status === "ready" ? " ready" : "")+'">' +
+    '<div class="co-top"><b>'+esc(o.customer || "")+'</b>' + (o.readyAt ? '<span class="co-time">'+esc(o.readyAt)+(late ? ' · '+esc(t("coLate")) : '')+'</span>' : '') + '</div>' +
+    '<p class="co-items">'+esc(o.items || "")+'</p>' +
+    (o.note ? '<p class="hint">'+esc(o.note)+'</p>' : '') +
+    '<p class="hint">' + (o.phone ? '<a href="tel:'+esc(o.phone)+'" class="m-ltr">'+esc(o.phone)+'</a> — ' : '') +
+      esc(t("coBy"))+' '+esc(o.createdByName || "") + (isManagerUser() ? ' — '+esc(companyName(o.company)) : '') + '</p>' +
+    (btns ? '<div class="co-btns">'+btns+'</div>' : '') + '</div>';
+}
+function chefOrdersHtml(){
+  var f = S.chef.orderForm, html = "";
+  if(!f.open){
+    html += '<button type="button" class="btn btn-secondary co-newbtn" id="coOpenForm">'+ICONS.plus+' '+esc(t("coNew"))+'</button>';
+  } else {
+    var branch = "";
+    if(isManagerUser()){
+      branch = '<div class="field"><label>'+esc(t("coBranch"))+'</label><select id="co_company">' + COMPANIES.map(function(c){
+        return '<option value="'+c.id+'"'+((f.company || "omar_abrin") === c.id ? " selected" : "")+'>'+esc(S.lang === "ar" ? c.ar : c.en)+'</option>';
+      }).join("") + '</select></div>';
+    }
+    html += '<div class="card"><div class="section-title">'+esc(t("coNew"))+'</div>' + branch +
+      '<div class="field"><label>'+esc(t("coCustomer"))+'</label><input type="text" id="co_customer" value="'+esc(f.customer)+'"></div>' +
+      '<div class="field"><label>'+esc(t("coItems"))+'</label><textarea id="co_items" placeholder="'+esc(t("coItemsPh"))+'">'+esc(f.items)+'</textarea></div>' +
+      '<div class="grid-2"><div class="field"><label>'+esc(t("coReadyAt"))+'</label><input type="time" id="co_readyAt" value="'+esc(f.readyAt)+'"></div>' +
+      '<div class="field"><label>'+esc(t("coPhone"))+'</label><input type="text" inputmode="tel" class="m-ltr" id="co_phone" value="'+esc(f.phone)+'"></div></div>' +
+      '<div class="field"><label>'+esc(t("coNote"))+'</label><input type="text" id="co_note" value="'+esc(f.note)+'"></div>' +
+      '<button type="button" class="btn btn-primary" id="coSave"'+(f.saving ? " disabled" : "")+'>'+esc(t("coSave"))+'</button></div>';
+  }
+  if(!S.chef.loaded.orders) return html + '<div class="empty">'+esc(t("loading"))+'</div>';
+  if(S.chef.loaded.orders === "error") return html + '<div class="empty">'+esc(t("dbUnavailable"))+'</div>';
+  var byTime = function(a, b){ return String(a.date + (a.readyAt || "99")).localeCompare(String(b.date + (b.readyAt || "99"))); };
+  var openL = S.chef.orders.filter(function(o){ return o.status === "new"; }).sort(byTime);
+  var readyL = S.chef.orders.filter(function(o){ return o.status === "ready"; }).sort(byTime);
+  var today = chefLocalDate();
+  var doneL = S.chef.orders.filter(function(o){ return o.status === "done" && o.doneDate === today; });
+  if(!openL.length && !readyL.length) html += '<div class="empty">'+esc(t("coNone"))+'</div>';
+  if(openL.length) html += '<h3 class="chef-h">'+esc(t("coOpen"))+' ('+openL.length+')</h3>' + openL.map(chefOrderCard).join("");
+  if(readyL.length) html += '<h3 class="chef-h">'+esc(t("coReady"))+' ('+readyL.length+')</h3>' + readyL.map(chefOrderCard).join("");
+  if(doneL.length) html += '<h3 class="chef-h">'+esc(t("coDoneToday"))+' ('+doneL.length+')</h3>' + doneL.map(chefOrderCard).join("");
+  return html;
+}
+function chefSaveOrder(){
+  var f = S.chef.orderForm;
+  f.customer = document.getElementById("co_customer").value.trim();
+  f.items = document.getElementById("co_items").value.trim();
+  f.readyAt = document.getElementById("co_readyAt").value;
+  f.phone = document.getElementById("co_phone").value.trim();
+  f.note = document.getElementById("co_note").value.trim();
+  var sel = document.getElementById("co_company"); if(sel) f.company = sel.value;
+  if(!f.customer || !f.items){ toast(t("coNeed")); return; }
+  f.saving = true; renderChefDesk();
+  var now = new Date();
+  var doc = {
+    company: isManagerUser() ? (f.company || "omar_abrin") : chefCompany(),
+    customer: f.customer, phone: f.phone, items: f.items, readyAt: f.readyAt, note: f.note,
+    status: "new", date: chefLocalDate(now),
+    createdById: S.currentUser.id, createdByName: S.currentUser.fullName || "", createdByRole: S.currentUser.role || "",
+    createdAt: now.toISOString(), updatedAt: now.toISOString()
+  };
+  saveOrQueue("chef_orders", doc, function(queued){
+    toast(queued ? t("offlineSavedToast") : t("coSaved"));
+    S.chef.orderForm = {customer:"", phone:"", items:"", readyAt:"", note:"", company:f.company, saving:false, open:false};
+    renderChefDesk();
+  });
+}
+function chefSetOrder(id, status){
+  if(!S.db) return;
+  var now = new Date().toISOString(), up = {status: status, updatedAt: now};
+  if(status === "ready"){ up.readyBy = S.currentUser.fullName || ""; up.readyById = S.currentUser.id; up.readyMarkedAt = now; }
+  if(status === "done"){ up.doneAt = now; up.doneDate = chefLocalDate(); }
+  if(status === "cancelled"){ up.cancelledBy = S.currentUser.fullName || ""; up.cancelledAt = now; }
+  S.db.collection("chef_orders").doc(id).update(up).catch(function(e){ toast(t("dbUnavailable")); });
+}
+
+/* ---------- 2) open / close checklist ---------- */
+function chefCheckHtml(){
+  var f = S.chef.checkForm, today = chefLocalDate(), done = {};
+  S.chef.checks.forEach(function(c){ if(c.date === today && !done[c.kind]) done[c.kind] = c; });
+  var status = ["morning", "evening"].map(function(k){
+    var c = done[k];
+    return '<div class="'+(c ? (c.tempHigh ? "warn" : "") : "")+'"><b>'+esc(t(k === "morning" ? "ckMorning" : "ckEvening"))+'</b><span>' +
+      (c ? esc(t("ckDone"))+' '+esc(c.time || "")+(c.temp !== undefined && c.temp !== "" ? ' — <span class="m-ltr">'+esc(String(c.temp))+'°</span>' : '') : esc(t("ckNotDone"))) + '</span></div>';
+  }).join("");
+  var html = '<div class="chef-hub-stats two">'+status+'</div>';
+  var items = CHEF_CHECK_ITEMS[f.kind];
+  var tempN = parseFloat(String(f.temp).replace(",", "."));
+  var high = !isNaN(tempN) && tempN > CHEF_TEMP_MAX;
+  var thumbs = f.photos.map(function(p, i){
+    return '<div class="photo-thumb'+(p.pending?" up":"")+'"><img src="'+esc(p.url)+'" alt="" data-img-zoom="'+esc(p.url)+'">' +
+      '<button class="rm" type="button" data-ck-rm="'+i+'">'+ICONS.close+'</button></div>';
+  }).join("");
+  var add = S.canWriteAssets ? '<label class="photo-add">'+ICONS.camera+'<input type="file" accept="image/*" capture="environment" id="ckPhotoAdd"></label>' : '';
+  html += '<div class="card"><div class="chip-row" style="margin-bottom:12px;">' +
+      '<button type="button" class="chip chip-shift'+(f.kind === "morning" ? " sel" : "")+'" data-ck-kind="morning">'+esc(t("ckMorning"))+'</button>' +
+      '<button type="button" class="chip chip-shift'+(f.kind === "evening" ? " sel" : "")+'" data-ck-kind="evening">'+esc(t("ckEvening"))+'</button></div>' +
+    '<div class="ck-list">' + items.map(function(k){
+      return '<button type="button" class="ck-item'+(f.items[k] ? " on" : "")+'" data-ck-item="'+k+'" aria-pressed="'+(f.items[k] ? "true" : "false")+'"><i>'+(f.items[k] ? ICONS.check : "")+'</i><span>'+esc(t(k))+'</span></button>';
+    }).join("") + '</div>' +
+    '<div class="field" style="margin-top:12px;"><label>'+esc(t("ckTemp"))+'</label><input type="text" inputmode="decimal" class="m-ltr ck-temp'+(high ? " high" : "")+'" id="ck_temp" value="'+esc(f.temp)+'"></div>' +
+    (high ? '<p class="form-error">'+esc(t("ckTempHigh").replace("%d", CHEF_TEMP_MAX))+'</p>' : '') +
+    '<div class="field"><label>'+esc(t("ckTempPhoto"))+'</label><div class="photo-row">'+thumbs+add+'</div></div>' +
+    '<div class="field"><label>'+esc(t("ckNote"))+'</label><textarea id="ck_note" placeholder="'+esc(t("ckNotePh"))+'">'+esc(f.note)+'</textarea></div>' +
+    '<button type="button" class="btn btn-primary" id="ckSave"'+(f.saving ? " disabled" : "")+'>'+esc(t("ckSave"))+'</button></div>';
+  var hist = S.chef.checks.slice(0, isManagerUser() ? 30 : 6);
+  html += '<h3 class="chef-h">'+esc(t("ckHistory"))+'</h3>';
+  html += hist.length ? hist.map(function(c){
+    var miss = (CHEF_CHECK_ITEMS[c.kind] || []).filter(function(k){ return !(c.items || {})[k]; });
+    return '<div class="card ck-row'+(c.tempHigh || miss.length ? " warn" : "")+'"><div class="co-top"><b>'+esc(t(c.kind === "morning" ? "ckMorning" : "ckEvening"))+' — '+esc(fmtDate(c.date))+' '+esc(c.time || "")+'</b>' +
+      '<span class="co-time m-ltr">'+esc(String(c.temp))+'°</span></div>' +
+      '<p class="hint">'+esc(c.byName || "")+(isManagerUser() ? ' — '+esc(companyName(c.company)) : '')+'</p>' +
+      (miss.length ? '<p class="hint">✗ '+miss.map(function(k){ return esc(t(k)); }).join("، ")+'</p>' : '') +
+      (c.note ? '<p class="hint">'+esc(c.note)+'</p>' : '') +
+      ((c.photos || []).length ? '<div class="photo-row">'+c.photos.map(function(u){ return '<div class="photo-thumb"><img src="'+esc(u)+'" alt="" data-img-zoom="'+esc(u)+'"></div>'; }).join("")+'</div>' : '') +
+      '</div>';
+  }).join("") : '<div class="empty">'+esc(t("ckNone"))+'</div>';
+  return html;
+}
+function chefSaveCheck(){
+  var f = S.chef.checkForm;
+  f.temp = document.getElementById("ck_temp").value.trim();
+  f.note = document.getElementById("ck_note").value.trim();
+  var temp = parseFloat(f.temp.replace(",", "."));
+  if(isNaN(temp)){ toast(t("ckNeedTemp")); return; }
+  var items = CHEF_CHECK_ITEMS[f.kind], all = items.every(function(k){ return !!f.items[k]; });
+  var high = temp > CHEF_TEMP_MAX;
+  if((!all || high) && !f.note){ toast(t("ckNeedNote")); return; }
+  if(f.photos.some(function(p){ return p.pending; })){ toast(t("loading")); return; }
+  f.saving = true; renderChefDesk();
+  var now = new Date(), picked = {};
+  items.forEach(function(k){ picked[k] = !!f.items[k]; });
+  var doc = {
+    company: chefCompany(), kind: f.kind, items: picked, allDone: all, temp: temp, tempHigh: high, tempMax: CHEF_TEMP_MAX,
+    note: f.note, photos: f.photos.filter(function(p){ return p.id; }).map(function(p){ return p.url || p.id; }),
+    date: chefLocalDate(now), time: chefLocalTime(now),
+    byId: S.currentUser.id, byName: S.currentUser.fullName || "",
+    createdAt: now.toISOString()
+  };
+  saveOrQueue("chef_checks", doc, function(queued){
+    toast(queued ? t("offlineSavedToast") : (merchChefNeeded() ? t("chefThanks").replace("{name}", chefFirstName()) : t("ckSaved")));
+    S.chef.checkForm = chefFreshCheck();
+    renderChefDesk();
+  });
+}
+
+/* ---------- 3) waste log ---------- */
+function chefWasteHtml(){
+  var f = S.chef.wasteForm, html = "";
+  if(!f.open){
+    html += '<button type="button" class="btn btn-secondary co-newbtn" id="wsOpenForm">'+ICONS.plus+' '+esc(t("wsNew"))+'</button>';
+  } else {
+    var thumbs = f.photos.map(function(p, i){
+      return '<div class="photo-thumb'+(p.pending?" up":"")+'"><img src="'+esc(p.url)+'" alt="" data-img-zoom="'+esc(p.url)+'">' +
+        '<button class="rm" type="button" data-ws-rm="'+i+'">'+ICONS.close+'</button></div>';
+    }).join("");
+    var add = S.canWriteAssets ? '<label class="photo-add">'+ICONS.camera+'<input type="file" accept="image/*" capture="environment" id="wsPhotoAdd"></label>' : '<p class="hint">'+esc(t("photoUnavailable"))+'</p>';
+    html += '<div class="card"><div class="section-title">'+esc(t("wsNew"))+'</div>' +
+      '<div class="field"><label>'+esc(t("wsItem"))+'</label><input type="text" id="ws_item" value="'+esc(f.item)+'"></div>' +
+      '<div class="field"><label>'+esc(t("wsQty"))+'</label><div class="ws-qty"><input type="text" inputmode="decimal" class="m-ltr" id="ws_qty" value="'+esc(f.qty)+'">' +
+        '<div class="chip-row"><button type="button" class="chip chip-shift'+(f.unit === "kg" ? " sel" : "")+'" data-ws-unit="kg">'+esc(t("wsKg"))+'</button>' +
+        '<button type="button" class="chip chip-shift'+(f.unit === "pcs" ? " sel" : "")+'" data-ws-unit="pcs">'+esc(t("wsPcs"))+'</button></div></div></div>' +
+      '<div class="field"><label>'+esc(t("wsReason"))+'</label><div class="chip-row">' + CHEF_WASTE_REASONS.map(function(r){
+        return '<button type="button" class="chip chip-issue'+(f.reason === r ? " sel" : "")+'" data-ws-reason="'+r+'">'+esc(t("wsR_"+r))+'</button>';
+      }).join("") + '</div></div>' +
+      '<div class="field"><label>'+esc(t("wsPhoto"))+'</label><div class="photo-row">'+thumbs+add+'</div></div>' +
+      '<div class="field"><label>'+esc(t("ckNote"))+'</label><input type="text" id="ws_note" value="'+esc(f.note)+'"></div>' +
+      '<button type="button" class="btn btn-primary" id="wsSave"'+(f.saving ? " disabled" : "")+'>'+esc(t("wsSave"))+'</button></div>';
+  }
+  if(!S.chef.loaded.waste) return html + '<div class="empty">'+esc(t("loading"))+'</div>';
+  var ym = chefLocalDate().slice(0, 7);
+  var month = S.chef.waste.filter(function(w){ return String(w.date || "").slice(0, 7) === ym; });
+  var kg = 0, pcs = 0, byReason = {};
+  month.forEach(function(w){
+    var q = Number(w.qty) || 0;
+    if(w.unit === "kg") kg += q; else pcs += q;
+    byReason[w.reason] = (byReason[w.reason] || 0) + 1;
+  });
+  html += '<h3 class="chef-h">'+esc(t("wsMonth"))+'</h3>';
+  if(!month.length) return html + '<div class="empty">'+esc(t("wsNone"))+'</div>';
+  html += '<div class="chef-hub-stats"><div><b>'+(Math.round(kg * 10) / 10)+'</b><span>'+esc(t("wsKg"))+'</span></div>' +
+    '<div><b>'+pcs+'</b><span>'+esc(t("wsPcs"))+'</span></div><div><b>'+month.length+'</b><span>'+esc(t("wsTimes"))+'</span></div></div>';
+  html += '<p class="hint" style="margin:4px 4px 10px;">'+esc(t("wsTop"))+': ' + CHEF_WASTE_REASONS.filter(function(r){ return byReason[r]; }).map(function(r){
+    return esc(t("wsR_"+r))+' ('+byReason[r]+')'; }).join("، ") + '</p>';
+  html += month.map(function(w){
+    return '<div class="card ws-row"><div class="co-top"><b>'+esc(w.item || "")+'</b><span class="co-time"><span class="m-ltr">'+esc(String(w.qty))+'</span> '+esc(t(w.unit === "kg" ? "wsKg" : "wsPcs"))+'</span></div>' +
+      '<p class="hint">'+esc(t("wsR_"+w.reason))+' — '+esc(fmtDate(w.date))+' '+esc(w.time || "")+' — '+esc(w.byName || "")+(isManagerUser() ? ' — '+esc(companyName(w.company)) : '')+'</p>' +
+      (w.note ? '<p class="hint">'+esc(w.note)+'</p>' : '') +
+      ((w.photos || []).length ? '<div class="photo-row">'+w.photos.map(function(u){ return '<div class="photo-thumb"><img src="'+esc(u)+'" alt="" data-img-zoom="'+esc(u)+'"></div>'; }).join("")+'</div>' : '') +
+      '</div>';
+  }).join("");
+  return html;
+}
+function chefSaveWaste(){
+  var f = S.chef.wasteForm;
+  f.item = document.getElementById("ws_item").value.trim();
+  f.qty = document.getElementById("ws_qty").value.trim();
+  f.note = document.getElementById("ws_note").value.trim();
+  var q = parseFloat(f.qty.replace(",", "."));
+  var hasPhoto = f.photos.some(function(p){ return p.id; });
+  if(!f.item || isNaN(q) || q <= 0 || !f.reason || (S.canWriteAssets && !hasPhoto)){ toast(t("wsNeed")); return; }
+  if(f.photos.some(function(p){ return p.pending; })){ toast(t("loading")); return; }
+  f.saving = true; renderChefDesk();
+  var now = new Date();
+  var doc = {
+    company: isManagerUser() ? "omar_abrin" : chefCompany(), item: f.item, qty: q, unit: f.unit, reason: f.reason, note: f.note,
+    photos: f.photos.filter(function(p){ return p.id; }).map(function(p){ return p.url || p.id; }),
+    date: chefLocalDate(now), time: chefLocalTime(now), byId: S.currentUser.id, byName: S.currentUser.fullName || "",
+    createdAt: now.toISOString()
+  };
+  saveOrQueue("chef_waste", doc, function(queued){
+    toast(queued ? t("offlineSavedToast") : t("wsSaved"));
+    S.chef.wasteForm = {item:"", qty:"", unit:f.unit, reason:"", note:"", photos:[], saving:false, open:false};
+    renderChefDesk();
+  });
+}
+
+/* ---------- wiring ---------- */
+function chefWireTabs(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-chef-tab]"), function(b){
+    b.onclick = function(){ S.chef.tab = this.getAttribute("data-chef-tab"); renderChefDesk(); };
+  });
+}
+function chefKeepOrderForm(){
+  var f = S.chef.orderForm, g = function(id){ var el = document.getElementById(id); return el ? el.value : null; };
+  if(g("co_customer") !== null){ f.customer = g("co_customer"); f.items = g("co_items"); f.readyAt = g("co_readyAt"); f.phone = g("co_phone"); f.note = g("co_note"); }
+  if(g("co_company") !== null) f.company = g("co_company");
+}
+function chefKeepCheckForm(){
+  var f = S.chef.checkForm, a = document.getElementById("ck_temp"), b = document.getElementById("ck_note");
+  if(a) f.temp = a.value; if(b) f.note = b.value;
+}
+function chefKeepWasteForm(){
+  var f = S.chef.wasteForm, g = function(id){ var el = document.getElementById(id); return el ? el.value : null; };
+  if(g("ws_item") !== null){ f.item = g("ws_item"); f.qty = g("ws_qty"); f.note = g("ws_note"); }
+}
+function chefWire(){
+  chefWireTabs();
+  var on = function(id, fn){ var el = document.getElementById(id); if(el) el.onclick = fn; };
+  on("coOpenForm", function(){ S.chef.orderForm.open = true; renderChefDesk(); var c = document.getElementById("co_customer"); if(c) c.focus(); });
+  on("coSave", chefSaveOrder);
+  on("wsOpenForm", function(){ S.chef.wasteForm.open = true; renderChefDesk(); });
+  on("ckSave", chefSaveCheck);
+  on("wsSave", chefSaveWaste);
+  var all = function(sel, fn){ Array.prototype.forEach.call(document.querySelectorAll(sel), function(el){ el.onclick = fn; }); };
+  all("[data-co-ready]", function(){ chefSetOrder(this.getAttribute("data-co-ready"), "ready"); });
+  all("[data-co-done]", function(){ chefSetOrder(this.getAttribute("data-co-done"), "done"); });
+  all("[data-co-cancel]", function(){ if(confirm(t("coCancelQ"))) chefSetOrder(this.getAttribute("data-co-cancel"), "cancelled"); });
+  all("[data-ck-kind]", function(){ chefKeepCheckForm(); var k = this.getAttribute("data-ck-kind"); if(k !== S.chef.checkForm.kind){ S.chef.checkForm.kind = k; S.chef.checkForm.items = {}; } renderChefDesk(); });
+  all("[data-ck-item]", function(){ chefKeepCheckForm(); var k = this.getAttribute("data-ck-item"); S.chef.checkForm.items[k] = !S.chef.checkForm.items[k]; renderChefDesk(); });
+  all("[data-ck-rm]", function(){ chefKeepCheckForm(); S.chef.checkForm.photos.splice(+this.getAttribute("data-ck-rm"), 1); renderChefDesk(); });
+  all("[data-ws-unit]", function(){ chefKeepWasteForm(); S.chef.wasteForm.unit = this.getAttribute("data-ws-unit"); renderChefDesk(); });
+  all("[data-ws-reason]", function(){ chefKeepWasteForm(); S.chef.wasteForm.reason = this.getAttribute("data-ws-reason"); renderChefDesk(); });
+  all("[data-ws-rm]", function(){ chefKeepWasteForm(); S.chef.wasteForm.photos.splice(+this.getAttribute("data-ws-rm"), 1); renderChefDesk(); });
+  var temp = document.getElementById("ck_temp");
+  if(temp) temp.onchange = function(){ chefKeepCheckForm(); renderChefDesk(); };
+  var addPhoto = function(id, form, keep){
+    var inp = document.getElementById(id);
+    if(!inp) return;
+    inp.onchange = function(){
+      var file = this.files && this.files[0]; if(!file || !S.assets) return;
+      keep();
+      var item = {url:URL.createObjectURL(file), id:null, pending:true, _file:file};
+      form().photos.push(item);
+      startPhotoUpload(item, function(){ if(S.appMode === "chef"){ keep(); renderChefDesk(); } });
+    };
+  };
+  addPhoto("ckPhotoAdd", function(){ return S.chef.checkForm; }, chefKeepCheckForm);
+  addPhoto("wsPhotoAdd", function(){ return S.chef.wasteForm; }, chefKeepWasteForm);
 }
 
 function merchLogCard(l){
@@ -10068,6 +10523,7 @@ function render(){
   if(S.currentUser && S.currentUser.approved === false){ updateAuthChrome(); updateUserChip(); renderPending(); return; }
   syncPullLock();
   ensureSubs();
+  try { if(merchChefNeeded()) chefSubscribe(); } catch(e){}
   renderVoiceUi();
   updateAuthChrome();
   updateNotifBanner();
@@ -10093,7 +10549,7 @@ function render(){
     else if(S.currentUser.role === "merchandiser") renderMerchJobDesc(); else renderJobDesc();
   } else if(S.appMode === "chef"){
     applyBrand("shoppies");
-    if(isManagerUser()) renderChefHub(); else { S.appMode = "handover"; render(); }
+    if(chefDeskAllowed()) renderChefDesk(); else { S.appMode = "handover"; render(); }
   } else if(S.appMode === "kitchen"){
     applyBrand("shoppies");   // the kitchen is Shoppies' own
     if(S.kitchenAccess){ try { renderKitchen(); } catch(e){ S.appMode = "handover"; render(); } } else { S.appMode = "handover"; render(); }

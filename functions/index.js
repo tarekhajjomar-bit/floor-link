@@ -6,7 +6,7 @@
 //      has not listened yet.
 const admin = require("firebase-admin");
 const { setGlobalOptions } = require("firebase-functions/v2");
-const { onDocumentCreated } = require("firebase-functions/v2/firestore");
+const { onDocumentCreated, onDocumentUpdated } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 
 admin.initializeApp();
@@ -163,3 +163,41 @@ sched("expiryPulls", "every 10 minutes", N.checkExpiryPulls);
 sched("merchandiserReminder", "0 10 * * *", N.merchandiserReminder);
 sched("supervisorReminder", "0 20 * * *", N.checkSupervisorReminders);
 sched("expirySummary", "0 21 * * *", N.sendDailyExpirySummary);
+
+// ---- Charcuterie chef desk (Dec 2026) ----
+// New customer order -> the chef(s) of that branch; order marked ready -> whoever sent it;
+// fridge too warm on the open/close checklist -> the managers.
+const CHEF_DEPTS = ["dairy_cheese_selfservice_fridge"];
+async function chefIds(company) {
+  const snap = await db.collection("users").where("role", "==", "merchandiser").get();
+  return snap.docs.filter((x) => CHEF_DEPTS.includes(x.data().department) && x.data().company === company && !x.data().disabled).map((x) => x.id);
+}
+async function managerIds() {
+  const snap = await db.collection("users").where("role", "in", ["manager", "admin"]).get();
+  return snap.docs.map((x) => x.id);
+}
+async function pushTo(ids, title, body, type, id) {
+  const tokens = await tokensFor(ids);
+  if (!tokens.length) return 0;
+  const res = await admin.messaging().sendEachForMulticast({ notification: { title, body }, data: { type, id }, tokens });
+  return res.successCount;
+}
+exports.chefOrderNow = onDocumentCreated("chef_orders/{id}", async (event) => {
+  const d = event.data.data();
+  const ids = (await chefIds(d.company)).filter((x) => x !== d.createdById);
+  if (!ids.length) return;
+  const when = d.readyAt ? ` — الساعة ${d.readyAt}` : "";
+  await pushTo(ids, `🧀 طلبية جديدة: ${d.customer || ""}${when}`, String(d.items || "").slice(0, 140), "chef_order", event.params.id);
+});
+exports.chefOrderReady = onDocumentUpdated("chef_orders/{id}", async (event) => {
+  const b = event.data.before.data(), a = event.data.after.data();
+  if (b.status === "ready" || a.status !== "ready" || !a.createdById || a.createdById === a.readyById) return;
+  await pushTo([a.createdById], `✅ طلبية ${a.customer || ""} جاهزة`, String(a.items || "").slice(0, 140), "chef_order", event.params.id);
+});
+exports.chefCheckNow = onDocumentCreated("chef_checks/{id}", async (event) => {
+  const d = event.data.data();
+  if (!d.tempHigh) return;
+  const ids = await managerIds();
+  if (!ids.length) return;
+  await pushTo(ids, `🌡 براد الشركتيه سخن: ${d.temp}°`, `${d.byName || ""} — ${d.note || ""}`.slice(0, 140), "chef_check", event.params.id);
+});
