@@ -6,7 +6,7 @@
 <title>Floor Link — Retail Operations</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Cairo:wght@600;700;800&family=Pacifico&family=El+Messiri:wght@600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Cairo:wght@600;700;800&family=Pacifico&family=El+Messiri:wght@600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -438,7 +438,7 @@ main{max-width:640px; margin:0 auto; padding:16px; padding-bottom:64px;}
 }
 .stat-row{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px;}
 .stat{background:var(--surface); border:1px solid var(--line-soft); border-radius:var(--radius); padding:12px; text-align:center; box-shadow:var(--shadow-sm);}
-.stat b{display:block; font-size:20px; font-family:'IBM Plex Mono',monospace;}
+.stat b{display:block; font-size:20px; font-family:inherit; font-variant-numeric:tabular-nums;}
 .stat span{font-size:10.5px; color:var(--ink-soft);}
 
 .log-card{
@@ -672,7 +672,7 @@ main{max-width:640px; margin:0 auto; padding:16px; padding-bottom:64px;}
 .dlv-cmp-col{border:1px solid var(--line-soft); border-radius:12px; padding:12px; background:var(--paper);}
 .dlv-cmp-col.lead{border-color:var(--teal); box-shadow:inset 0 3px 0 var(--teal);}
 .dlv-cmp-h{font-weight:700; font-size:13.5px; margin-bottom:4px;}
-.dlv-cmp-big{font-size:19px; font-weight:800; font-family:'IBM Plex Mono',monospace;}
+.dlv-cmp-big{font-size:19px; font-weight:800; font-family:inherit; font-variant-numeric:tabular-nums;}
 .dlv-cmp-s{font-size:12px; color:var(--ink-soft); margin-bottom:8px;}
 .dlv-cmp-l{display:flex; justify-content:space-between; gap:8px; font-size:12.5px; padding:4px 0; border-top:1px solid var(--line-soft);}
 .dlv-br{display:block; font-size:11px; color:var(--ink-soft); font-weight:400;}
@@ -1630,7 +1630,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v94</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v95</span>
       </div>
     </div>
     <div class="header-controls">
