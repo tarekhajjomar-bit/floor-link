@@ -1720,6 +1720,16 @@ main .card > .section-title:first-child::before{display:none !important;}
 .tabbar,.tabs,.sub-tabs,.deptbar-pill{background:var(--paper-2) !important;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabbar .tab-btn.active,:root:not([data-theme="light"]) .tabs .tab-btn.active,:root:not([data-theme="light"]) .chef-tabs button.active{background:#636366 !important; color:#fff !important;}}
 :root[data-theme="dark"] .tabbar .tab-btn.active,:root[data-theme="dark"] .tabs .tab-btn.active,:root[data-theme="dark"] .chef-tabs button.active{background:#636366 !important; color:#fff !important;}
+/* v104 Christmas header back: festive brand-colour header with snow + lights, rest stays iOS-style */
+:root[data-season="xmas"] .app-header{background:var(--teal-deep) !important; background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 70%) !important; color:#fff !important; border-bottom:0; -webkit-backdrop-filter:none; backdrop-filter:none;}
+:root[data-season="xmas"] .xm-snow{display:block !important;}
+:root[data-season="xmas"] .xm-lights::before{background:rgba(0,0,0,.45);}
+:root[data-season="xmas"] .xm-lights b{box-shadow:0 0 6px 1px var(--c) !important;}
+:root[data-season="xmas"] .app-header .pill-btn,:root[data-season="xmas"] .app-header #logoutBtn,:root[data-season="xmas"] #hdrVoiceSlot .voice-fab{background:rgba(255,255,255,.14) !important; color:#fff !important; border:1px solid rgba(255,255,255,.22) !important;}
+:root[data-season="xmas"] .app-header #userChip{background:#fff !important; color:var(--teal-deep) !important;}
+:root[data-season="xmas"] .brand-text h1{color:#fff;}
+:root[data-season="xmas"] .brand-text span,:root[data-season="xmas"] #appBuild{color:#fff !important; opacity:.7 !important;}
+:root[data-season="xmas"] .brand-mark{background:#fff; border:0;}
 </style>
 </head>
 <body>
@@ -1735,7 +1745,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v103</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v104</span>
       </div>
     </div>
     <div class="header-controls">
