@@ -1658,7 +1658,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v96</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v97</span>
       </div>
     </div>
     <div class="header-controls">
@@ -6440,11 +6440,9 @@ function chefSubscribe(){
       S.chef[key] = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); }).filter(chefMine)
         .sort(function(a, b){ return String(b.createdAt).localeCompare(String(a.createdAt)); });
       S.chef.loaded[key] = true;
-      if(key === "orders") chefTellPhone();
       if(S.appMode === "chef") renderChefDesk();
     }, function(){ S.chef.loaded[key] = "error"; S.chef.unsubs[key] = null; if(S.appMode === "chef") renderChefDesk(); });
   };
-  sub("orders", "chef_orders", 14);
   sub("checks", "chef_checks", 35);
   sub("waste", "chef_waste", 62);
 }
@@ -6466,7 +6464,7 @@ function chefTellPhone(){
   });
 }
 function chefTabs(){
-  var tabs = ["orders", "check", "waste"];
+  var tabs = ["check", "waste"];   // customer orders were dropped (Dec 2026): the manager doesn't want them on the chef's phone
   if(isManagerUser()) tabs.push("reports");
   return tabs;
 }
@@ -6474,7 +6472,7 @@ function renderChefDesk(){
   updateUserChip(); setActiveTab(); updateDeptSwitch();
   chefSubscribe();
   var tabs = chefTabs();
-  if(tabs.indexOf(S.chef.tab) < 0) S.chef.tab = "orders";
+  if(tabs.indexOf(S.chef.tab) < 0) S.chef.tab = "check";
   if(S.chef.tab === "reports"){ renderChefHub(); chefInjectTabs(); return; }
   var html = chefTabsHtml();
   if(!merchChefNeeded()) html += chefSummaryHtml();
@@ -6505,8 +6503,7 @@ function chefSummaryHtml(){
   S.chef.checks.forEach(function(c){ if(c.date === today) kinds[c.kind] = true; });
   var ym = today.slice(0, 7), kg = 0;
   S.chef.waste.forEach(function(w){ if(String(w.date || "").slice(0, 7) === ym && w.unit === "kg") kg += Number(w.qty) || 0; });
-  return '<div class="chef-hub-stats"><div><b>'+open+'</b><span>'+esc(t("chefDeskOpenOrders"))+'</span></div>' +
-    '<div><b>'+Object.keys(kinds).length+'/2</b><span>'+esc(t("chefDeskTodayCheck"))+'</span></div>' +
+  return '<div class="chef-hub-stats two"><div><b>'+Object.keys(kinds).length+'/2</b><span>'+esc(t("chefDeskTodayCheck"))+'</span></div>' +
     '<div><b>'+(Math.round(kg * 10) / 10)+'</b><span>'+esc(t("chefDeskWaste"))+' ('+esc(t("wsKg"))+')</span></div></div>';
 }
 
