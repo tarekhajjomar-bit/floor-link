@@ -1639,6 +1639,11 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
 .ck-row.warn, .chef-hub-stats>div.warn{border-color:var(--red);}
 .ws-qty{display:flex; gap:10px; align-items:center;}
 .ws-qty input{max-width:120px;}
+/* v96 audit: no sideways scroll from decorative watermarks; comfortable header tap targets */
+html,body{overflow-x:clip;}
+.app-header #logoutBtn,.app-header #userChip,.app-header #ideaHdrBtn,.app-header #chatHdrBtn,.app-header #langToggle,#hdrVoiceSlot .voice-fab{min-width:40px; min-height:40px;}
+.app-header #langToggle{min-width:52px;}
+.hs-bar{min-height:6px;}
 </style>
 </head>
 <body>
@@ -1654,7 +1659,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v99</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v100</span>
       </div>
     </div>
     <div class="header-controls">
@@ -11053,7 +11058,7 @@ boot();
     var label = (act.textContent || "").replace(/\d+\s*$/, "").trim();
     var el = document.createElement("section"); el.className = "fl-hero";
     el.innerHTML = '<small>' + date + '</small><h2></h2><p></p>' + (ART[act.id] || "");
-    el.querySelector("h2").textContent = greet + (name ? ", " + name : "");
+    el.querySelector("h2").textContent = greet + (name ? (document.documentElement.dir === "rtl" ? "، " : ", ") + name : "");
     el.querySelector("p").textContent = label + (xm ? (ar ? " · كل عام وأنتم بخير" : " · Merry Christmas") : "");
     main.insertBefore(el, first);
     try{ var bd = window.flBirthdayHtml ? window.flBirthdayHtml() : ""; if(bd) el.insertAdjacentHTML("beforebegin", bd); }catch(e){}
