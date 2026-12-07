@@ -6,7 +6,7 @@
 <title>Floor Link — Retail Operations</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Cairo:wght@600;700;800&family=Pacifico&family=El+Messiri:wght@600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Pacifico&family=El+Messiri:wght@600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -99,18 +99,16 @@ html{scroll-padding-top:env(safe-area-inset-top,0px); height:100%; overscroll-be
 *{box-sizing:border-box;}
 body{
   margin:0; min-height:100%; background:var(--paper); color:var(--ink);
-  font-family:'Rubik',system-ui,sans-serif;
+  font-family:'Noto Naskh Arabic',system-ui,sans-serif;
   -webkit-font-smoothing:antialiased;
   overscroll-behavior:none; touch-action:pan-y;
 }
-[dir="rtl"] body{font-family:'Rubik',system-ui,sans-serif;}
-/* Display type matches each brand's own site: Shoppies = Bricolage Grotesque (Cairo
-   for Arabic, since Bricolage has no Arabic glyphs); Omar = El Messiri, which is
-   Arabic-first and covers both. script-font is Shoppies' Pacifico wordmark — reserved
-   for one deliberate hero moment (the login screen), not everyday headers, since a
-   script face stops being legible at operational sizes. */
-.display-font{font-family:'Rubik',system-ui,sans-serif; font-weight:700;}
-[dir="rtl"] .display-font{font-family:'Rubik',system-ui,sans-serif; font-weight:700;}
+[dir="rtl"] body{font-family:'Noto Naskh Arabic',system-ui,sans-serif;}
+/* Type (Dec 2026, chosen by the owner): Lalezar for titles, Noto Naskh Arabic for text —
+   no generic "AI" fonts. Omar keeps El Messiri, its own brand face. script-font is Shoppies' Pacifico wordmark. */
+.display-font{font-family:'Lalezar',system-ui,sans-serif; font-weight:400;}
+.display-font, .display-font *{font-synthesis:none;}
+[dir="rtl"] .display-font{font-family:'Lalezar',system-ui,sans-serif; font-weight:400;}
 :root[data-brand="omar"] .display-font{font-family:'El Messiri',system-ui,sans-serif; font-weight:700;}
 .script-font{font-family:'Pacifico',cursive; font-weight:400;}
 .serif-accent{font-family:'Instrument Serif',serif; font-style:italic;}
@@ -1658,7 +1656,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v97</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v98</span>
       </div>
     </div>
     <div class="header-controls">
@@ -9794,9 +9792,9 @@ function fbCardCanvas(code){
       x.drawImage(logo, (W - lw) / 2, 70, lw, lh);
     }
     x.textAlign = "center"; x.fillStyle = "#1E1E1E";
-    x.direction = "rtl"; x.font = "800 64px Cairo, sans-serif";
+    x.direction = "rtl"; x.font = "400 64px Lalezar, sans-serif";
     x.fillText("رأيك بيهمّنا", W / 2, 345);
-    x.direction = "ltr"; x.font = "600 34px Cairo, sans-serif"; x.fillStyle = "#555555";
+    x.direction = "ltr"; x.font = "700 34px 'Noto Naskh Arabic', sans-serif"; x.fillStyle = "#555555";
     x.fillText("We'd love your feedback", W / 2, 398);
     var q = fbQr(fbCodeUrl(code)), n = q.getModuleCount();
     var size = 620, cell = Math.floor(size / (n + 4)), qs = cell * (n + 4);
@@ -9808,11 +9806,11 @@ function fbCardCanvas(code){
       if(q.isDark(r, col)) x.fillRect(qx + (col + 2) * cell, qy + (r + 2) * cell, cell, cell);
     }
     var ty = qy + qs + 90;
-    x.direction = "rtl"; x.font = "800 50px Cairo, sans-serif"; x.fillStyle = accent;
+    x.direction = "rtl"; x.font = "400 50px Lalezar, sans-serif"; x.fillStyle = accent;
     x.fillText("امسح الكود بكاميرا التلفون", W / 2, ty);
-    x.direction = "ltr"; x.font = "600 32px Cairo, sans-serif"; x.fillStyle = "#555555";
+    x.direction = "ltr"; x.font = "700 32px 'Noto Naskh Arabic', sans-serif"; x.fillStyle = "#555555";
     x.fillText("Scan with your phone camera", W / 2, ty + 52);
-    x.font = "500 22px Rubik, system-ui, sans-serif"; x.fillStyle = "#9A9A9A";
+    x.font = "500 22px 'Noto Naskh Arabic', system-ui, sans-serif"; x.fillStyle = "#9A9A9A";
     x.fillText(code.id, W / 2, H - 44);
     return c;
   });
