@@ -1644,6 +1644,17 @@ html,body{overflow-x:clip;}
 .app-header #logoutBtn,.app-header #userChip,.app-header #ideaHdrBtn,.app-header #chatHdrBtn,.app-header #langToggle,#hdrVoiceSlot .voice-fab{min-width:40px; min-height:40px;}
 .app-header #langToggle{min-width:52px;}
 .hs-bar{min-height:6px;}
+/* v101 design polish: one rhythm for chips, empty states and cards (no behaviour change) */
+.chip{min-height:44px; padding:6px 10px; line-height:1.25; text-align:center; text-wrap:balance;}
+.chip-row:has(> .chip-ok), .chip-row:has(> .chip-shift){gap:6px;}
+.chip-row:has(> .chip-shift) .chip.sel::before{display:none;}
+.chip-row:has(> .chip-shift) .chip.sel{font-weight:700;}
+.empty{padding:26px 16px; line-height:1.6; border-radius:var(--r-card);}
+.empty svg{width:40px; height:40px; opacity:.7; margin-bottom:6px;}
+.card{box-shadow:0 1px 2px rgba(20,20,20,.05);}
+.chef-tabs button{min-height:44px;}
+.section-title{letter-spacing:0;}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}}
 </style>
 </head>
 <body>
@@ -1659,7 +1670,7 @@ html,body{overflow-x:clip;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v100</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v101</span>
       </div>
     </div>
     <div class="header-controls">
