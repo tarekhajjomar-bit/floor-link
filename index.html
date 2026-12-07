@@ -1611,6 +1611,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
 .chat-msg.mine .chat-bub{background:var(--teal); color:#fff;} .chat-msg.theirs .chat-bub{background:var(--paper-2); color:var(--ink);}
 .chat-seen{color:#4fc3f7; font-weight:700;} .chat-sent{opacity:.7;} .chat-tick{font-size:13px; opacity:.6;} .chat-tick.seen{color:#4fc3f7; opacity:1; font-weight:700;}
 .chat-compose{display:flex; gap:8px; align-items:flex-end; margin-top:8px;} .chat-compose textarea{flex:1; resize:none;} .chat-compose .btn{flex:none; width:auto; padding:10px 16px;}
+.chef-welcome{display:flex; flex-direction:column; gap:4px; padding:14px 16px; margin-bottom:12px; border-radius:16px; background:linear-gradient(135deg,var(--teal),var(--teal-deep,var(--teal))); color:#fff;} .chef-welcome b{font-size:20px;} .chef-welcome span{font-size:13.5px; opacity:.92;}
 </style>
 </head>
 <body>
@@ -1626,7 +1627,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v91</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v92</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1820,7 +1821,7 @@ en:{
   viewDetails:"Details", hideDetails:"Hide",
   markReviewed:"Approve", reviewed:"Approved by manager",
   chatTitle:"Messages", chatMgr:"Management", chatPh:"Write a message…", chatSend:"Send", chatEmpty:"No messages yet — start the conversation.", chatNone:"No conversations yet. Pick someone to message.", chatPick:"Message an employee", chatBack:"Back", chatYou:"You", chatRead:"Read", chatSentLbl:"Sent", ideaTitle:"Got an idea?", ideaSub:"Something that would make the work easier or the shop better — tell the manager. Good ideas get adopted and thanked.", ideaBtn:"Send an idea", ideaPh:"Write your idea in a few lines…", ideaSend:"Send to the manager", ideaSent:"Thank you! Your idea was sent.", ideaCat_shelves:"Shelves", ideaCat_customers:"Customers", ideaCat_team:"Team & work", ideaCat_other:"Other", ideaStNew:"Sent", ideaStSeen:"Seen", ideaStAdopted:"Adopted — thank you!", ideaStRewarded:"Best idea of the quarter!", ideaRewardTitle:"Best idea of the quarter wins a reward!", ideaRewardText:"Every adopted idea gets a thank-you. The best idea that was put into action and worked each quarter wins 1 day off or 1 extra paid day.", ideaStWorked:"It worked!", ideaWorkedBtn:"It worked", ideaBest:"Best idea of the quarter", ideaBoardTitle:"Hall of fame — ideas that worked", ideaExTitle:"Not sure what to write? Tap an example to start from it:", ideaMgrReply:"Manager", ideaBoxTitle:"Ideas box", ideaNewWord:"new", ideaNone:"No ideas yet.", ideaAdopt:"Adopt", ideaMarkSeen:"Mark seen", ideaReplyPh:"Short reply or thanks (the employee will see it)…", ideaDelConfirm:"Delete this idea?",
-  omar:"Al-Hajj Omar Kashkaval", omarSub:"Daily check — required before you can submit", omarQ:"Is Al-Hajj Omar Kashkaval available on the shelf right now?", omarYes:"Available", omarNo:"Not available", omarPhoto:"Take a photo of the Al-Hajj Omar kashkaval on the shelf", omarPhotoEmpty:"Take a photo of the empty spot on the shelf", omarLive:"The photo must be taken live with the camera, not from the gallery.", omarNotePh:"How much is left / since when / what did you tell customers?", omarNeedStatus:"Answer the Al-Hajj Omar kashkaval question first.", omarNeedPhoto:"Take a live photo for the Al-Hajj Omar kashkaval check.", omarNeedNote:"Write a short note: why is the Al-Hajj Omar kashkaval not available?", omarM:"Al-Hajj Omar products", omarMQ:"Are the Al-Hajj Omar products in your department on the shelf right now?", omarMNote:"What is missing? Write which products are not available", omarMPhoto:"Photograph the Al-Hajj Omar products on the shelf", omarMPhotoEmpty:"Photograph the empty spot on the shelf", omarMNeedAll:"Answer for every Al-Hajj Omar product first.", omarMNeedNote:"Write which Al-Hajj Omar products are missing.",
+  omar:"Al-Hajj Omar Kashkaval", omarSub:"Daily check — required before you can submit", omarQ:"Is Al-Hajj Omar Kashkaval available on the shelf right now?", omarYes:"Available", omarNo:"Not available", omarPhoto:"Take a photo of the Al-Hajj Omar kashkaval on the shelf", omarPhotoEmpty:"Take a photo of the empty spot on the shelf", omarLive:"The photo must be taken live with the camera, not from the gallery.", omarNotePh:"How much is left / since when / what did you tell customers?", omarNeedStatus:"Answer the Al-Hajj Omar kashkaval question first.", omarNeedPhoto:"Take a live photo for the Al-Hajj Omar kashkaval check.", omarNeedNote:"Write a short note: why is the Al-Hajj Omar kashkaval not available?", chefWelcome:"Welcome, Chef {name}", chefWelcomeSub:"Start with the morning receiving, then photograph the fridge when you finish.", recvTitle:"Morning receiving", recvSub:"Did today's delivery arrive correctly? Log any problem.", recvOkLbl:"All received correctly", recvIssueLbl:"There is a problem", recvNotePh:"What is the problem? (missing, damaged, wrong item, warm…)", recvNeedStatus:"Answer the morning receiving first.", recvNeedNote:"Write what the receiving problem is.", fridgeTitle:"Fridge photo", fridgeSub:"Photograph the fridge when you finish — required.", fridgeNeedPhoto:"Photograph the fridge before you submit.", omarM:"Al-Hajj Omar products", omarMQ:"Are the Al-Hajj Omar products in your department on the shelf right now?", omarMNote:"What is missing? Write which products are not available", omarMPhoto:"Photograph the Al-Hajj Omar products on the shelf", omarMPhotoEmpty:"Photograph the empty spot on the shelf", omarMNeedAll:"Answer for every Al-Hajj Omar product first.", omarMNeedNote:"Write which Al-Hajj Omar products are missing.",
   mgrNotePh:"Write what to fix or keep doing — they'll see it on their next handover…", mgrNoteLbl:"Note for the team", mnTitle:"Note from the manager", mnSub:"On your handover", mnGotIt:"Got it — I'll sort it",
   saveNote:"Save note",
   photos:"Photos",
@@ -2221,7 +2222,7 @@ ar:{
   viewDetails:"التفاصيل", hideDetails:"إخفاء",
   markReviewed:"موافقة", reviewed:"تمت الموافقة من المدير",
   chatTitle:"الرسائل", chatMgr:"الإدارة", chatPh:"اكتب رسالة…", chatSend:"إرسال", chatEmpty:"ما في رسائل لسا — ابدأ المحادثة.", chatNone:"ما في محادثات لسا. اختار موظف لتبعتله.", chatPick:"ابعت رسالة لموظف", chatBack:"رجوع", chatYou:"إنت", chatRead:"قرأها", chatSentLbl:"انبعتت", ideaTitle:"عندك فكرة؟", ideaSub:"أي شي بيسهّل الشغل أو بيحسّن المحل — خبّر المدير. الأفكار الحلوة بتنعتمد وبتنشكر.", ideaBtn:"ابعت فكرة", ideaPh:"اكتب فكرتك بكم سطر…", ideaSend:"ابعتها للمدير", ideaSent:"يسلمو! وصلت فكرتك.", ideaCat_shelves:"الرفوف", ideaCat_customers:"الزباين", ideaCat_team:"الفريق والشغل", ideaCat_other:"غير هيك", ideaStNew:"انبعتت", ideaStSeen:"انشافت", ideaStAdopted:"انعتمدت — يعطيك العافية!", ideaStRewarded:"أفضل فكرة الربع!", ideaRewardTitle:"أفضل فكرة بالربع بتربح مكافأة!", ideaRewardText:"كل فكرة معتمدة بتنشكر. وأفضل فكرة انطبقت ونجحت بكل ربع بتربح يوم إجازة أو يوم إضافي مدفوع.", ideaStWorked:"نجحت!", ideaWorkedBtn:"نجحت", ideaBest:"أفضل فكرة الربع", ideaBoardTitle:"لوحة الشرف — أفكار نجحت", ideaExTitle:"مش عارف شو تكتب؟ دوس على مثال وعدّل عليه:", ideaMgrReply:"المدير", ideaBoxTitle:"صندوق الأفكار", ideaNewWord:"جديدة", ideaNone:"ما في أفكار لسا.", ideaAdopt:"اعتمدها", ideaMarkSeen:"شفتها", ideaReplyPh:"رد قصير أو شكر (بيوصل للموظف)…", ideaDelConfirm:"بدك تمسح هالفكرة؟",
-  omar:"قشقوان الحاج عمر", omarSub:"فحص يومي — إلزامي قبل ما تقدر ترسل", omarQ:"هل قشقوان الحاج عمر موجود على الرف هلق؟", omarYes:"موجود", omarNo:"مش موجود", omarPhoto:"صوّر قشقوان الحاج عمر على الرف", omarPhotoEmpty:"صوّر مكانه الفاضي على الرف", omarLive:"لازم الصورة تنصوّر مباشرة بالكاميرا، مش من الجاليري.", omarNotePh:"قديش ضايل / من إمتى / شو قلت للزباين؟", omarNeedStatus:"جاوب على سؤال قشقوان الحاج عمر أول.", omarNeedPhoto:"صوّر صورة مباشرة لفحص قشقوان الحاج عمر.", omarNeedNote:"اكتب ملاحظة قصيرة: ليش قشقوان الحاج عمر مش موجود؟", omarM:"بضاعة الحاج عمر", omarMQ:"هل بضاعة الحاج عمر اللي بقسمك موجودة على الرف هلق؟", omarMNote:"شو الناقص؟ اكتب أي منتج مش موجود", omarMPhoto:"صوّر بضاعة الحاج عمر على الرف", omarMPhotoEmpty:"صوّر مكان الناقص على الرف", omarMNeedAll:"جاوب عن كل منتج من بضاعة الحاج عمر أول.", omarMNeedNote:"اكتب أي منتجات من الحاج عمر مش موجودة.",
+  omar:"قشقوان الحاج عمر", omarSub:"فحص يومي — إلزامي قبل ما تقدر ترسل", omarQ:"هل قشقوان الحاج عمر موجود على الرف هلق؟", omarYes:"موجود", omarNo:"مش موجود", omarPhoto:"صوّر قشقوان الحاج عمر على الرف", omarPhotoEmpty:"صوّر مكانه الفاضي على الرف", omarLive:"لازم الصورة تنصوّر مباشرة بالكاميرا، مش من الجاليري.", omarNotePh:"قديش ضايل / من إمتى / شو قلت للزباين؟", omarNeedStatus:"جاوب على سؤال قشقوان الحاج عمر أول.", omarNeedPhoto:"صوّر صورة مباشرة لفحص قشقوان الحاج عمر.", omarNeedNote:"اكتب ملاحظة قصيرة: ليش قشقوان الحاج عمر مش موجود؟", chefWelcome:"أهلاً شيف {name}", chefWelcomeSub:"ابدأ بالاستلام الصبحي، ولما تخلّص صوّر البراد.", recvTitle:"استلام الصبح", recvSub:"البضاعة اللي إجت اليوم مستلمة مزبوط؟ سجّل أي مشكلة.", recvOkLbl:"كل شي مستلم مزبوط", recvIssueLbl:"في مشكلة", recvNotePh:"شو المشكلة؟ (ناقص، تالف، صنف غلط، مش بارد…)", recvNeedStatus:"جاوب عن استلام الصبح أول.", recvNeedNote:"اكتب شو مشكلة الاستلام.", fridgeTitle:"صورة البراد", fridgeSub:"صوّر البراد لما تخلّص — إلزامي.", fridgeNeedPhoto:"صوّر البراد قبل ما ترسل.", omarM:"بضاعة الحاج عمر", omarMQ:"هل بضاعة الحاج عمر اللي بقسمك موجودة على الرف هلق؟", omarMNote:"شو الناقص؟ اكتب أي منتج مش موجود", omarMPhoto:"صوّر بضاعة الحاج عمر على الرف", omarMPhotoEmpty:"صوّر مكان الناقص على الرف", omarMNeedAll:"جاوب عن كل منتج من بضاعة الحاج عمر أول.", omarMNeedNote:"اكتب أي منتجات من الحاج عمر مش موجودة.",
   mgrNotePh:"اكتب شو لازم يصلحوا أو يكملوا عليه — بتظهرلهم بالهاندأوفر الجاية…", mgrNoteLbl:"ملاحظة للفريق", mnTitle:"ملاحظة من المدير", mnSub:"على هاندأوفرك", mnGotIt:"تمام، رح صلّحها",
   saveNote:"حفظ الملاحظة",
   photos:"الصور",
@@ -3196,6 +3197,7 @@ function freshMerchForm(){
     time: now.toTimeString().slice(0,5),
     display:{status:"", notes:"", photos:[]},
     omar:{status:"", notes:"", photos:[], items:{}},
+    recv:{status:"", notes:"", photos:[]},
     hasOrder:false,
     orderItems:[],
     orderEditIdx: -1,
@@ -4494,6 +4496,7 @@ function shotQuality(canvas){
 function camAdd(target, file){
   if(target === "merch") uploadMerchPhoto(file);
   else if(target === "momar") uploadMerchOmar(file);
+  else if(target === "mrecv") uploadMerchRecv(file);
   else if(target.indexOf("pull:") === 0) uploadPullPhoto(target.slice(5), file);
   else if(target.indexOf("orderItem:") === 0) uploadOrderItemPhoto(parseInt(target.slice(10),10), file);
   else uploadPhoto(target, file);
@@ -4587,13 +4590,14 @@ document.addEventListener("click", function(e){
   if(CAM_BYPASS || !e.target.closest) return;
   var lab = e.target.closest(".photo-add");
   if(!lab) return;
-  var input = lab.querySelector("input[data-photo-add], input#mPhotoAdd, input#mOmarAdd");
+  var input = lab.querySelector("input[data-photo-add], input#mPhotoAdd, input#mOmarAdd, input#mRecvAdd");
   if(!input) return;
   if(input.getAttribute("data-zone")) S.shelfZone = input.getAttribute("data-zone");
   e.preventDefault(); e.stopPropagation();
   var target, title;
   if(input.id === "mPhotoAdd"){ target = "merch"; title = t("displayTitle"); }
   else if(input.id === "mOmarAdd"){ target = "momar"; title = t("omarM"); }
+  else if(input.id === "mRecvAdd"){ target = "mrecv"; title = t("recvTitle"); }
   else {
     target = input.getAttribute("data-photo-add");
     title = target === SHELF_TARGET ? deptLabel(S.shelfZone) : target.indexOf("reqOut:") === 0 ? t(target.slice(7)) :
@@ -5746,6 +5750,37 @@ function merchOmarProblem(f){
   if(f.omar.status === "issue" && !(f.omar.notes || "").trim()) return "omarMNeedNote";
   return "";
 }
+/* Chef departments (Charcuterie / dairy & cheese fridge): morning receiving log + a mandatory fridge photo. */
+var CHEF_DEPTS = ["dairy_cheese_selfservice_fridge"];
+function merchChefNeeded(){ var u = S.currentUser; return !!(u && u.role === "merchandiser" && CHEF_DEPTS.indexOf(u.department) >= 0); }
+function chefFirstName(){ var n = ((S.currentUser && S.currentUser.fullName) || "").trim().split(/\s+/)[0]; return n; }
+function merchChefProblem(f){
+  if(!merchChefNeeded()) return "";
+  if(!f.recv || !f.recv.status) return "recvNeedStatus";
+  if(f.recv.status === "issue" && !(f.recv.notes || "").trim()) return "recvNeedNote";
+  if(!f.display.photos.some(function(p){ return p.id; })) return "fridgeNeedPhoto";
+  return "";
+}
+function uploadMerchRecv(file){
+  if(!S.assets) return;
+  var item = {url:URL.createObjectURL(file), id:null, pending:true, _file:file};
+  S.merchForm.recv.photos.push(item);
+  startPhotoUpload(item, renderMerchForm);
+}
+function merchRecvBlock(f){
+  var c = f.recv, thumbs = "";
+  c.photos.forEach(function(p, i){
+    thumbs += '<div class="photo-thumb'+(p.pending?" up":"")+'"><img src="'+esc(p.url)+'" alt="" data-img-zoom="'+esc(p.url)+'">' +
+      (p.failed ? '<button class="retry" type="button" data-mrecv-retry="'+i+'" aria-label="retry">↻</button>' : '') +
+      '<button class="rm" type="button" data-mrecv-rm="'+i+'">'+ICONS.close+'</button></div>';
+  });
+  var add = S.canWriteAssets ? '<label class="photo-add">'+ICONS.camera+'<input type="file" accept="image/*" capture="environment" id="mRecvAdd"></label>' : "";
+  return '<div class="chip-row">' +
+      '<button type="button" class="chip chip-ok'+(c.status === "ok" ? " sel" : "")+'" data-mrecv-status="ok">✅ '+esc(t("recvOkLbl"))+'</button>' +
+      '<button type="button" class="chip chip-issue'+(c.status === "issue" ? " sel" : "")+'" data-mrecv-status="issue">⚠️ '+esc(t("recvIssueLbl"))+'</button></div>' +
+    (c.status === "issue" ? '<div class="field" style="margin-top:10px;"><textarea id="m_recvNotes" placeholder="'+esc(t("recvNotePh"))+'">'+esc(c.notes)+'</textarea></div>' +
+      '<div class="photo-row">'+thumbs+add+'</div>' : '');
+}
 function uploadMerchOmar(file){
   if(!S.assets) return;
   var item = {url:URL.createObjectURL(file), id:null, pending:true, _file:file};
@@ -5887,6 +5922,7 @@ function renderMerchForm(){
   var mslides = [];
   mslides.push({key:"info", ico:"merchInfoTitle", info:true, title:hsInfoMerch(f).title, sub:hsInfoMerch(f).sub, lb:"merchInfoTitle",
     html:'<div class="card">' +
+      (merchChefNeeded() ? '<div class="chef-welcome"><b>👨‍🍳 '+esc(t("chefWelcome").replace("{name}", chefFirstName()))+'</b><span>'+esc(t("chefWelcomeSub"))+'</span></div>' : '') +
       '<div class="field"><label>'+t("merchNameLabel")+'</label><input type="text" value="'+esc(f.merchName)+'" disabled></div>' +
       companyField +
       '<div class="grid-2">' +
@@ -5894,13 +5930,18 @@ function renderMerchForm(){
         '<div class="field"><label>'+t("time")+'</label><input type="time" id="m_time" value="'+esc(f.time)+'"></div>' +
       '</div>' +
     '</div>'});
+  if(merchChefNeeded()){
+    if(!f.recv) f.recv = {status:"", notes:"", photos:[]};
+    mslides.push({key:"recv", ico:"merchInfoTitle", title:t("recvTitle"), sub:t("recvSub"), lb:"recvTitle", status:f.recv.status, just:S.justCat === "mrecv",
+      html:'<div class="card">'+merchRecvBlock(f)+'</div>'});
+  }
   if(merchOmarNeeded()){
     if(!f.omar) f.omar = {status:"", notes:"", photos:[], items:{}};
     merchOmarSync(f);
     mslides.push({key:"omar", ico:"omar", title:t("omarM"), sub:t("omarSub"), lb:"omarM", status:f.omar.status, just:S.justCat === "momar",
       html:'<div class="card omar-card">' + merchOmarBlock(f) + '</div>'});
   }
-  mslides.push({key:"display", ico:"displayTitle", title:t("displayTitle"), sub:t("displaySub"), lb:"displayTitle", status:f.display.status, just:S.justCat === "mdisplay",
+  mslides.push({key:"display", ico:"displayTitle", title:merchChefNeeded() ? t("fridgeTitle") : t("displayTitle"), sub:merchChefNeeded() ? t("fridgeSub") : t("displaySub"), lb:merchChefNeeded() ? "fridgeTitle" : "displayTitle", status:f.display.status, just:S.justCat === "mdisplay",
     html:'<div class="card">' +
       '<div class="chip-row">' +
         '<button type="button" class="chip chip-ok'+okSel+'" data-mdisplay-status="ok">'+t("statusOk")+'</button>' +
@@ -6017,6 +6058,24 @@ function wireMerchForm(){
   if(scanItemBtn){
     scanItemBtn.onclick = function(){ openScanner("order"); };
   }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mrecv-status]"), function(btn){
+    btn.onclick = function(){
+      var v = this.getAttribute("data-mrecv-status");
+      f.recv.status = (f.recv.status === v) ? "" : v;
+      S.justCat = "mrecv"; clearTimeout(S.justT); S.justT = setTimeout(function(){ S.justCat = null; }, 900);
+      renderMerchForm();
+    };
+  });
+  var mrn = document.getElementById("m_recvNotes");
+  if(mrn) mrn.oninput = function(){ f.recv.notes = this.value; };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mrecv-rm]"), function(btn){
+    btn.onclick = function(){ f.recv.photos.splice(parseInt(this.getAttribute("data-mrecv-rm"),10), 1); renderMerchForm(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mrecv-retry]"), function(btn){
+    btn.onclick = function(e){ e.preventDefault(); e.stopPropagation(); var it = f.recv.photos[parseInt(this.getAttribute("data-mrecv-retry"),10)]; if(it && it.failed) startPhotoUpload(it, renderMerchForm); };
+  });
+  var rcInp = document.getElementById("mRecvAdd");
+  if(rcInp) rcInp.onchange = function(){ Array.prototype.slice.call(this.files || []).forEach(function(file){ uploadMerchRecv(file); }); this.value = ""; };
   Array.prototype.forEach.call(document.querySelectorAll("[data-momar-item]"), function(btn){
     btn.onclick = function(){
       var pv = this.getAttribute("data-momar-item").split(":");
@@ -6047,8 +6106,8 @@ function wireMerchForm(){
   document.getElementById("merchForm").onsubmit = function(e){
     e.preventDefault();
     try{
-      if(merchOmarProblem(S.merchForm)){
-        var pi = (S.hsSlides || []).indexOf("omar");
+      if(merchChefProblem(S.merchForm) || merchOmarProblem(S.merchForm)){
+        var pi = (S.hsSlides || []).indexOf(merchChefProblem(S.merchForm) ? (merchChefProblem(S.merchForm) === "fridgeNeedPhoto" ? "display" : "recv") : "omar");
         if(pi >= 0 && pi !== S.hsStep) hsGo(pi, pi > S.hsStep ? 1 : -1);
       }
     }catch(err){}
@@ -6063,6 +6122,8 @@ function submitMerchVisit(){
     return;
   }
   if(anyPhotoUploading(f.display.photos) || (f.omar && anyPhotoUploading(f.omar.photos))){ toast(t("photosStillUploading")); return; }
+  if(f.recv && anyPhotoUploading(f.recv.photos)){ toast(t("photosStillUploading")); return; }
+  if(merchChefProblem(f)){ toast(t(merchChefProblem(f))); return; }
   if(merchOmarProblem(f)){ toast(t(merchOmarProblem(f))); return; }
   if(f.hasOrder){
     // Check "still uploading" FIRST. A photo that was just taken is pending
@@ -6103,6 +6164,7 @@ function submitMerchVisit(){
     submittedByUserId: S.currentUser ? S.currentUser.id : null,
     submittedByUsername: S.currentUser ? (S.currentUser.username || "") : null,
     display: {status: f.display.status, notes: f.display.notes.trim(), photos: photoIds},
+    recv: merchChefNeeded() ? {status: f.recv.status, notes: (f.recv.notes || "").trim(), photos: f.recv.photos.filter(function(p){ return p.id; }).map(function(p){ return p.id; })} : null,
     omar: merchOmarNeeded() ? {status: f.omar.status, notes: (f.omar.notes || "").trim(), items: merchOmarProducts().map(function(pr){ return {id:pr.id, status:f.omar.items[pr.id]}; }), photos: f.omar.photos.filter(function(p){ return p.id; }).map(function(p){ return p.id; })} : null,
     hasOrder: !!f.hasOrder, orderItems: items,
     shortages: f.shortages.trim(),
@@ -6123,6 +6185,11 @@ function resolveMerchPhotoUrls(doc){
     var clone = Object.assign({}, doc.display);
     clone.photoUrls = (clone.photos || []).map(function(id){ return id; });
     doc.display = clone;
+  }
+  if(doc.recv){
+    var rc = Object.assign({}, doc.recv);
+    rc.photoUrls = (rc.photos || []).map(function(id){ return id; });
+    doc.recv = rc;
   }
   if(doc.omar){
     var oc = Object.assign({}, doc.omar);
@@ -6217,6 +6284,11 @@ function merchLogCard(l){
   var body = "";
   if(open){
     body += '<div class="log-body">';
+    if(l.recv && l.recv.status){
+      body += '<div class="log-cat omar-log '+(l.recv.status === "ok" ? "ok" : "bad")+'"><div class="log-cat-head"><b>📦 '+esc(t("recvTitle"))+'</b><span class="omar-badge '+(l.recv.status === "ok" ? "ok" : "bad")+'">'+esc(l.recv.status === "ok" ? t("recvOkLbl") : t("recvIssueLbl"))+'</span></div>' +
+        (l.recv.notes ? '<p class="log-note">'+esc(l.recv.notes)+'</p>' : '') +
+        ((l.recv.photoUrls || []).length ? '<div class="thumb-gallery">'+l.recv.photoUrls.map(function(u){ return '<img class="thumb-sm" src="'+esc(u)+'">'; }).join("")+'</div>' : '') + '</div>';
+    }
     if(l.omar && l.omar.status){
       body += '<div class="log-cat omar-log '+(l.omar.status === "ok" ? "ok" : "bad")+'"><div class="log-cat-head"><b>🧀 '+esc(t("omarM"))+'</b><span class="omar-badge '+(l.omar.status === "ok" ? "ok" : "bad")+'">'+esc(t(l.omar.status === "ok" ? "omarYes" : "omarNo"))+'</span></div>' +
         (l.omar.items || []).map(function(it){ return '<p class="log-note">'+(it.status === "ok" ? "✅ " : "❌ ")+esc(omarProdName(it.id))+'</p>'; }).join("") +
