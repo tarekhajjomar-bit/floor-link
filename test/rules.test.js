@@ -49,6 +49,9 @@ async function main() {
     });
     await db.doc("handovers/h1").set({ company: "shoppies", managerNote: "" });
     await db.doc("catalog/c1").set({ name: "Rice" });
+    await db.doc("merch_visits/mv1").set({ company: "shoppies", merchName: "M" });
+    await db.doc("quick_shortages/qs1").set({ company: "shoppies", resolved: false });
+    await db.doc("chef_orders/co1").set({ title: "x", status: "new" });
     await db.doc("settings/expiry").set({ days: [7, 3, 1] });
     await db.doc("delivery_shifts/d1").set({ branch: "B", month: "2026-11" });
     await db.doc("voice_messages/v1").set({ recipientIds: ["employee-1"], listened: {}, url: "x" });
@@ -252,6 +255,30 @@ async function main() {
   await check("viewer and anonymous have no chat access", async () => {
     await assertFails(viewer.doc("chats/employee-1").get());
     await assertFails(anon.doc("chats/employee-1").get());
+  });
+
+  await check("staff can file a merch visit but cannot edit or delete one; manager can", async () => {
+    await assertSucceeds(employee.doc("merch_visits/mv2").set({ company: "shoppies", merchName: "M2" }));
+    await assertFails(employee.doc("merch_visits/mv1").update({ merchName: "hacked" }));
+    await assertFails(employee.doc("merch_visits/mv1").delete());
+    await assertSucceeds(manager.doc("merch_visits/mv1").delete());
+  });
+  await check("staff can resolve a shortage but cannot delete it; manager can", async () => {
+    await assertSucceeds(employee.doc("quick_shortages/qs1").update({ resolved: true }));
+    await assertFails(employee.doc("quick_shortages/qs1").delete());
+    await assertSucceeds(manager.doc("quick_shortages/qs1").delete());
+  });
+  await check("open collections: staff create/update, only the manager deletes", async () => {
+    await assertSucceeds(employee.doc("chef_orders/co2").set({ title: "y", status: "new" }));
+    await assertSucceeds(employee.doc("chef_orders/co1").update({ status: "ready" }));
+    await assertFails(employee.doc("chef_orders/co1").delete());
+    await assertSucceeds(manager.doc("chef_orders/co1").delete());
+  });
+  await check("attendance needs the owner's email to be verified", async () => {
+    const unverified = ctx("owner-x", { email: "tarek.hajjomar@gmail.com", email_verified: false });
+    const verified = ctx("owner-y", { email: "tarek.hajjomar@gmail.com", email_verified: true });
+    await assertFails(unverified.doc("attendance_days/2026-12-01").get());
+    await assertSucceeds(verified.doc("attendance_days/2026-12-01").get());
   });
 
   console.log(`\n${passed} passed, ${failed} failed\n`);

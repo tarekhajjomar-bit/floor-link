@@ -149,11 +149,14 @@ service cloud.firestore {
     }
     match /merch_visits/{docId} {
       allow read: if canReadCompany(resource.data.company);
-      allow write: if canWrite();
+      // Staff file a visit; only the manager edits or deletes one (evidence can't be wiped by a staff account).
+      allow create: if canWrite();
+      allow update, delete: if isManager();
     }
     match /quick_shortages/{docId} {
       allow read: if canReadCompany(resource.data.company);
-      allow write: if canWrite();
+      allow create, update: if canWrite();
+      allow delete: if isManager();
     }
 
     // ---------------- suggestions (idea box, Dec 2026) ----------------
@@ -422,7 +425,7 @@ service cloud.firestore {
     // bypasses these rules). Only the owner reads for now; nobody writes from
     // the app. Keep this list in sync with ATT_OWNERS in index.html.
     function isAttendanceOwner() {
-      return isSignedIn() && request.auth.token.email in ['tarek.hajjomar@gmail.com'];
+      return isSignedIn() && request.auth.token.email_verified == true && request.auth.token.email in ['tarek.hajjomar@gmail.com'];
     }
     match /attendance_days/{day} {
       allow read: if isAttendanceOwner();
@@ -879,7 +882,11 @@ service cloud.firestore {
                   && (!isViewer() || collection in ['catalog', 'settings']);
       // fcm_tokens stays writable while someone is locked: a locked person
       // still has to keep receiving the reminder notifications.
-      allow write: if canWrite()
+      allow create, update: if canWrite()
+                   && !collection.matches('kitchen_.*')
+                   && !(collection in ['handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'catalog', 'settings', 'suggestions', 'chats']);
+      // Deleting in the open collections is the manager's only.
+      allow delete: if isManager()
                    && !collection.matches('kitchen_.*')
                    && !(collection in ['handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'catalog', 'settings', 'suggestions', 'chats']);
     }
