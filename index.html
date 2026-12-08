@@ -1777,7 +1777,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v114</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v115</span>
       </div>
     </div>
     <div class="header-controls">
@@ -4567,11 +4567,11 @@ function shrinkPhoto(file){
     var url = URL.createObjectURL(file), img = new Image();
     img.onload = function(){
       try{
-        var max = 1600, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
-        if(k === 1 && file.size < 900000){ URL.revokeObjectURL(url); resolve(file); return; }
+        var max = 1280, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+        if(k === 1 && file.size < 300000){ URL.revokeObjectURL(url); resolve(file); return; }
         var c = document.createElement("canvas"); c.width = Math.round(w*k); c.height = Math.round(h*k);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        c.toBlob(function(blob){ URL.revokeObjectURL(url); resolve(blob && blob.size ? blob : file); }, "image/jpeg", 0.82);
+        c.toBlob(function(blob){ URL.revokeObjectURL(url); resolve(blob && blob.size && blob.size < file.size ? blob : file); }, "image/jpeg", 0.75);
       }catch(e){ URL.revokeObjectURL(url); resolve(file); }
     };
     img.onerror = function(){ URL.revokeObjectURL(url); resolve(file); };
@@ -9946,7 +9946,7 @@ function wireScanner(){
       // months. If it expired after 30 days like an ordinary visit photo,
       // the product picture would silently vanish from the catalog and keep
       // reappearing as a re-photograph chore on a schedule nobody asked for.
-      S.assets.upload(file).then(function(res){
+      shrinkPhoto(file).then(function(small){ return S.assets.upload(small); }).then(function(res){
         tf.image = {id:res.id, url:res.url};
         renderScanner();
       }).catch(function(){ toast(t("connError")); });
