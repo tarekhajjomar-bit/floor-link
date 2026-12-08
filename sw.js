@@ -61,7 +61,7 @@ self.addEventListener("notificationclick", (event) => {
   );
 });
 
-const CACHE_NAME = "floorlink-shell-v112";
+const CACHE_NAME = "floorlink-shell-v113";
 const SHELL_FILES = [
   "./",
   "./index.html",

@@ -1757,6 +1757,10 @@ main .card > .section-title:first-child::before{display:none !important;}
 .tdy-ico{width:30px; height:30px; border-radius:8px; display:grid; place-items:center; flex:none;} .tdy-ico svg{width:18px; height:18px;}
 .tdy-l{flex:1; min-width:0;} .tdy-v{display:flex; align-items:center; gap:6px; color:var(--ink-dim);} .tdy-v em{font-style:normal;}
 .tdy-bd{background:var(--red); color:#fff; border-radius:99px; min-width:22px; height:22px; padding:0 7px; display:inline-grid; place-items:center; font-size:13px;}
+.tdy-sk{display:inline-block; width:26px; height:16px; border-radius:6px; vertical-align:middle; background:linear-gradient(90deg,var(--paper-2,#e5e5ea) 25%,rgba(150,150,160,.28) 50%,var(--paper-2,#e5e5ea) 75%); background-size:200% 100%; animation:tdySk 1.2s linear infinite;}
+.tdy-sum .tdy-sk{width:40px; height:28px; border-radius:8px;}
+@keyframes tdySk{from{background-position:200% 0} to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.tdy-sk{animation:none;}}
 .tdy-chev{width:14px; height:14px;} [dir="rtl"] .tdy-chev{transform:scaleX(-1);}
 </style>
 </head>
@@ -1773,7 +1777,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v112</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v113</span>
       </div>
     </div>
     <div class="header-controls">
@@ -2918,7 +2922,7 @@ var S = {
   db: null, assets: null, user: null,
   canWriteAssets: false,
   logs: [],
-  logsLoaded: false,
+  logsLoaded: false, chatsLoaded: false,
   filters: {company:"", status:"", range:"7"},
   expanded: {},
   form: null,
@@ -5264,9 +5268,11 @@ function subscribeChats(){
   ref.onSnapshot(function(snap){
     if(mgr) S.chats = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data() || {}); });
     else S.chatMine = snap.exists ? Object.assign({id:snap.id}, snap.data() || {}) : null;
+    S.chatsLoaded = true;
     chatBtnUpdate();
     if(S.chatModal) renderChatModal();
-  }, function(){ subRetry("chats"); });
+    todayRefresh();
+  }, function(){ S.chatsLoaded = true; subRetry("chats"); todayRefresh(); });
 }
 function chatUnreadTotal(){
   if(isManagerUser()) return (S.chats || []).reduce(function(a, c){ return a + (c.unreadManager || 0); }, 0);
@@ -6483,24 +6489,29 @@ function todayStats(){
   var exp = (S.trackedItems || []).filter(function(i){ var d = i.expiryDate ? computeDaysLeft(i.expiryDate) : null; return d !== null && d <= 3; }).length;
   return {handovers:ho.length, merch:mr.length, pending:pend, problems:prob, shortages:short, expiring:exp, unread:chatUnreadTotal()};
 }
+function todayRefresh(){ if(S.appMode === "today") try{ renderToday(); }catch(e){} }
 function renderToday(){
   updateUserChip(); setActiveTab(); updateDeptSwitch();
   var st = todayStats();
+  var ld = {ho:!!S.logsLoaded, mr:!!S.merchLogsLoaded, sh:!!S.quickShortagesLoaded, ex:!!S.trackedItemsLoaded, ch:!!S.chatsLoaded};
+  ld.prob = ld.ho && ld.mr;
+  var sk = '<i class="tdy-sk" aria-hidden="true"></i>';
+  var allLoaded = ld.ho && ld.mr && ld.sh && ld.ex && ld.ch;
   var svg = function(d){ return '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'; };
   var chev = '<svg class="tdy-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>';
-  function row(act, color, ico, label, val, hot){
-    return '<button type="button" class="tdy-row" data-tdy="'+act+'"><span class="tdy-ico" style="background:'+color+'">'+svg(ico)+'</span><span class="tdy-l">'+esc(label)+'</span><span class="tdy-v">'+(hot && val ? '<b class="tdy-bd">'+val+'</b>' : '<em>'+val+'</em>')+chev+'</span></button>';
+  function row(act, color, ico, label, val, hot, ready){
+    var v = !ready ? sk : (hot && val ? '<b class="tdy-bd">'+val+'</b>' : '<em>'+val+'</em>');
+    return '<button type="button" class="tdy-row" data-tdy="'+act+'"><span class="tdy-ico" style="background:'+color+'">'+svg(ico)+'</span><span class="tdy-l">'+esc(label)+'</span><span class="tdy-v">'+v+chev+'</span></button>';
   }
   var att = st.unread + st.problems + st.shortages + st.expiring + st.pending;
-  var html = '<div class="tdy-sum"><div><b>'+st.handovers+'</b><span>'+esc(t("todayHandovers"))+'</span></div><div><b>'+st.merch+'</b><span>'+esc(t("todayMerch"))+'</span></div><div><b class="'+(st.shortages ? "warn" : "")+'">'+st.shortages+'</b><span>'+esc(t("todayShortages"))+'</span></div></div>';
+  var html = '<div class="tdy-sum"'+(allLoaded ? '' : ' aria-busy="true"')+'><div><b>'+(ld.ho ? st.handovers : sk)+'</b><span>'+esc(t("todayHandovers"))+'</span></div><div><b>'+(ld.mr ? st.merch : sk)+'</b><span>'+esc(t("todayMerch"))+'</span></div><div><b class="'+(ld.sh && st.shortages ? "warn" : "")+'">'+(ld.sh ? st.shortages : sk)+'</b><span>'+esc(t("todayShortages"))+'</span></div></div>';
   html += '<div class="tdy-sec">'+esc(t("todayAttention"))+'</div><div class="tdy-grp">' +
-    row("chat","#ff3b30",'<path d="M4 5h16v11H8l-4 4z"/>',t("todayUnread"),st.unread,true) +
-    row("problems","#ff9500",'<path d="M12 3v10M12 17h.01M4 20h16L12 4z"/>',t("todayProblems"),st.problems,true) +
-    row("pending","#007aff",'<path d="M5 12l5 5 9-10"/>',t("todayPending"),st.pending,false) +
-    row("shortages","#af52de",'<path d="M6 7h12l-1 13H7zM9 7V4h6v3"/>',t("todayShortages"),st.shortages,true) +
-    row("expiry","#d62b1f",'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',t("todayExpiring"),st.expiring,true) + '</div>';
-  if(!att) html += '<p class="hint" style="text-align:center;margin:14px 0;">'+esc(t("todayAllClear"))+'</p>';
-  if(!S.logsLoaded && !S.merchLogsLoaded) html += '<p class="hint" style="text-align:center;">'+esc(t("todayLoading"))+'</p>';
+    row("chat","#ff3b30",'<path d="M4 5h16v11H8l-4 4z"/>',t("todayUnread"),st.unread,true,ld.ch) +
+    row("problems","#ff9500",'<path d="M12 3v10M12 17h.01M4 20h16L12 4z"/>',t("todayProblems"),st.problems,true,ld.prob) +
+    row("pending","#007aff",'<path d="M5 12l5 5 9-10"/>',t("todayPending"),st.pending,false,ld.ho) +
+    row("shortages","#af52de",'<path d="M6 7h12l-1 13H7zM9 7V4h6v3"/>',t("todayShortages"),st.shortages,true,ld.sh) +
+    row("expiry","#d62b1f",'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',t("todayExpiring"),st.expiring,true,ld.ex) + '</div>';
+  if(allLoaded && !att) html += '<p class="hint" style="text-align:center;margin:14px 0;">'+esc(t("todayAllClear"))+'</p>';
   document.getElementById("main").innerHTML = html;
   Array.prototype.forEach.call(document.querySelectorAll("[data-tdy]"), function(b){
     b.onclick = function(){
@@ -8257,7 +8268,8 @@ function subscribeQuickShortages(){
     S.quickShortages = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data() || {}); });
     S.quickShortagesLoaded = true;
     if(S.appMode === "handover" && S.view === "dashboard") renderDashboard();
-  }, function(){ S.quickShortagesLoaded = true; subRetry("shortages"); });
+    todayRefresh();
+  }, function(){ S.quickShortagesLoaded = true; subRetry("shortages"); todayRefresh(); });
 }
 
 /* Delivery / call-center phone: one card to log an item a customer asked for and we didn't have. */
@@ -8469,7 +8481,8 @@ function subscribeTrackedItems(){
     S.trackedItemsLoaded = true;
     cbCheckCelebrate();
     if(S.appMode === "expiry" && S.view === "dashboard") renderTrackedDashboard();
-  }, function(){ S.trackedItemsLoaded = true; subRetry("items"); });
+    todayRefresh();
+  }, function(){ S.trackedItemsLoaded = true; subRetry("items"); todayRefresh(); });
 }
 
 /* ---------- Shelf of the week ----------
@@ -10909,23 +10922,27 @@ function subscribeViewerData(){
     S.logs = list.sort(byNewest).slice(0, 300).map(resolvePhotoUrls);
     S.logsLoaded = true;
     if(S.appMode === "handover" && S.view === "dashboard") renderDashboard();
+    todayRefresh();
   });
   perCompany("merch_visits", function(list){
     S.merchLogs = list.sort(byNewest).slice(0, 300).map(resolveMerchPhotoUrls);
     S.merchLogsLoaded = true;
     chefReportToday();
     if(S.appMode === "merch" && S.view === "dashboard") renderMerchDashboard();
+    todayRefresh();
   });
   perCompany("quick_shortages", function(list){
     S.quickShortages = list.sort(byNewest);
     S.quickShortagesLoaded = true;
     if(S.appMode === "handover" && S.view === "dashboard") renderDashboard();
+    todayRefresh();
   });
   perCompany("expiry_items", function(list){
     S.trackedItems = list.sort(function(a, b){ return String(a.expiryDate || "").localeCompare(String(b.expiryDate || "")); });
     S.trackedItemsLoaded = true;
     cbCheckCelebrate();
     if(S.appMode === "expiry" && S.view === "dashboard") renderTrackedDashboard();
+    todayRefresh();
   });
 }
 
@@ -10938,9 +10955,11 @@ function subscribeLogs(){
     });
     S.logsLoaded = true;
     if(S.view === "dashboard") renderDashboard();
+    todayRefresh();
   }, function(err){
     S.logsLoaded = true; subRetry("logs");
     if(S.view === "dashboard") renderDashboard();
+    todayRefresh();
   });
 }
 
