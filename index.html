@@ -1777,7 +1777,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v113</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v114</span>
       </div>
     </div>
     <div class="header-controls">
@@ -3134,6 +3134,12 @@ function ensureSubs(){
     startSub("shelfw", subscribeShelfWeek);
     if(dash) startSub("ideas", subscribeSuggestions);
     if(dash){ startSub("logs", subscribeLogs); if(mgr) startSub("shortages", subscribeQuickShortages); }
+  } else if(mode === "today" && mgr){
+    // the Today screen summarises every department, so it needs all four feeds
+    startSub("logs", subscribeLogs);
+    startSub("merch", subscribeMerchLogs);
+    startSub("shortages", subscribeQuickShortages);
+    startSub("items", subscribeTrackedItems);
   } else if(mode === "merch" && dash){
     startSub("ideas", subscribeSuggestions);
     startSub("merch", subscribeMerchLogs);
@@ -6408,9 +6414,11 @@ function subscribeMerchLogs(){
     S.merchLogsLoaded = true;
     chefReportToday();
     if(S.appMode === "merch" && S.view === "dashboard") renderMerchDashboard();
+    todayRefresh();
   }, function(){
     S.merchLogsLoaded = true; subRetry("merch");
     if(S.appMode === "merch" && S.view === "dashboard") renderMerchDashboard();
+    todayRefresh();
   });
 }
 
@@ -6491,7 +6499,7 @@ function todayStats(){
 }
 function todayRefresh(){ if(S.appMode === "today") try{ renderToday(); }catch(e){} }
 function renderToday(){
-  updateUserChip(); setActiveTab(); updateDeptSwitch();
+  updateUserChip(); setActiveTab(); updateDeptSwitch(); ensureSubs();
   var st = todayStats();
   var ld = {ho:!!S.logsLoaded, mr:!!S.merchLogsLoaded, sh:!!S.quickShortagesLoaded, ex:!!S.trackedItemsLoaded, ch:!!S.chatsLoaded};
   ld.prob = ld.ho && ld.mr;
