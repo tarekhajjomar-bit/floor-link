@@ -1612,6 +1612,7 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
 .chef-welcome{display:flex; flex-direction:column; gap:4px; padding:14px 16px; margin-bottom:12px; border-radius:16px; background:linear-gradient(135deg,var(--red-deep,#8e1d14),var(--red,#c9291b)); color:#fff; border:1.5px solid #f2c14e; box-shadow:0 4px 18px rgba(201,41,27,.25);} .chef-welcome small{font-size:13px; opacity:.9;} .chef-welcome b{font-size:22px;} .chef-welcome em{font-style:normal; font-size:12.5px; opacity:.9;} .chef-welcome p{margin:8px 0 0; font-size:14px; line-height:1.55; font-weight:500;} .chef-chips{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;} .chef-chips span{background:rgba(255,255,255,.2); padding:3px 10px; border-radius:99px; font-size:12.5px; font-weight:600;}
 .chef-hub-head{padding:14px 16px; margin-bottom:10px; border-radius:16px; background:linear-gradient(135deg,var(--red-deep,#8e1d14),var(--red,#c9291b)); color:#fff; border:1.5px solid #f2c14e;} .chef-hub-head b{font-size:19px;}
 .chef-hub-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:6px;} .chef-hub-stats>div{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 6px; text-align:center;} .chef-hub-stats b{display:block; font-size:22px;} .chef-hub-stats span{font-size:11.5px; color:var(--ink-soft);} .chef-hub-stats .warn b{color:var(--red,#c9291b);}
+.qs-cust{display:inline-block; margin-inline-start:6px; padding:1px 8px; border-radius:999px; background:var(--amber); color:var(--surface); font-size:11.5px; font-weight:700; vertical-align:middle;}
 .chef-tabs{display:flex; gap:6px; margin-bottom:12px; overflow-x:auto;}
 .chef-tabs button{flex:1 0 auto; min-height:44px; padding:8px 14px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; font-weight:700; font-size:14px;}
 .chef-tabs button.active{background:var(--ink); color:var(--surface); border-color:var(--ink);}
@@ -1772,7 +1773,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v111</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v112</span>
       </div>
     </div>
     <div class="header-controls">
@@ -2152,6 +2153,7 @@ en:{
   deleteAccountConfirmTitle:"Delete this account?",
   deleteAccountConfirmSub:"The account itself is removed permanently and can't be undone. Any expiry items they registered stay on record exactly as they are — nothing there is deleted.",
   quickShortageBtn:"Quick shortage",
+  dqsTitle:"Out of stock for a customer", dqsHint:"A customer asked for something we don't have? Log it here so the store orders it.", dqsMine:"Logged today", dqsCustomerTag:"Customer asked",
   quickShortageTitle:"Log a missing item",
   quickShortageInputPh:"What's missing?",
   quickShortageSaveBtn:"Add",
@@ -2553,6 +2555,7 @@ ar:{
   deleteAccountConfirmTitle:"حذف هذا الحساب؟",
   deleteAccountConfirmSub:"الحساب نفسه بينحذف نهائيًا وما بيترجع. أي أصناف إكسبايري سجّلها هذا الحساب بتضل موجودة بالسجل زي ما هي — ما بينحذف منها شي.",
   quickShortageBtn:"نواقص سريعة",
+  dqsTitle:"صنف ناقص طلبو زبون", dqsHint:"زبون طلب شي وما عنّا ياه؟ سجّلو هون ليوصل للمحل ويطلبوه.", dqsMine:"سجّلت اليوم", dqsCustomerTag:"طلبو زبون",
   quickShortageTitle:"سجّل صنف ناقص",
   quickShortageInputPh:"شو الناقص؟",
   quickShortageSaveBtn:"إضافة",
@@ -5181,7 +5184,7 @@ function renderOpenShortagesBoard(){
   } else {
     html += openShortages.map(function(s){
       return '<div class="alert-row">' +
-        '<div style="flex:1; min-width:0;"><b style="font-size:13.5px; display:block;">'+esc(s.item)+'</b>' +
+        '<div style="flex:1; min-width:0;"><b style="font-size:13.5px; display:block;">'+esc(s.item)+(s.source === "customer" ? ' <span class="qs-cust">'+esc(t("dqsCustomerTag"))+'</span>' : '')+'</b>' +
         '<span class="hint">'+esc(companyName(s.company))+' · '+esc(s.fullName||"")+' · '+fmtDateTime(s.createdAt)+'</span></div>' +
         (isViewerUser() ? '' : '<button type="button" class="link-btn" data-resolve-shortage="'+s.id+'">'+t("quickShortageResolveBtn")+'</button>') +
       '</div>';
@@ -7438,6 +7441,13 @@ function watchAuthState(){
         window.location.href = KITCHEN_OS_URL;
         return;
       }
+      if(snap.exists && snap.data().role === "delivery" && !snap.data().disabled && window.ShoppiesWeb){
+        // The delivery / call-center phone (Shoppies app) may log a quick shortage a customer asked for — nothing else.
+        S.currentUser = Object.assign({id:user.uid}, snap.data());
+        S.deliveryQsOnly = true;
+        render();
+        return;
+      }
       if(snap.exists && snap.data().role === "delivery"){
         S.authError = t("deliveryOnlyAccount");
         S.auth.signOut();
@@ -8250,6 +8260,19 @@ function subscribeQuickShortages(){
   }, function(){ S.quickShortagesLoaded = true; subRetry("shortages"); });
 }
 
+/* Delivery / call-center phone: one card to log an item a customer asked for and we didn't have. */
+function renderDeliveryQs(){
+  var bar = document.getElementById("deptbar"); if(bar) bar.style.display = "none";
+  var mine = S.deliveryQsMine || [];
+  document.getElementById("main").innerHTML =
+    '<div class="card"><div class="section-title">'+esc(t("dqsTitle"))+'</div>' +
+    '<p class="hint" style="margin:0 0 12px;">'+esc(t("dqsHint"))+'</p>' +
+    '<button type="button" class="quick-fab-btn" id="openQuickShortageBtn" style="width:100%; justify-content:center; padding:13px;">'+ICONS.plus+' '+esc(t("quickShortageBtn"))+'</button></div>' +
+    (mine.length ? '<div class="card"><div class="section-title">'+esc(t("dqsMine"))+'</div>' + mine.map(function(x){
+      return '<div class="alert-row"><div style="flex:1; min-width:0;"><b style="font-size:13.5px; display:block;">'+esc(x.item)+'</b><span class="hint">'+esc(x.time)+'</span></div></div>';
+    }).join("") + '</div>' : '');
+  var b = document.getElementById("openQuickShortageBtn"); if(b) b.onclick = openQuickShortageModal;
+}
 function openQuickShortageModal(){
   S.quickShortageModal = {value:"", justSaved:false};
   renderQuickShortageModal();
@@ -8293,7 +8316,13 @@ function submitQuickShortage(){
     resolved: false,
     createdAt: new Date().toISOString()
   };
+  if(S.deliveryQsOnly){
+    doc.source = "customer";   // a customer asked for it (logged from the delivery / call-center phone)
+    var d = new Date();
+    S.deliveryQsMine = [{item:doc.item, time:("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}].concat(S.deliveryQsMine || []).slice(0, 20);
+  }
   saveOrQueue("quick_shortages", doc, function(){
+    if(S.deliveryQsOnly) renderDeliveryQs();
     S.quickShortageModal = {value:"", justSaved:true};
     renderQuickShortageModal();
   });
@@ -10761,6 +10790,7 @@ function renderMerchJobDesc(){
 
 function render(){
   document.body.classList.remove("hs-lock");
+  if(S.deliveryQsOnly && S.currentUser){ updateAuthChrome(); updateUserChip(); renderDeliveryQs(); return; }
   if(S.currentUser && S.currentUser.approved === false){ updateAuthChrome(); updateUserChip(); renderPending(); return; }
   syncPullLock();
   ensureSubs();
