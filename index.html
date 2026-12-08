@@ -737,6 +737,7 @@ main{max-width:640px; margin:0 auto; padding:16px; padding-bottom:64px;}
   --ic-feedback:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 5h16v11H9l-5 4z%22/%3E%3Cpath d=%22M12 8.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 10.3l2-.3z%22/%3E%3C/svg%3E");
   --ic-attendance:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%228.5%22/%3E%3Cpath d=%22M12 7v5l3.2 2%22/%3E%3C/svg%3E");
   --ic-job:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223.5%22 y=%227%22 width=%2217%22 height=%2212.5%22 rx=%222%22/%3E%3Cpath d=%22M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7%22/%3E%3Cpath d=%22M3.5 12.5h17%22/%3E%3C/svg%3E");
+  --ic-today:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 11l8-7 8 7v9H4z%22/%3E%3C/svg%3E");
   --ic-chef:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 18v-7l14-6 4 5v8z%22/%3E%3Cpath d=%22M3 11h18%22/%3E%3Ccircle cx=%228%22 cy=%2214.5%22 r=%221%22/%3E%3Ccircle cx=%2215%22 cy=%2214%22 r=%221%22/%3E%3C/svg%3E");
   --ic-kitchen:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M7 11a4 4 0 1 1 2.2-7.3A4 4 0 0 1 17 5a3.5 3.5 0 0 1 0 6%22/%3E%3Cpath d=%22M7 11v8h10v-8%22/%3E%3Cpath d=%22M7 15h10%22/%3E%3C/svg%3E");
   --ic-more:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%226%22 cy=%2212%22 r=%221.3%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%221.3%22/%3E%3Ccircle cx=%2218%22 cy=%2212%22 r=%221.3%22/%3E%3C/svg%3E");
@@ -845,7 +846,7 @@ body *{-webkit-tap-highlight-color:transparent;}
 #deptbar .fb-dot{margin-inline-start:auto;}
 #deptHandoverBtn{--ic:var(--ic-handover);} #deptMerchBtn{--ic:var(--ic-merch);} #deptAccountsBtn{--ic:var(--ic-users);}
 #deptExpiryBtn{--ic:var(--ic-expiry);} #deptDeliveryBtn{--ic:var(--ic-delivery);} #deptFeedbackBtn{--ic:var(--ic-feedback);}
-#deptAttendanceBtn{--ic:var(--ic-attendance);} #deptJobBtn{--ic:var(--ic-job);} #deptKitchenBtn{--ic:var(--ic-kitchen);} #deptChefBtn{--ic:var(--ic-chef);}
+#deptAttendanceBtn{--ic:var(--ic-attendance);} #deptJobBtn{--ic:var(--ic-job);} #deptKitchenBtn{--ic:var(--ic-kitchen);} #deptChefBtn{--ic:var(--ic-chef);} #deptTodayBtn{--ic:var(--ic-today);}
 
 /* Form / Dashboard switch: a real segmented control */
 #subtabbar{
@@ -1730,6 +1731,18 @@ main .card > .section-title:first-child::before{display:none !important;}
 :root[data-season="xmas"] .brand-text h1{color:#fff;}
 :root[data-season="xmas"] .brand-text span,:root[data-season="xmas"] #appBuild{color:#fff !important; opacity:.7 !important;}
 :root[data-season="xmas"] .brand-mark{background:#fff; border:0;}
+/* Today screen */
+.tdy-sum{display:grid; grid-template-columns:repeat(3,1fr); background:var(--surface); border-radius:var(--r-card); margin-bottom:6px;}
+.tdy-sum>div{padding:14px 6px; text-align:center;} .tdy-sum>div+div{border-inline-start:.5px solid var(--line);}
+.tdy-sum b{display:block; font-size:30px; font-weight:700; line-height:1.1;} .tdy-sum b.warn{color:var(--amber);} .tdy-sum span{font-size:12px; color:var(--ink-dim);}
+.tdy-sec{font-size:13px; color:var(--ink-dim); padding:16px 14px 6px;}
+.tdy-grp{background:var(--surface); border-radius:var(--r-card); overflow:hidden;}
+.tdy-row{display:flex; align-items:center; gap:12px; width:100%; min-height:54px; padding:10px 14px; border:0; background:none; color:var(--ink); font:inherit; font-size:16px; text-align:start; cursor:pointer; position:relative;}
+.tdy-row+.tdy-row::before{content:""; position:absolute; top:0; inset-inline-start:56px; inset-inline-end:0; height:.5px; background:var(--line);}
+.tdy-ico{width:30px; height:30px; border-radius:8px; display:grid; place-items:center; flex:none;} .tdy-ico svg{width:18px; height:18px;}
+.tdy-l{flex:1; min-width:0;} .tdy-v{display:flex; align-items:center; gap:6px; color:var(--ink-dim);} .tdy-v em{font-style:normal;}
+.tdy-bd{background:var(--red); color:#fff; border-radius:99px; min-width:22px; height:22px; padding:0 7px; display:inline-grid; place-items:center; font-size:13px;}
+.tdy-chev{width:14px; height:14px;} [dir="rtl"] .tdy-chev{transform:scaleX(-1);}
 </style>
 </head>
 <body>
@@ -1745,7 +1758,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v104</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v105</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1767,6 +1780,7 @@ main .card > .section-title:first-child::before{display:none !important;}
 </header>
 <div class="deptbar-float">
   <div class="tabbar deptbar-pill" id="deptbar">
+    <button class="tab-btn" id="deptTodayBtn" type="button" style="display:none;"></button>
     <button class="tab-btn active" id="deptHandoverBtn" type="button"></button>
     <button class="tab-btn" id="deptMerchBtn" type="button"></button>
     <button class="tab-btn" id="deptAccountsBtn" type="button" style="display:none;"></button>
@@ -2181,7 +2195,7 @@ en:{
   deptFeedbackLabel:"Feedback",
   deptAttendanceLabel:"Attendance",
   deptJobLabel:"Job Description",
-  deptKitchenLabel:"Kitchen", deptChefLabel:"Charcuterie", chefHubTitle:"Charcuterie — Dairy & Cheese", chefHubMonth:"Reports this month", chefHubIssues:"Receiving problems", chefHubLast:"Last report", chefHubNone:"No chef reports yet. They appear here once the chef files one.", chefHubDays:"Days with a report",
+  deptKitchenLabel:"Kitchen", deptChefLabel:"Charcuterie", deptTodayLabel:"Today", todaySummary:"Today at a glance", todayAttention:"Needs your attention", todayHandovers:"Handovers today", todayMerch:"Merch reports today", todayShortages:"Open shortages", todayExpiring:"Expiring in 3 days", todayUnread:"Unread messages", todayPending:"Reports awaiting review", todayProblems:"Reports with a problem today", todayAllClear:"Nothing needs attention right now.", todayLoading:"Loading today…", chefHubTitle:"Charcuterie — Dairy & Cheese", chefHubMonth:"Reports this month", chefHubIssues:"Receiving problems", chefHubLast:"Last report", chefHubNone:"No chef reports yet. They appear here once the chef files one.", chefHubDays:"Days with a report",
   kcTitle:"Shoppies Kitchen", kcSub:"Today's summary from Kitchen OS. Everything is done inside Kitchen OS.", kcOpen:"Open Kitchen OS",
   kcLoading:"Loading the kitchen…", kcRefresh:"Refresh", kcUpdated:"updated", kcProd:"Production today", kcQc:"Waiting for chef check",
   kcHeld:"Batches on hold", kcExp:"Expired / expiring", kcTemp:"Temperature out of limits", kcFaults:"Open faults", kcWaste:"Waste, 7 days",
@@ -2582,7 +2596,7 @@ ar:{
   deptFeedbackLabel:"الفيدباك",
   deptAttendanceLabel:"الحضور",
   deptJobLabel:"الوصف الوظيفي",
-  deptKitchenLabel:"المطبخ", deptChefLabel:"الشركتيه", chefHubTitle:"الشركتيه — ألبان وأجبان", chefHubMonth:"تقارير هالشهر", chefHubIssues:"مشاكل استلام", chefHubLast:"آخر تقرير", chefHubNone:"ما في تقارير من الشيف لسا. بتظهر هون أول ما يرفع أول تقرير.", chefHubDays:"أيام فيها تقرير",
+  deptKitchenLabel:"المطبخ", deptChefLabel:"الشركتيه", deptTodayLabel:"اليوم", todaySummary:"ملخص اليوم", todayAttention:"يحتاج انتباهك", todayHandovers:"ورديات اليوم", todayMerch:"تقارير المارشندايز اليوم", todayShortages:"نواقص مفتوحة", todayExpiring:"تنتهي خلال ٣ أيام", todayUnread:"رسائل ما انقرأت", todayPending:"تقارير بانتظار مراجعتك", todayProblems:"تقارير فيها مشكلة اليوم", todayAllClear:"ما في شي بحاجة انتباهك هلق.", todayLoading:"عم يحمّل اليوم…", chefHubTitle:"الشركتيه — ألبان وأجبان", chefHubMonth:"تقارير هالشهر", chefHubIssues:"مشاكل استلام", chefHubLast:"آخر تقرير", chefHubNone:"ما في تقارير من الشيف لسا. بتظهر هون أول ما يرفع أول تقرير.", chefHubDays:"أيام فيها تقرير",
   kcTitle:"مطبخ شوبيز", kcSub:"ملخص اليوم من Kitchen OS. الشغل كلو بيصير جوّا Kitchen OS.", kcOpen:"افتح Kitchen OS",
   kcLoading:"عم نحمّل المطبخ…", kcRefresh:"تحديث", kcUpdated:"آخر تحديث", kcProd:"إنتاج اليوم", kcQc:"بانتظار فحص الشيف",
   kcHeld:"دفعات محجوزة", kcExp:"منتهي / قريب ينتهي", kcTemp:"حرارة برّا الحدود", kcFaults:"أعطال مفتوحة", kcWaste:"هدر ٧ أيام",
@@ -3382,6 +3396,9 @@ function updateDeptSwitch(){
       kcBtn.classList.toggle("active", S.appMode === "kitchen");
     }
   } catch(e){ canKitchen = false; }
+  var canToday = isManagerUser() && !isViewerUser();
+  var tdBtn = document.getElementById("deptTodayBtn");
+  if(tdBtn){ tdBtn.style.display = canToday ? "" : "none"; tdBtn.textContent = t("deptTodayLabel"); tdBtn.classList.toggle("active", S.appMode === "today"); }
   var canChef = chefDeskAllowed();
   var chBtn = document.getElementById("deptChefBtn");
   if(chBtn){ chBtn.style.display = canChef ? "" : "none"; chBtn.textContent = t("deptChefLabel"); chBtn.classList.toggle("active", S.appMode === "chef"); }
@@ -3411,12 +3428,12 @@ function updateDeptSwitch(){
   m.classList.toggle("active", S.appMode === "merch");
   a.classList.toggle("active", S.appMode === "accounts");
   x.classList.toggle("active", S.appMode === "expiry");
-  var visibleCount = (canHandover?1:0)+(canMerch?1:0)+(canAccounts?1:0)+(canExpiry?1:0)+(canDelivery?1:0)+(canFeedback?1:0)+(canAttendance?1:0)+(canJob?1:0)+(canKitchen?1:0)+(canChef?1:0);
+  var visibleCount = (canHandover?1:0)+(canMerch?1:0)+(canAccounts?1:0)+(canExpiry?1:0)+(canDelivery?1:0)+(canFeedback?1:0)+(canAttendance?1:0)+(canJob?1:0)+(canKitchen?1:0)+(canChef?1:0)+(canToday?1:0);
   document.getElementById("deptbar").style.display = visibleCount > 1 ? "" : "none";
   var tf = document.getElementById("tabForm");
   var td = document.getElementById("tabDash");
   var sub = document.getElementById("subtabbar");
-  if(S.appMode === "accounts" || S.appMode === "delivery" || S.appMode === "feedback" || S.appMode === "attendance" || S.appMode === "job" || S.appMode === "kitchen" || S.appMode === "chef" || isViewerUser()){
+  if(S.appMode === "accounts" || S.appMode === "delivery" || S.appMode === "feedback" || S.appMode === "attendance" || S.appMode === "job" || S.appMode === "kitchen" || S.appMode === "chef" || S.appMode === "today" || isViewerUser()){
     sub.style.display = "none";
   } else {
     sub.style.display = "";
@@ -6419,6 +6436,52 @@ function renderMerchDashboard(){
 function chefLogs(){
   return (S.merchLogs || []).filter(function(l){ return l.recv && l.recv.status; });
 }
+/* Manager-only "Today": one glance at what needs attention, from data the app already loads (no extra reads). Rows jump to the real screens. */
+function todayIsToday(iso){
+  if(!iso) return false; var d = new Date(iso); if(isNaN(d)) return false; var n = new Date();
+  return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+}
+function todayStats(){
+  var ho = (S.logs || []).filter(function(l){ return todayIsToday(l.createdAt); });
+  var mr = (S.merchLogs || []).filter(function(l){ return todayIsToday(l.createdAt); });
+  var pend = (S.logs || []).filter(function(l){ return logStatus(l) !== "reviewed" && new Date(l.createdAt) > new Date(Date.now() - 7*86400000); }).length;
+  var prob = mr.filter(function(l){ return (l.recv && l.recv.status === "issue") || (l.omar && l.omar.status === "issue") || (l.display && l.display.status === "issue"); }).length
+           + ho.filter(function(l){ return logStatus(l) === "issues"; }).length;
+  var short = (S.quickShortages || []).filter(function(x){ return !x.resolved; }).length;
+  var exp = (S.trackedItems || []).filter(function(i){ var d = i.expiryDate ? computeDaysLeft(i.expiryDate) : null; return d !== null && d <= 3; }).length;
+  return {handovers:ho.length, merch:mr.length, pending:pend, problems:prob, shortages:short, expiring:exp, unread:chatUnreadTotal()};
+}
+function renderToday(){
+  updateUserChip(); setActiveTab(); updateDeptSwitch();
+  var st = todayStats();
+  var svg = function(d){ return '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'; };
+  var chev = '<svg class="tdy-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>';
+  function row(act, color, ico, label, val, hot){
+    return '<button type="button" class="tdy-row" data-tdy="'+act+'"><span class="tdy-ico" style="background:'+color+'">'+svg(ico)+'</span><span class="tdy-l">'+esc(label)+'</span><span class="tdy-v">'+(hot && val ? '<b class="tdy-bd">'+val+'</b>' : '<em>'+val+'</em>')+chev+'</span></button>';
+  }
+  var att = st.unread + st.problems + st.shortages + st.expiring + st.pending;
+  var html = '<div class="tdy-sum"><div><b>'+st.handovers+'</b><span>'+esc(t("todayHandovers"))+'</span></div><div><b>'+st.merch+'</b><span>'+esc(t("todayMerch"))+'</span></div><div><b class="'+(st.shortages ? "warn" : "")+'">'+st.shortages+'</b><span>'+esc(t("todayShortages"))+'</span></div></div>';
+  html += '<div class="tdy-sec">'+esc(t("todayAttention"))+'</div><div class="tdy-grp">' +
+    row("chat","#ff3b30",'<path d="M4 5h16v11H8l-4 4z"/>',t("todayUnread"),st.unread,true) +
+    row("problems","#ff9500",'<path d="M12 3v10M12 17h.01M4 20h16L12 4z"/>',t("todayProblems"),st.problems,true) +
+    row("pending","#007aff",'<path d="M5 12l5 5 9-10"/>',t("todayPending"),st.pending,false) +
+    row("shortages","#af52de",'<path d="M6 7h12l-1 13H7zM9 7V4h6v3"/>',t("todayShortages"),st.shortages,true) +
+    row("expiry","#d62b1f",'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',t("todayExpiring"),st.expiring,true) + '</div>';
+  if(!att) html += '<p class="hint" style="text-align:center;margin:14px 0;">'+esc(t("todayAllClear"))+'</p>';
+  if(!S.logsLoaded && !S.merchLogsLoaded) html += '<p class="hint" style="text-align:center;">'+esc(t("todayLoading"))+'</p>';
+  document.getElementById("main").innerHTML = html;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tdy]"), function(b){
+    b.onclick = function(){
+      var a = this.getAttribute("data-tdy");
+      if(a === "chat"){ openChat(); return; }
+      if(a === "expiry"){ S.appMode = "expiry"; S.view = "dashboard"; }
+      else if(a === "chef"){ S.appMode = "chef"; }
+      else { S.appMode = (a === "problems" ? "merch" : "handover"); S.view = "dashboard"; }
+      render(); playSectionTransition();
+    };
+  });
+}
+
 function renderChefHub(){
   updateUserChip(); setActiveTab(); updateDeptSwitch();
   var list = chefLogs(), ym = new Date().toISOString().slice(0, 7), days = {}, month = 0, issues = 0;
@@ -10631,6 +10694,9 @@ function render(){
     applyBrand("");
     if(!canSeeJobDesc()){ S.appMode = "handover"; render(); }
     else if(S.currentUser.role === "merchandiser") renderMerchJobDesc(); else renderJobDesc();
+  } else if(S.appMode === "today"){
+    applyBrand("shoppies");
+    if(isManagerUser()) renderToday(); else { S.appMode = "handover"; render(); }
   } else if(S.appMode === "chef"){
     applyBrand("shoppies");
     if(chefDeskAllowed()) renderChefDesk(); else { S.appMode = "handover"; render(); }
@@ -10677,6 +10743,7 @@ document.getElementById("deptDeliveryBtn").onclick = function(){ S.appMode = "de
 document.getElementById("deptFeedbackBtn").onclick = function(){ S.appMode = "feedback"; render(); playSectionTransition(); };
 document.getElementById("deptAttendanceBtn").onclick = function(){ S.appMode = "attendance"; render(); playSectionTransition(); };
 document.getElementById("deptJobBtn").onclick = function(){ S.appMode = "job"; render(); playSectionTransition(); };
+document.getElementById("deptTodayBtn").onclick = function(){ S.appMode = "today"; render(); playSectionTransition(); };
 document.getElementById("deptChefBtn").onclick = function(){ S.appMode = "chef"; render(); playSectionTransition(); };
 document.getElementById("deptKitchenBtn").onclick = function(){ S.appMode = "kitchen"; render(); playSectionTransition(); try { loadKitchenSummary(false); } catch(e){} };
 document.getElementById("deptExpiryBtn").onclick = function(){ S.appMode = "expiry"; S.view = "form"; logActivity("view"); render(); playSectionTransition(); };
@@ -10972,7 +11039,7 @@ boot();
 (function(){
   var MAX_TABS = 5;
   var ICON = {deptHandoverBtn:"handover", deptMerchBtn:"merch", deptAccountsBtn:"users", deptExpiryBtn:"expiry",
-    deptDeliveryBtn:"delivery", deptFeedbackBtn:"feedback", deptAttendanceBtn:"attendance", deptJobBtn:"job", deptKitchenBtn:"kitchen", deptChefBtn:"chef"};
+    deptDeliveryBtn:"delivery", deptFeedbackBtn:"feedback", deptAttendanceBtn:"attendance", deptJobBtn:"job", deptKitchenBtn:"kitchen", deptChefBtn:"chef", deptTodayBtn:"today"};
   var bar = document.getElementById("deptbar");
   var header = document.querySelector(".app-header");
   var controls = document.querySelector(".header-controls");
@@ -10984,8 +11051,8 @@ boot();
   controls.insertBefore(slot, controls.firstChild);
 
   var SHORT = {
-    en:{deptHandoverBtn:"Handover", deptMerchBtn:"Merch", deptAccountsBtn:"Accounts", deptExpiryBtn:"Expiry", deptDeliveryBtn:"Delivery", deptFeedbackBtn:"Feedback", deptAttendanceBtn:"Attendance", deptJobBtn:"My job", deptKitchenBtn:"Kitchen", deptChefBtn:"Charcuterie"},
-    ar:{deptHandoverBtn:"الوردية", deptMerchBtn:"المارشندايز", deptAccountsBtn:"الحسابات", deptExpiryBtn:"الصلاحية", deptDeliveryBtn:"الدليفري", deptFeedbackBtn:"الفيدباك", deptAttendanceBtn:"الحضور", deptJobBtn:"وظيفتي", deptKitchenBtn:"المطبخ", deptChefBtn:"الشركتيه"}
+    en:{deptHandoverBtn:"Handover", deptMerchBtn:"Merch", deptAccountsBtn:"Accounts", deptExpiryBtn:"Expiry", deptDeliveryBtn:"Delivery", deptFeedbackBtn:"Feedback", deptAttendanceBtn:"Attendance", deptJobBtn:"My job", deptKitchenBtn:"Kitchen", deptChefBtn:"Charcuterie", deptTodayBtn:"Today"},
+    ar:{deptHandoverBtn:"الوردية", deptMerchBtn:"المارشندايز", deptAccountsBtn:"الحسابات", deptExpiryBtn:"الصلاحية", deptDeliveryBtn:"الدليفري", deptFeedbackBtn:"الفيدباك", deptAttendanceBtn:"الحضور", deptJobBtn:"وظيفتي", deptKitchenBtn:"المطبخ", deptChefBtn:"الشركتيه", deptTodayBtn:"اليوم"}
   };
   function short(b){ return (SHORT[isAr() ? "ar" : "en"] || {})[b.id] || label(b); }
   function isAr(){ return document.documentElement.dir === "rtl"; }
@@ -11123,6 +11190,7 @@ boot();
     deptFeedbackBtn:'<svg viewBox="0 0 120 120"><path d="M16 24h72a8 8 0 0 1 8 8v40a8 8 0 0 1-8 8H50L30 98V80H16a8 8 0 0 1-8-8V32a8 8 0 0 1 8-8z"/><path d="M60 56l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/></svg>',
     deptAttendanceBtn:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="44"/><path d="M60 34v28l18 10"/></svg>',
     deptJobBtn:'<svg viewBox="0 0 120 120"><rect x="14" y="36" width="92" height="64" rx="10"/><path d="M44 36V24a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v12M14 64h92"/></svg>',
+    deptTodayBtn:'<svg viewBox="0 0 120 120"><path d="M16 56l44-38 44 38v50H16z"/><path d="M46 106V74h28v32"/></svg>',
     deptChefBtn:'<svg viewBox="0 0 120 120"><path d="M14 90V50l70-30 22 26v44z"/><path d="M14 52h92"/><circle cx="40" cy="72" r="5"/><circle cx="76" cy="68" r="5"/></svg>',
     deptKitchenBtn:'<svg viewBox="0 0 120 120"><path d="M34 70v32h52V70"/><path d="M30 72a20 20 0 1 1 6-38 22 22 0 0 1 44 0 20 20 0 1 1 10 38z"/></svg>'
   };
