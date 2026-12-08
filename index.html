@@ -1758,7 +1758,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v106</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v107</span>
       </div>
     </div>
     <div class="header-controls">
@@ -6369,6 +6369,7 @@ function subscribeMerchLogs(){
       return resolveMerchPhotoUrls(Object.assign({id:d.id}, d.data() || {}));
     });
     S.merchLogsLoaded = true;
+    chefReportToday();
     if(S.appMode === "merch" && S.view === "dashboard") renderMerchDashboard();
   }, function(){
     S.merchLogsLoaded = true; subRetry("merch");
@@ -6590,6 +6591,7 @@ function chefSubscribe(){
       S.chef[key] = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); }).filter(chefMine)
         .sort(function(a, b){ return String(b.createdAt).localeCompare(String(a.createdAt)); });
       S.chef.loaded[key] = true;
+      chefReportToday();
       if(S.appMode === "chef") renderChefDesk();
     }, function(){ S.chef.loaded[key] = "error"; S.chef.unsubs[key] = null; if(S.appMode === "chef") renderChefDesk(); });
   };
@@ -6599,6 +6601,26 @@ function chefSubscribe(){
 
 /* On the chef's locked Shoppies phone, Floor Link keeps running in the background: tell the phone
    about new orders (it rings a notification) and how many are open (the number on its home screen). */
+/* The chef's Shoppies phone shows today's tasks with a green tick when done; Floor Link keeps running
+   in the background there and reports them through the phone's bridge. Real data only. */
+function chefReportToday(){
+  var bridge = window.ShoppiesWeb;
+  if(!bridge || !bridge.chefToday || !merchChefNeeded()) return;
+  var today = chefLocalDate(), iso = new Date().toISOString().slice(0, 10);
+  var me = ((S.currentUser && S.currentUser.fullName) || "").trim().toLowerCase();
+  var mine = (S.merchLogs || []).filter(function(l){
+    return (l.date === today || l.date === iso) && String(l.merchName || "").trim().toLowerCase() === me;
+  });
+  var out = {
+    date: today,
+    recv: mine.some(function(l){ return !!(l.recv && l.recv.status); }),
+    fridge: mine.some(function(l){ return !!(l.display && (l.display.photos || []).length); }),
+    waste: (S.chef.waste || []).filter(function(w){ return w.date === today; }).length,
+    morning: (S.chef.checks || []).some(function(c){ return c.date === today && c.kind === "morning"; }),
+    evening: (S.chef.checks || []).some(function(c){ return c.date === today && c.kind === "evening"; })
+  };
+  try { bridge.chefToday(JSON.stringify(out)); } catch(e){}
+}
 function chefTellPhone(){
   var bridge = window.ShoppiesWeb;
   if(!bridge || !merchChefNeeded()) return;
@@ -10789,6 +10811,7 @@ function subscribeViewerData(){
   perCompany("merch_visits", function(list){
     S.merchLogs = list.sort(byNewest).slice(0, 300).map(resolveMerchPhotoUrls);
     S.merchLogsLoaded = true;
+    chefReportToday();
     if(S.appMode === "merch" && S.view === "dashboard") renderMerchDashboard();
   });
   perCompany("quick_shortages", function(list){
