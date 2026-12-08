@@ -1668,9 +1668,8 @@ html,body{overflow-x:clip;}
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#000; --paper-2:#1C1C1E; --surface:#1C1C1E; --ink:#fff; --ink-soft:#EBEBF5; --ink-dim:#98989F; --line:#38383A; --line-soft:#2C2C2E;}}
 :root[data-theme="dark"]{--paper:#000; --paper-2:#1C1C1E; --surface:#1C1C1E; --ink:#fff; --ink-soft:#EBEBF5; --ink-dim:#98989F; --line:#38383A; --line-soft:#2C2C2E;}
-/* fonts are the owner's choice: Lalezar for titles, Noto Naskh Arabic for text (no system font) */
-body,html{font-family:'Noto Naskh Arabic',system-ui,sans-serif !important;}
-.display-font,[dir="rtl"] .display-font,.brand-text h1,.fl-hero h2,.section-title{font-family:'Lalezar',system-ui,sans-serif !important; font-weight:400 !important; letter-spacing:0;}
+body,html{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Noto Sans Arabic","Geeza Pro",system-ui,sans-serif !important;}
+.display-font,[dir="rtl"] .display-font,.brand-text h1,.fl-hero h2,.section-title,h1,h2,h3{font-family:inherit !important; letter-spacing:0;}
 /* header: flat, light, with only the garland kept */
 .app-header{background:color-mix(in srgb,var(--paper) 92%,transparent) !important; color:var(--ink) !important; box-shadow:none !important; border-bottom:.5px solid var(--line); -webkit-backdrop-filter:saturate(1.8) blur(18px); backdrop-filter:saturate(1.8) blur(18px);}
 .app-header .pill-btn,.app-header #logoutBtn,#hdrVoiceSlot .voice-fab{background:var(--surface) !important; color:var(--teal) !important; border:0 !important; box-shadow:none !important; border-radius:12px !important;}
@@ -1684,7 +1683,7 @@ body,html{font-family:'Noto Naskh Arabic',system-ui,sans-serif !important;}
 .fl-hero{background:none !important; border:0 !important; box-shadow:none !important; color:var(--ink) !important; padding:8px 4px 6px !important; min-height:0 !important; display:block !important; overflow:visible !important;}
 .fl-hero::before,.fl-hero::after,.fl-hero svg{display:none !important;}
 .fl-hero small{display:block; color:var(--ink-dim) !important; font-size:13px; opacity:1 !important; margin-bottom:2px;}
-.fl-hero h2{font-size:34px !important; line-height:1.15; font-weight:400; color:var(--ink) !important; margin:0;}
+.fl-hero h2{font-size:32px !important; line-height:1.15; font-weight:800; color:var(--ink) !important; margin:0;}
 .fl-hero p{color:var(--ink-dim) !important; font-size:15px; margin:4px 0 0; opacity:1 !important;}
 /* grouped cards */
 .card{background:var(--surface); border:0 !important; border-radius:var(--r-card) !important; box-shadow:none !important;}
@@ -1759,7 +1758,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v108</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v107</span>
       </div>
     </div>
     <div class="header-controls">
