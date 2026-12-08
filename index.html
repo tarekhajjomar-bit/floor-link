@@ -1772,7 +1772,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v110</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v111</span>
       </div>
     </div>
     <div class="header-controls">
@@ -10764,7 +10764,7 @@ function render(){
   if(S.currentUser && S.currentUser.approved === false){ updateAuthChrome(); updateUserChip(); renderPending(); return; }
   syncPullLock();
   ensureSubs();
-  try { if(merchChefNeeded()) chefSubscribe(); } catch(e){}
+  try { window.__flChef = merchChefNeeded(); if(window.__flChef) chefSubscribe(); } catch(e){}
   renderVoiceUi();
   updateAuthChrome();
   updateNotifBanner();
@@ -11149,7 +11149,12 @@ boot();
     en:{deptHandoverBtn:"Handover", deptMerchBtn:"Merch", deptAccountsBtn:"Accounts", deptExpiryBtn:"Expiry", deptDeliveryBtn:"Delivery", deptFeedbackBtn:"Feedback", deptAttendanceBtn:"Attendance", deptJobBtn:"My job", deptKitchenBtn:"Kitchen", deptChefBtn:"Charcuterie", deptTodayBtn:"Today"},
     ar:{deptHandoverBtn:"الوردية", deptMerchBtn:"المارشندايز", deptAccountsBtn:"الحسابات", deptExpiryBtn:"الصلاحية", deptDeliveryBtn:"الدليفري", deptFeedbackBtn:"الفيدباك", deptAttendanceBtn:"الحضور", deptJobBtn:"وظيفتي", deptKitchenBtn:"المطبخ", deptChefBtn:"الشركتيه", deptTodayBtn:"اليوم"}
   };
-  function short(b){ return (SHORT[isAr() ? "ar" : "en"] || {})[b.id] || label(b); }
+  function short(b){
+    /* The charcuterie chef's merch page is his morning report (receiving, fridge photo, orders, quick shortage). */
+    if(b.id === "deptMerchBtn"){ try { if(window.__flChef) return isAr() ? "تقرير الصبح" : "Morning report"; } catch(e){} }
+    if(b.id === "deptChefBtn"){ try { if(window.__flChef) return isAr() ? "التشيك والتلف" : "Checks & waste"; } catch(e){} }
+    return (SHORT[isAr() ? "ar" : "en"] || {})[b.id] || label(b);
+  }
   function isAr(){ return document.documentElement.dir === "rtl"; }
   function visibleItems(){
     if(bar.style.display === "none") return [];
