@@ -182,8 +182,14 @@ async function pushTo(ids, title, body, type, id) {
 }
 exports.chefCheckNow = onDocumentCreated("chef_checks/{id}", async (event) => {
   const d = event.data.data();
-  if (!d.tempHigh) return;
+  if (!d.tempHigh && !d.issues) return;
   const ids = await managerIds();
   if (!ids.length) return;
-  await pushTo(ids, `🌡 براد الشركتيه سخن: ${d.temp}°`, `${d.byName || ""} — ${d.note || ""}`.slice(0, 140), "chef_check", event.params.id);
+  if (d.tempHigh) {
+    const hot = (d.temps || []).map((x, i) => (x > (d.tempMax || 5) ? `براد ${i + 1}: ${x}°` : null)).filter(Boolean).join("، ");
+    await pushTo(ids, `🌡 براد الشركتيه سخن`, `${hot || d.temp + "°"} — ${d.byName || ""}`.slice(0, 140), "chef_check", event.params.id);
+  }
+  if (d.issues) {
+    await pushTo(ids, `🧽 الشيف لقى الشركتيه مش نضيفة الصبح`, `${d.byName || ""}: ${d.note || ""}`.slice(0, 140), "chef_check", event.params.id);
+  }
 });

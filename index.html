@@ -1638,6 +1638,20 @@ button.exp-tile.on{outline:2px solid var(--teal); outline-offset:1px;}
 .ck-temp{font-size:22px !important; font-weight:700; max-width:140px;}
 .ck-temp.high{border-color:var(--red) !important; color:var(--red);}
 .ck-row.warn, .chef-hub-stats>div.warn{border-color:var(--red);}
+.ck-q{display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:48px; padding:6px 12px; border-radius:12px; border:1px solid var(--line); background:var(--surface);}
+.ck-q > span{font-size:14.5px;}
+.ck-q.no{border-color:var(--red); background:var(--red-tint);}
+.ck-yn{display:flex; gap:6px; flex-shrink:0;}
+.ck-yn button{min-width:52px; min-height:40px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; font-weight:700;}
+.ck-yn button.on.yes{background:var(--green); border-color:var(--green); color:var(--surface);}
+.ck-yn button.on.no{background:var(--red); border-color:var(--red); color:var(--surface);}
+.ck-yn button:focus-visible{outline:2px solid var(--ink); outline-offset:2px;}
+.ck-temps{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
+.ck-tf{display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--ink-soft);}
+.ck-tf input{font-size:20px !important; font-weight:700; text-align:center;}
+.ck-tf.high input{border-color:var(--red) !important; color:var(--red);}
+.ck-tl span{display:inline-block; margin-inline-end:8px;}
+.ck-hot{color:var(--red); font-weight:700;}
 .ws-qty{display:flex; gap:10px; align-items:center;}
 .ws-qty input{max-width:120px;}
 /* v96 audit: no sideways scroll from decorative watermarks; comfortable header tap targets */
@@ -1758,7 +1772,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v109</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v110</span>
       </div>
     </div>
     <div class="header-controls">
@@ -6547,6 +6561,11 @@ Object.assign(STR.en, {
   ckM4:"Anything old or dried removed from the display", ckM5:"Oldest at the front", ckM6:"Uniform, cap and gloves on",
   ckE1:"Slicer cleaned and blade taken apart", ckE2:"Every cheese and cold cut wrapped and covered", ckE3:"Display and shelves cleaned",
   ckE4:"Floor and sink clean", ckE5:"Fridge closed and running",
+  ckQ1:"Is the slicer clean?", ckQ2:"Are the knives and boards clean?", ckQ3:"Is the floor clean?", ckQ4:"Are the display and shelves clean?",
+  ckQ5:"Are the cheeses and cold cuts covered and stored well?", ckQ6:"Is the sink clean?", ckQ7:"Are the fridges tidy?",
+  ckYes:"Yes", ckNo:"No", ckMorningHint:"You are the first one in: tell us how you found the section.", ckNeedAnswers:"Answer every question",
+  ckNeedTemps:"Write the temperature of every fridge", ckFound:"Found not OK", ckFridge:"Fridge", ckTemps:"Fridge temperatures (°C)",
+  ckNotePhMorning:"What did you find? (required if something is not clean)",
   wsNew:"Record waste", wsItem:"Item", wsQty:"Quantity", wsKg:"kg", wsPcs:"pcs", wsReason:"Why?",
   wsR_spoiled:"Spoiled / mould", wsR_dried:"Dried out", wsR_expired:"Expired", wsR_damaged:"Fell / damaged", wsR_other:"Other",
   wsPhoto:"Photo", wsSave:"Save", wsSaved:"Saved", wsNeed:"Write the item, quantity, reason and take a photo",
@@ -6569,6 +6588,11 @@ Object.assign(STR.ar, {
   ckM4:"شلت أي شي قديم أو ناشف من الواجهة", ckM5:"الأقدم قدّام", ckM6:"لابس الزي والطاقية والكفوف",
   ckE1:"نضّفت ماكينة الفرم وفكّيت الشفرة", ckE2:"لفّيت وغطّيت كل الأجبان واللحوم", ckE3:"نضّفت الواجهة والرفوف",
   ckE4:"الأرض والمجلى نضاف", ckE5:"البراد مسكّر وشغّال",
+  ckQ1:"ماكينة الفرم نضيفة؟", ckQ2:"السكاكين والألواح نضاف؟", ckQ3:"الأرض نضيفة؟", ckQ4:"الواجهة والرفوف نضاف؟",
+  ckQ5:"الأجبان واللحوم مغطّاية ومحفوظة منيح؟", ckQ6:"المجلى نضيف؟", ckQ7:"البرادات مرتّبة؟",
+  ckYes:"ايه", ckNo:"لا", ckMorningHint:"إنت أول واحد بيستلم: قلّنا كيف لقيت القسم الصبح.", ckNeedAnswers:"جاوب على كل الأسئلة",
+  ckNeedTemps:"اكتب حرارة كل البرادات", ckFound:"لقاها مش منيحة", ckFridge:"براد", ckTemps:"حرارة البرادات (°C)",
+  ckNotePhMorning:"شو لقيت؟ (لازم تكتب إذا في شي مش نضيف)",
   wsNew:"سجّل تلف", wsItem:"الصنف", wsQty:"الكمية", wsKg:"كيلو", wsPcs:"قطعة", wsReason:"ليش؟",
   wsR_spoiled:"خرب / عفن", wsR_dried:"نشف", wsR_expired:"خلصت صلاحيته", wsR_damaged:"وقع / انضرب", wsR_other:"غيره",
   wsPhoto:"صورة", wsSave:"احفظ", wsSaved:"انحفظ", wsNeed:"اكتب الصنف والكمية والسبب وصوّر",
@@ -6577,7 +6601,10 @@ Object.assign(STR.ar, {
 });
 
 var CHEF_TEMP_MAX = 5;
-var CHEF_CHECK_ITEMS = {morning:["ckM1","ckM2","ckM3","ckM4","ckM5","ckM6"], evening:["ckE1","ckE2","ckE3","ckE4","ckE5"]};
+/* Morning: the chef is first in, so he answers yes/no about how he FOUND the section (the night shift's work).
+   Evening: he ticks what HE did before leaving. Temperatures: one per fridge (CHEF_FRIDGES). */
+var CHEF_CHECK_ITEMS = {morning:["ckQ1","ckQ2","ckQ3","ckQ4","ckQ5","ckQ6","ckQ7"], evening:["ckE1","ckE2","ckE3","ckE4","ckE5"]};
+var CHEF_FRIDGES = 6;
 var CHEF_WASTE_REASONS = ["spoiled","dried","expired","damaged","other"];
 
 function chefDeskAllowed(){ return (isManagerUser() && !isViewerUser()) || merchChefNeeded(); }
@@ -6587,7 +6614,8 @@ function chefLocalTime(d){ d = d || new Date(); return ("0"+d.getHours()).slice(
 function chefMine(doc){ return isManagerUser() || doc.company === chefCompany(); }
 function chefFreshCheck(){
   var kind = new Date().getHours() < 14 ? "morning" : "evening";
-  return {kind:kind, items:{}, temp:"", note:"", photos:[], saving:false};
+  var temps = []; for(var n = 0; n < CHEF_FRIDGES; n++) temps.push("");
+  return {kind:kind, items:{}, answers:{}, temps:temps, temp:"", note:"", photos:[], saving:false};
 }
 S.chef = S.chef || {
   tab:"", orders:[], checks:[], waste:[], loaded:{}, unsubs:{},
@@ -6775,42 +6803,62 @@ function chefSetOrder(id, status){
 }
 
 /* ---------- 2) open / close checklist ---------- */
+function chefTempNum(v){ var n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isNaN(n) ? null : n; }
 function chefCheckHtml(){
   var f = S.chef.checkForm, today = chefLocalDate(), done = {};
+  if(!f.temps || f.temps.length !== CHEF_FRIDGES){ var old = f.temps || []; f.temps = []; for(var z = 0; z < CHEF_FRIDGES; z++) f.temps.push(old[z] || ""); }
+  if(!f.answers) f.answers = {};
   S.chef.checks.forEach(function(c){ if(c.date === today && !done[c.kind]) done[c.kind] = c; });
   var status = ["morning", "evening"].map(function(k){
     var c = done[k];
-    return '<div class="'+(c ? (c.tempHigh ? "warn" : "") : "")+'"><b>'+esc(t(k === "morning" ? "ckMorning" : "ckEvening"))+'</b><span>' +
-      (c ? esc(t("ckDone"))+' '+esc(c.time || "")+(c.temp !== undefined && c.temp !== "" ? ' — <span class="m-ltr">'+esc(String(c.temp))+'°</span>' : '') : esc(t("ckNotDone"))) + '</span></div>';
+    return '<div class="'+(c && (c.tempHigh || c.issues) ? "warn" : "")+'"><b>'+esc(t(k === "morning" ? "ckMorning" : "ckEvening"))+'</b><span>' +
+      (c ? esc(t("ckDone"))+' '+esc(c.time || "") : esc(t("ckNotDone"))) + '</span></div>';
   }).join("");
   var html = '<div class="chef-hub-stats two">'+status+'</div>';
   var items = CHEF_CHECK_ITEMS[f.kind];
-  var tempN = parseFloat(String(f.temp).replace(",", "."));
-  var high = !isNaN(tempN) && tempN > CHEF_TEMP_MAX;
   var thumbs = f.photos.map(function(p, i){
     return '<div class="photo-thumb'+(p.pending?" up":"")+'"><img src="'+esc(p.url)+'" alt="" data-img-zoom="'+esc(p.url)+'">' +
       '<button class="rm" type="button" data-ck-rm="'+i+'">'+ICONS.close+'</button></div>';
   }).join("");
   var add = S.canWriteAssets ? '<label class="photo-add">'+ICONS.camera+'<input type="file" accept="image/*" capture="environment" id="ckPhotoAdd"></label>' : '';
+  var list;
+  if(f.kind === "morning"){
+    list = '<p class="hint" style="margin:0 0 10px;">'+esc(t("ckMorningHint"))+'</p><div class="ck-list">' + items.map(function(k){
+      var a = f.answers[k];
+      return '<div class="ck-q'+(a === "no" ? " no" : "")+'"><span>'+esc(t(k))+'</span><div class="ck-yn">' +
+        '<button type="button" data-ck-ans="'+k+'" data-v="yes" class="'+(a === "yes" ? "on yes" : "")+'" aria-pressed="'+(a === "yes")+'">'+esc(t("ckYes"))+'</button>' +
+        '<button type="button" data-ck-ans="'+k+'" data-v="no" class="'+(a === "no" ? "on no" : "")+'" aria-pressed="'+(a === "no")+'">'+esc(t("ckNo"))+'</button></div></div>';
+    }).join("") + '</div>';
+  } else {
+    list = '<div class="ck-list">' + items.map(function(k){
+      return '<button type="button" class="ck-item'+(f.items[k] ? " on" : "")+'" data-ck-item="'+k+'" aria-pressed="'+(f.items[k] ? "true" : "false")+'"><i>'+(f.items[k] ? ICONS.check : "")+'</i><span>'+esc(t(k))+'</span></button>';
+    }).join("") + '</div>';
+  }
+  var anyHigh = false;
+  var temps = '<div class="ck-temps">' + f.temps.map(function(v, n){
+    var x = chefTempNum(v), high = x !== null && x > CHEF_TEMP_MAX; if(high) anyHigh = true;
+    return '<label class="ck-tf'+(high ? " high" : "")+'"><span>'+esc(t("ckFridge"))+' '+(n + 1)+'</span><input type="text" inputmode="decimal" class="m-ltr" data-ck-temp="'+n+'" value="'+esc(v)+'"></label>';
+  }).join("") + '</div>';
   html += '<div class="card"><div class="chip-row" style="margin-bottom:12px;">' +
       '<button type="button" class="chip chip-shift'+(f.kind === "morning" ? " sel" : "")+'" data-ck-kind="morning">'+esc(t("ckMorning"))+'</button>' +
       '<button type="button" class="chip chip-shift'+(f.kind === "evening" ? " sel" : "")+'" data-ck-kind="evening">'+esc(t("ckEvening"))+'</button></div>' +
-    '<div class="ck-list">' + items.map(function(k){
-      return '<button type="button" class="ck-item'+(f.items[k] ? " on" : "")+'" data-ck-item="'+k+'" aria-pressed="'+(f.items[k] ? "true" : "false")+'"><i>'+(f.items[k] ? ICONS.check : "")+'</i><span>'+esc(t(k))+'</span></button>';
-    }).join("") + '</div>' +
-    '<div class="field" style="margin-top:12px;"><label>'+esc(t("ckTemp"))+'</label><input type="text" inputmode="decimal" class="m-ltr ck-temp'+(high ? " high" : "")+'" id="ck_temp" value="'+esc(f.temp)+'"></div>' +
-    (high ? '<p class="form-error">'+esc(t("ckTempHigh").replace("%d", CHEF_TEMP_MAX))+'</p>' : '') +
+    list +
+    '<div class="field" style="margin-top:14px;"><label>'+esc(t("ckTemps"))+'</label>'+temps+'</div>' +
+    (anyHigh ? '<p class="form-error">'+esc(t("ckTempHigh").replace("%d", CHEF_TEMP_MAX))+'</p>' : '') +
     '<div class="field"><label>'+esc(t("ckTempPhoto"))+'</label><div class="photo-row">'+thumbs+add+'</div></div>' +
-    '<div class="field"><label>'+esc(t("ckNote"))+'</label><textarea id="ck_note" placeholder="'+esc(t("ckNotePh"))+'">'+esc(f.note)+'</textarea></div>' +
+    '<div class="field"><label>'+esc(t("ckNote"))+'</label><textarea id="ck_note" placeholder="'+esc(t(f.kind === "morning" ? "ckNotePhMorning" : "ckNotePh"))+'">'+esc(f.note)+'</textarea></div>' +
     '<button type="button" class="btn btn-primary" id="ckSave"'+(f.saving ? " disabled" : "")+'>'+esc(t("ckSave"))+'</button></div>';
   var hist = S.chef.checks.slice(0, isManagerUser() ? 30 : 6);
   html += '<h3 class="chef-h">'+esc(t("ckHistory"))+'</h3>';
   html += hist.length ? hist.map(function(c){
-    var miss = (CHEF_CHECK_ITEMS[c.kind] || []).filter(function(k){ return !(c.items || {})[k]; });
-    return '<div class="card ck-row'+(c.tempHigh || miss.length ? " warn" : "")+'"><div class="co-top"><b>'+esc(t(c.kind === "morning" ? "ckMorning" : "ckEvening"))+' — '+esc(fmtDate(c.date))+' '+esc(c.time || "")+'</b>' +
-      '<span class="co-time m-ltr">'+esc(String(c.temp))+'°</span></div>' +
+    var bad = [];
+    if(c.answers) (CHEF_CHECK_ITEMS[c.kind] || []).forEach(function(k){ if(c.answers[k] === "no") bad.push(k); });
+    else (CHEF_CHECK_ITEMS[c.kind] || []).forEach(function(k){ if(c.items && !c.items[k]) bad.push(k); });
+    var tl = (c.temps && c.temps.length) ? c.temps.map(function(x, n){ return '<span class="m-ltr'+(x > (c.tempMax || CHEF_TEMP_MAX) ? ' ck-hot' : '')+'">'+(n + 1)+': '+esc(String(x))+'°</span>'; }).join(" ") : '<span class="m-ltr">'+esc(String(c.temp))+'°</span>';
+    return '<div class="card ck-row'+(c.tempHigh || bad.length ? " warn" : "")+'"><div class="co-top"><b>'+esc(t(c.kind === "morning" ? "ckMorning" : "ckEvening"))+' — '+esc(fmtDate(c.date))+' '+esc(c.time || "")+'</b></div>' +
+      '<p class="hint ck-tl">'+tl+'</p>' +
       '<p class="hint">'+esc(c.byName || "")+(isManagerUser() ? ' — '+esc(companyName(c.company)) : '')+'</p>' +
-      (miss.length ? '<p class="hint">✗ '+miss.map(function(k){ return esc(t(k)); }).join("، ")+'</p>' : '') +
+      (bad.length ? '<p class="hint">✗ '+(c.answers ? esc(t("ckFound"))+': ' : '')+bad.map(function(k){ return esc(t(k)); }).join("، ")+'</p>' : '') +
       (c.note ? '<p class="hint">'+esc(c.note)+'</p>' : '') +
       ((c.photos || []).length ? '<div class="photo-row">'+c.photos.map(function(u){ return '<div class="photo-thumb"><img src="'+esc(u)+'" alt="" data-img-zoom="'+esc(u)+'"></div>'; }).join("")+'</div>' : '') +
       '</div>';
@@ -6819,24 +6867,33 @@ function chefCheckHtml(){
 }
 function chefSaveCheck(){
   var f = S.chef.checkForm;
-  f.temp = document.getElementById("ck_temp").value.trim();
-  f.note = document.getElementById("ck_note").value.trim();
-  var temp = parseFloat(f.temp.replace(",", "."));
-  if(isNaN(temp)){ toast(t("ckNeedTemp")); return; }
-  var items = CHEF_CHECK_ITEMS[f.kind], all = items.every(function(k){ return !!f.items[k]; });
-  var high = temp > CHEF_TEMP_MAX;
+  chefKeepCheckForm();
+  var nums = f.temps.map(chefTempNum);
+  if(nums.some(function(x){ return x === null; })){ toast(t("ckNeedTemps")); return; }
+  var items = CHEF_CHECK_ITEMS[f.kind], picked = {}, answers = null, issues = 0, all;
+  if(f.kind === "morning"){
+    if(items.some(function(k){ return !f.answers[k]; })){ toast(t("ckNeedAnswers")); return; }
+    answers = {};
+    items.forEach(function(k){ answers[k] = f.answers[k]; picked[k] = f.answers[k] === "yes"; if(f.answers[k] === "no") issues++; });
+    all = issues === 0;
+  } else {
+    items.forEach(function(k){ picked[k] = !!f.items[k]; });
+    all = items.every(function(k){ return picked[k]; });
+  }
+  var max = Math.max.apply(null, nums), high = max > CHEF_TEMP_MAX;
   if((!all || high) && !f.note){ toast(t("ckNeedNote")); return; }
   if(f.photos.some(function(p){ return p.pending; })){ toast(t("loading")); return; }
   f.saving = true; renderChefDesk();
-  var now = new Date(), picked = {};
-  items.forEach(function(k){ picked[k] = !!f.items[k]; });
+  var now = new Date();
   var doc = {
-    company: chefCompany(), kind: f.kind, items: picked, allDone: all, temp: temp, tempHigh: high, tempMax: CHEF_TEMP_MAX,
+    company: chefCompany(), kind: f.kind, items: picked, allDone: all, issues: issues,
+    temps: nums, temp: max, tempHigh: high, tempMax: CHEF_TEMP_MAX,
     note: f.note, photos: f.photos.filter(function(p){ return p.id; }).map(function(p){ return p.url || p.id; }),
     date: chefLocalDate(now), time: chefLocalTime(now),
     byId: S.currentUser.id, byName: S.currentUser.fullName || "",
     createdAt: now.toISOString()
   };
+  if(answers) doc.answers = answers;
   saveOrQueue("chef_checks", doc, function(queued){
     toast(queued ? t("offlineSavedToast") : (merchChefNeeded() ? t("chefThanks").replace("{name}", chefFirstName()) : t("ckSaved")));
     S.chef.checkForm = chefFreshCheck();
@@ -6927,8 +6984,9 @@ function chefKeepOrderForm(){
   if(g("co_company") !== null) f.company = g("co_company");
 }
 function chefKeepCheckForm(){
-  var f = S.chef.checkForm, a = document.getElementById("ck_temp"), b = document.getElementById("ck_note");
-  if(a) f.temp = a.value; if(b) f.note = b.value;
+  var f = S.chef.checkForm, b = document.getElementById("ck_note");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-ck-temp]"), function(el){ f.temps[+el.getAttribute("data-ck-temp")] = el.value; });
+  if(b) f.note = b.value;
 }
 function chefKeepWasteForm(){
   var f = S.chef.wasteForm, g = function(id){ var el = document.getElementById(id); return el ? el.value : null; };
@@ -6946,14 +7004,14 @@ function chefWire(){
   all("[data-co-ready]", function(){ chefSetOrder(this.getAttribute("data-co-ready"), "ready"); });
   all("[data-co-done]", function(){ chefSetOrder(this.getAttribute("data-co-done"), "done"); });
   all("[data-co-cancel]", function(){ if(confirm(t("coCancelQ"))) chefSetOrder(this.getAttribute("data-co-cancel"), "cancelled"); });
-  all("[data-ck-kind]", function(){ chefKeepCheckForm(); var k = this.getAttribute("data-ck-kind"); if(k !== S.chef.checkForm.kind){ S.chef.checkForm.kind = k; S.chef.checkForm.items = {}; } renderChefDesk(); });
+  all("[data-ck-kind]", function(){ chefKeepCheckForm(); var k = this.getAttribute("data-ck-kind"); if(k !== S.chef.checkForm.kind){ S.chef.checkForm.kind = k; S.chef.checkForm.items = {}; S.chef.checkForm.answers = {}; } renderChefDesk(); });
+  all("[data-ck-ans]", function(){ chefKeepCheckForm(); S.chef.checkForm.answers[this.getAttribute("data-ck-ans")] = this.getAttribute("data-v"); renderChefDesk(); });
   all("[data-ck-item]", function(){ chefKeepCheckForm(); var k = this.getAttribute("data-ck-item"); S.chef.checkForm.items[k] = !S.chef.checkForm.items[k]; renderChefDesk(); });
   all("[data-ck-rm]", function(){ chefKeepCheckForm(); S.chef.checkForm.photos.splice(+this.getAttribute("data-ck-rm"), 1); renderChefDesk(); });
   all("[data-ws-unit]", function(){ chefKeepWasteForm(); S.chef.wasteForm.unit = this.getAttribute("data-ws-unit"); renderChefDesk(); });
   all("[data-ws-reason]", function(){ chefKeepWasteForm(); S.chef.wasteForm.reason = this.getAttribute("data-ws-reason"); renderChefDesk(); });
   all("[data-ws-rm]", function(){ chefKeepWasteForm(); S.chef.wasteForm.photos.splice(+this.getAttribute("data-ws-rm"), 1); renderChefDesk(); });
-  var temp = document.getElementById("ck_temp");
-  if(temp) temp.onchange = function(){ chefKeepCheckForm(); renderChefDesk(); };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-ck-temp]"), function(el){ el.onchange = function(){ chefKeepCheckForm(); renderChefDesk(); }; });
   var addPhoto = function(id, form, keep){
     var inp = document.getElementById(id);
     if(!inp) return;
