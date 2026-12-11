@@ -1780,7 +1780,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v116</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v117</span>
       </div>
     </div>
     <div class="header-controls">
@@ -2167,6 +2167,7 @@ en:{
   quickShortageSavedToast:"Added.",
   quickShortageAnotherHint:"Saved — add another, or close when you're done.",
   quickShortagesTitle:"Quick shortages",
+  qsfAll:"All branches", qsfOmar:"Al-Hajj Omar (Abrin + Mina)", qsfLabel:"Show shortages for",
   quickShortagesEmpty:"No shortages logged.",
   quickShortageResolveBtn:"Resolved",
   quickShortageResolvedTag:"Resolved",
@@ -2569,6 +2570,7 @@ ar:{
   quickShortageSavedToast:"تمت الإضافة.",
   quickShortageAnotherHint:"تم الحفظ — ضيف واحد كمان، أو سكّر إذا خلصت.",
   quickShortagesTitle:"النواقص السريعة",
+  qsfAll:"كل الفروع", qsfOmar:"الحاج عمر (عبرين + الميناء)", qsfLabel:"نواقص أي فرع",
   quickShortagesEmpty:"ما في نواقص مسجّلة.",
   quickShortageResolveBtn:"تمت المعالجة",
   quickShortageResolvedTag:"تمت المعالجة",
@@ -5187,9 +5189,14 @@ function filteredLogs(){
 // a manager sees it wherever they're already looking.
 function renderOpenShortagesBoard(){
   if(!isManagerUser() && !isViewerUser()) return "";
-  var openShortages = S.quickShortages.filter(function(s){ return !s.resolved; });
+  var qf = qsFilterValue();
+  var openShortages = S.quickShortages.filter(function(s){ return !s.resolved && qsFilterMatch(qf, s.company); });
+  var qfOpts = [["all",t("qsfAll")],["shoppies",companyName("shoppies")],["omar",t("qsfOmar")],["omar_abrin",companyName("omar_abrin")],["omar_mina",companyName("omar_mina")]];
   var html = '<div class="card">' +
-    '<div class="section-title">'+t("quickShortagesTitle")+'</div>';
+    '<div class="section-title" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;"><span>'+t("quickShortagesTitle")+'</span>' +
+    '<select id="qsFilter" aria-label="'+esc(t("qsfLabel"))+'" style="width:auto; max-width:60%; font-size:13px; padding:4px 8px;">' +
+      qfOpts.map(function(o){ return '<option value="'+o[0]+'"'+(qf===o[0]?" selected":"")+'>'+esc(o[1])+'</option>'; }).join("") +
+    '</select></div>';
   if(!S.quickShortagesLoaded){
     html += '<p class="hint">'+t("loading")+'</p>';
   } else if(!openShortages.length){
@@ -5206,7 +5213,23 @@ function renderOpenShortagesBoard(){
   html += '</div>';
   return html;
 }
+// Which branches' quick shortages the manager sees: all together, one company, or one branch. Remembered on this device.
+function qsFilterValue(){
+  try{ var v = localStorage.getItem("fl_qs_filter"); if(v) return v; }catch(e){}
+  return "all";
+}
+function qsFilterMatch(f, company){
+  if(!f || f === "all") return true;
+  if(f === "omar") return company === "omar_abrin" || company === "omar_mina";
+  return company === f;
+}
 function wireOpenShortagesBoard(){
+  var qfSel = document.getElementById("qsFilter");
+  if(qfSel) qfSel.onchange = function(){
+    try{ localStorage.setItem("fl_qs_filter", this.value); }catch(e){}
+    Array.prototype.forEach.call(document.querySelectorAll("#qsFilter"), function(x){ x.closest(".card").outerHTML = renderOpenShortagesBoard(); });
+    wireOpenShortagesBoard();
+  };
   Array.prototype.forEach.call(document.querySelectorAll("[data-resolve-shortage]"), function(btn){
     btn.onclick = function(){
       var id = this.getAttribute("data-resolve-shortage");
@@ -6496,7 +6519,8 @@ function todayStats(){
   var pend = (S.logs || []).filter(function(l){ return logStatus(l) !== "reviewed" && new Date(l.createdAt) > new Date(Date.now() - 7*86400000); }).length;
   var prob = mr.filter(function(l){ return (l.recv && l.recv.status === "issue") || (l.omar && l.omar.status === "issue") || (l.display && l.display.status === "issue"); }).length
            + ho.filter(function(l){ return logStatus(l) === "issues"; }).length;
-  var short = (S.quickShortages || []).filter(function(x){ return !x.resolved; }).length;
+  var qf = qsFilterValue();
+  var short = (S.quickShortages || []).filter(function(x){ return !x.resolved && qsFilterMatch(qf, x.company); }).length;
   var exp = (S.trackedItems || []).filter(function(i){ var d = i.expiryDate ? computeDaysLeft(i.expiryDate) : null; return d !== null && d <= 3; }).length;
   return {handovers:ho.length, merch:mr.length, pending:pend, problems:prob, shortages:short, expiring:exp, unread:chatUnreadTotal()};
 }
@@ -10814,7 +10838,7 @@ function renderMerchJobDesc(){
 
 function render(){
   document.body.classList.remove("hs-lock");
-  if(S.deliveryQsOnly && S.currentUser){ updateAuthChrome(); updateUserChip(); renderDeliveryQs(); return; }
+  if(S.deliveryQsOnly && S.currentUser){ applyBrand(S.currentUser.company || ""); updateAuthChrome(); updateUserChip(); renderDeliveryQs(); return; }
   if(S.currentUser && S.currentUser.approved === false){ updateAuthChrome(); updateUserChip(); renderPending(); return; }
   syncPullLock();
   ensureSubs();
