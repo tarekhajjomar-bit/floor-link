@@ -1780,7 +1780,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v117</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v118</span>
       </div>
     </div>
     <div class="header-controls">
@@ -7906,7 +7906,7 @@ function renderAccounts(){
         '<option value="">'+t("merchDeptPh")+'</option>' +
         MERCH_DEPARTMENTS.map(function(d){ return '<option value="'+d.id+'"'+(nf.department===d.id?" selected":"")+'>'+esc(S.lang==="ar"?d.ar:d.en)+'</option>'; }).join("") +
       '</select></div>' : '') +
-      ((nf.role === "merchandiser" || nf.role === "supervisor") ? '<div class="field"><label>'+t("merchCompanyLabel")+'</label><select id="na_mcompany">' +
+      ((nf.role === "merchandiser" || nf.role === "supervisor" || nf.role === "delivery") ? '<div class="field"><label>'+t("merchCompanyLabel")+'</label><select id="na_mcompany">' +
         '<option value="">'+t("merchCompanyPh")+'</option>' +
         COMPANIES.map(function(c){ return '<option value="'+c.id+'"'+(nf.company===c.id?" selected":"")+'>'+esc(S.lang==="ar"?c.ar:c.en)+'</option>'; }).join("") +
       '</select></div>' : '') +
@@ -8035,7 +8035,7 @@ function acctRow(u){
       '<span dir="ltr" style="user-select:text;">'+((S.userPrivate[u.id]||{}).email ? esc(S.userPrivate[u.id].email) : '<i>'+t("acctNoEmail")+'</i>')+'</span>' +
       (u.approved === false ? '<span class="badge badge-issues" style="align-self:flex-start;">⏳ '+t("acctPendingBadge")+'</span>' : '') +
       (u.role === "merchandiser" && u.department ? '<span>'+t("colDepartment")+': '+esc(deptLabel(u.department))+'</span>' : '') +
-      ((u.role === "merchandiser" || u.role === "supervisor") && u.company ? '<span>'+t("company")+': '+esc(companyName(u.company))+'</span>' : '') +
+      ((u.role === "merchandiser" || u.role === "supervisor" || u.role === "delivery") && u.company ? '<span>'+t("company")+': '+esc(companyName(u.company))+'</span>' : '') +
       '<span>'+t("colLastLogin")+': '+lastLogin+'</span>' +
       (u.role === "viewer" ? viewerAccessHtml(u.id, u.companies || [], u.deliveryBranches || []) : '') +
       bdayEditorHtml(u) +
@@ -8177,7 +8177,7 @@ function createAccount(){
   }
   if(nf.password.length < 8){ S.accountsError = t("authErrPwShort"); renderAccounts(); return; }
   if(nf.role === "merchandiser" && !nf.department){ S.accountsError = t("authErrDeptRequired"); renderAccounts(); return; }
-  if((nf.role === "merchandiser" || nf.role === "supervisor") && !nf.company){ S.accountsError = t("authErrCompanyRequired"); renderAccounts(); return; }
+  if((nf.role === "merchandiser" || nf.role === "supervisor" || nf.role === "delivery") && !nf.company){ S.accountsError = t("authErrCompanyRequired"); renderAccounts(); return; }
   if(nf.role === "viewer" && !(nf.companies && nf.companies.length)){ S.accountsError = t("viewerNeedBranch"); renderAccounts(); return; }
 
   // Created on a SECOND, independent Firebase App instance — otherwise the
@@ -8189,7 +8189,7 @@ function createAccount(){
     S.db.doc("users/"+uid).set({
       fullName: nf.fullName.trim(), role: nf.role,
       department: nf.role === "merchandiser" ? nf.department : "",
-      company: (nf.role === "merchandiser" || nf.role === "supervisor") ? nf.company : "",
+      company: (nf.role === "merchandiser" || nf.role === "supervisor" || nf.role === "delivery") ? nf.company : "",
       companies: nf.role === "viewer" ? nf.companies : [],
       deliveryBranches: nf.role === "viewer" ? nf.deliveryBranches : [],
       disabled:false, createdAt: new Date().toISOString(), lastLoginAt: null
