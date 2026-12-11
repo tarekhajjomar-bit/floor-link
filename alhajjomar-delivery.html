@@ -683,6 +683,7 @@ db.settings=Object.assign(defaults().settings,db.settings||{});
 if(!db.settings.curV2){db.settings.currency='LBP';db.settings.curV2=true;}
 db.staff=db.staff||{};
 db.handed=db.handed||{};
+db.live=db.live||{};
 if(!db.settings.branchId)db.settings.branchId=uid();
 let T=L[db.settings.lang]||L.ar;
 function save(){
@@ -742,7 +743,9 @@ function runCart(){const r=$('#runner');r.classList.remove('run');void r.offsetW
 
 /* ---------- Floor Link sync ---------- */
 const hkey=(d,s)=>d+'|'+s;
-function touch(date,shift){const h=db.handed[hkey(date,shift)];if(h){h.pending=true;h.ver=(h.ver||0)+1}}
+/* Every change is sent at once, so the delivery phone's view-only page sees it live.
+   A shift not yet handed over goes up as status "open"; at handover the same document becomes "handed". */
+function touch(date,shift){const k=hkey(date,shift),h=db.handed[k]||(db.live[k]=db.live[k]||{ver:0});h.pending=true;h.ver=(h.ver||0)+1}
 function toFs(v){
   if(v===null||v===undefined)return{nullValue:null};
   if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};
@@ -757,7 +760,8 @@ function shiftPayload(date,shift){
   return{branchId:db.settings.branchId,branch:db.settings.branch||'',date,month:date.slice(0,7),shift:sc(shift),
     staff:db.staff[hkey(date,shift)]||'',currency:db.settings.currency,count:os.length,total:sum(os),
     drivers:Object.values(by),orders:os.map(o=>({time:o.time,driver:o.driver,customer:o.customer,area:o.area||'',charge:+o.charge||0})),
-    handedAt:new Date(db.handed[hkey(date,shift)].at).toISOString(),sentAt:new Date().toISOString()};
+    status:db.handed[hkey(date,shift)]?'handed':'open',
+    handedAt:db.handed[hkey(date,shift)]?new Date(db.handed[hkey(date,shift)].at).toISOString():null,sentAt:new Date().toISOString()};
 }
 let idTok=null,idTokExp=0;
 async function fbSignIn(email,password){
@@ -781,13 +785,17 @@ async function getIdToken(){
   idTok=j.id_token;idTokExp=Date.now()+((+j.expires_in||3600)-120)*1000;
   return idTok;
 }
-let syncing=false;
+let syncing=false,syncAgain=false;
 async function syncPending(){
-  if(syncing||!fbReady()||!navigator.onLine)return;
-  const keys=Object.keys(db.handed).filter(k=>db.handed[k].pending);if(!keys.length)return;
-  syncing=true;let sent=0;
+  if(syncing){syncAgain=true;return}
+  if(!fbReady()||!navigator.onLine)return;
+  Object.keys(db.live).forEach(k=>{if(db.handed[k])delete db.live[k]});
+  const keys=Object.keys(db.handed).filter(k=>db.handed[k].pending)
+    .concat(Object.keys(db.live).filter(k=>db.live[k].pending));
+  if(!keys.length)return;
+  syncing=true;syncAgain=false;let sent=0;
   for(const k of keys){
-    const[date,shift]=k.split('|'),h=db.handed[k],ver=h.ver;
+    const[date,shift]=k.split('|'),h=db.handed[k]||db.live[k],ver=h.ver;
     const id=encodeURIComponent(`${db.settings.branchId}_${date}_${sc(shift)}`);
     const url=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/${FB.collection}/${id}?key=${FB.apiKey}`;
     try{
@@ -801,11 +809,14 @@ async function syncPending(){
   }
   try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
   syncing=false;
+  if(syncAgain){syncAgain=false;setTimeout(syncPending,800)}
   if(sent&&ui.tab==='shift')renderSummary();
   if(sent&&ui.tab==='admin'&&ui.showSettings)renderSettings();
 }
 window.addEventListener('online',syncPending);
 setInterval(syncPending,60000);
+(function(){const w=workNow(),k=hkey(w.date,w.shift);
+  if(!db.handed[k]&&!db.live[k]&&db.orders.some(o=>o.date===w.date&&o.shift===w.shift))touch(w.date,w.shift)})();
 setTimeout(syncPending,1500);
 function shiftFoot(s,hasRows){
   const h=db.handed[hkey(ui.date,s)];

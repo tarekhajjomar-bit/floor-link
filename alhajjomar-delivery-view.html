@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2E4A1E">
+<meta name="robots" content="noindex">
+<title>طلبيات الدليفري · الحاج عمر</title>
+<style>
+/* Hallmark · fonts: device system font only (Al-Hajj Omar adopted decision); view-only page, no money shown */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, same green family as the book on purpose so the driver knows it is the same book */
+:root{
+  --paper:#FCFDFA;--card:#FFFFFF;--ink:#1F2B16;--soft:#5B6652;--line:#DCE5D3;--wash:#F1F6EC;
+  --green:#2E4A1E;--olive:#A7C88A;--on-green:#FCFDFA;--err:#9B2C1F;--err-wash:#FBEDEA;
+  --font:system-ui,-apple-system,"Segoe UI","Roboto","Noto Sans Arabic","Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 40px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--olive);outline-offset:2px}
+[hidden]{display:none!important}
+
+header.top{background:var(--green);color:var(--on-green);padding:calc(14px + env(safe-area-inset-top)) 0 18px}
+header.top .wrap{padding-bottom:0}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.brand h1{margin:0;font-size:20px;font-weight:700;overflow-wrap:break-word;min-width:0}
+.brand small{color:var(--olive);font-size:14px;white-space:nowrap}
+.daynav{display:flex;align-items:center;gap:10px;margin-top:14px}
+.daynav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--olive);background:transparent;color:var(--on-green);font-size:22px;line-height:1}
+.daynav button:disabled{border-color:transparent;color:var(--soft);cursor:default}
+.daynav .day{flex:1;text-align:center}
+.daynav .day b{display:block;font-size:19px;font-weight:700}
+.daynav .day a{color:var(--olive);font-size:14px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--olive);margin-top:10px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--olive)}
+.live.off{color:#F2C7BF}.live.off i{background:#F2C7BF}
+
+.search{margin-top:16px}
+.search input{width:100%;height:48px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:0 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+
+.shift{margin-top:20px}
+.shift h2{margin:0 0 8px;font-size:17px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.shift h2 span{font-size:14px;font-weight:400;color:var(--soft)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row time{font-variant-numeric:tabular-nums;color:var(--soft);font-size:15px;direction:ltr;text-align:start}
+.row .who{min-width:0}
+.row .who b{display:block;font-weight:600;overflow-wrap:anywhere}
+.row .who span{font-size:14px;color:var(--soft)}
+.row .drv{font-size:14px;background:var(--wash);border-radius:10px;padding:4px 10px;white-space:nowrap}
+.empty{padding:28px 16px;text-align:center;color:var(--soft)}
+.note{margin-top:18px;padding:12px 14px;border-radius:var(--r);background:var(--err-wash);color:var(--err);font-size:15px}
+.foot{margin-top:28px;text-align:center}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;font-size:14px;padding:8px}
+
+/* sign-in */
+.login{padding-top:48px}
+.login h1{margin:0;font-size:24px;font-weight:700}
+.login p{margin:6px 0 24px;color:var(--soft)}
+.login label{display:block;font-size:15px;margin:14px 0 6px}
+.login input{width:100%;height:50px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:0 14px;direction:ltr;text-align:left}
+.primary{width:100%;height:52px;margin-top:22px;border:0;border-radius:var(--r);background:var(--green);color:var(--on-green);font-weight:700;font-size:17px}
+.primary:disabled{background:var(--line);color:var(--soft);cursor:default}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<main id="loginView" class="wrap login" hidden>
+  <h1>طلبيات الدليفري</h1>
+  <p>شاشة مشاهدة بس. ادخل بحساب المشاهدة اللي عطاك ياه المدير.</p>
+  <form id="loginForm" novalidate>
+    <label for="em">الإيميل</label>
+    <input id="em" type="email" autocomplete="username" inputmode="email" required>
+    <label for="pw">كلمة السر</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button class="primary" id="loginBtn" type="submit">دخول</button>
+  </form>
+  <div class="note" id="loginErr" role="alert" hidden></div>
+</main>
+
+<div id="mainView" hidden>
+  <header class="top">
+    <div class="wrap">
+      <div class="brand"><h1 id="branchName">عمر الحاج عمر وأولاده</h1><small>طلبيات الدليفري</small></div>
+      <div class="daynav">
+        <button type="button" id="prev" aria-label="اليوم اللي قبل">›</button>
+        <div class="day"><b id="dayLabel"></b><a href="#" id="toToday" hidden>رجوع لليوم</a></div>
+        <button type="button" id="next" aria-label="اليوم اللي بعد">‹</button>
+      </div>
+      <div class="live" id="live"><i></i><span id="liveText">عم يحمّل…</span></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="search"><input id="q" type="search" placeholder="دوّر على زبون أو منطقة" aria-label="بحث"></div>
+    <div class="chips" id="chips" role="group" aria-label="الدرايفر"></div>
+    <div class="note" id="err" role="alert" hidden></div>
+    <div id="shifts"></div>
+    <div class="foot"><button type="button" class="link" id="logout">خروج من الحساب</button></div>
+  </main>
+</div>
+
+<script>
+(function(){
+'use strict';
+const FB={projectId:'floor-link',apiKey:'AIzaSyD_lwucPFiMylSs3G0lTYbbn_wcNwwhKg8'};
+const KEY='alhajjomar_delivery_view_v1';
+const DEFAULT_BRANCH='عمر الحاج عمر وأولاده';
+const MORNING_START=7, REFRESH_MS=15000;
+const DOCS=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
+
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MONTHS=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+const workDay=()=>{const d=new Date();if(d.getHours()<MORNING_START)d.setDate(d.getDate()-1);return ymd(d)};
+const dayLabel=s=>{const[y,m,d]=s.split('-').map(Number),x=new Date(y,m-1,d);return `${DAYS[x.getDay()]} ${d} ${MONTHS[m-1]}`};
+const shiftDay=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
+
+let auth=null; try{auth=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+const st={day:workDay(),docs:[],driver:'all',q:'',branches:[],lastOk:0,timer:null,loading:false};
+let idTok=null,idExp=0;
+
+/* ---------- Firebase (REST, read only) ---------- */
+function fromFs(v){
+  if(!v)return null;
+  if('stringValue' in v)return v.stringValue;
+  if('integerValue' in v)return +v.integerValue;
+  if('doubleValue' in v)return v.doubleValue;
+  if('booleanValue' in v)return v.booleanValue;
+  if('nullValue' in v)return null;
+  if('timestampValue' in v)return v.timestampValue;
+  if('arrayValue' in v)return (v.arrayValue.values||[]).map(fromFs);
+  if('mapValue' in v){const o={},f=v.mapValue.fields||{};for(const k in f)o[k]=fromFs(f[k]);return o}
+  return null;
+}
+const AUTH_MSG={INVALID_LOGIN_CREDENTIALS:'الإيميل أو كلمة السر غلط.',INVALID_PASSWORD:'كلمة السر غلط.',EMAIL_NOT_FOUND:'ما في حساب بهيدا الإيميل.',
+  USER_DISABLED:'هيدا الحساب موقّف. احكي المدير.',TOO_MANY_ATTEMPTS_TRY_LATER:'جربت كتير. استنى شوي وجرّب كمان مرة.',INVALID_EMAIL:'الإيميل مش مكتوب صح.'};
+async function signIn(email,password){
+  const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB.apiKey}`,
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const c=((j.error&&j.error.message)||'').split(' ')[0];throw new Error(AUTH_MSG[c]||'ما زبط الدخول. تأكد من النت وجرّب كمان مرة.')}
+  auth={uid:j.localId,email:j.email||email,refreshToken:j.refreshToken};
+  idTok=j.idToken;idExp=Date.now()+((+j.expiresIn||3600)-120)*1000;
+  localStorage.setItem(KEY,JSON.stringify(auth));
+}
+async function token(){
+  if(idTok&&Date.now()<idExp)return idTok;
+  const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,
+    {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(auth.refreshToken)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error('auth');e.auth=true;throw e}
+  if(j.refresh_token&&j.refresh_token!==auth.refreshToken){auth.refreshToken=j.refresh_token;localStorage.setItem(KEY,JSON.stringify(auth))}
+  idTok=j.id_token;idExp=Date.now()+((+j.expires_in||3600)-120)*1000;
+  return idTok;
+}
+async function api(url,body){
+  const t=await token();
+  const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify(body)}
+                             :{headers:{'Authorization':'Bearer '+t}});
+  if(r.status===401){idTok=null;const e=new Error('auth');e.auth=true;throw e}
+  if(r.status===403){const e=new Error('perm');e.perm=true;throw e}
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.json();
+}
+async function loadBranches(){
+  const d=await api(`${DOCS}/users/${encodeURIComponent(auth.uid)}`);
+  const u=fromFs({mapValue:{fields:d.fields||{}}})||{};
+  const list=Array.isArray(u.deliveryBranches)?u.deliveryBranches.filter(Boolean):[];
+  st.branches=list.length?list:[DEFAULT_BRANCH];
+}
+async function loadDay(){
+  const f=(p,v)=>({fieldFilter:{field:{fieldPath:p},op:'EQUAL',value:{stringValue:v}}});
+  const all=[];
+  for(const b of st.branches){
+    const res=await api(`${DOCS}:runQuery`,{structuredQuery:{from:[{collectionId:'delivery_shifts'}],
+      where:{compositeFilter:{op:'AND',filters:[f('date',st.day),f('branch',b)]}}}});
+    (res||[]).forEach(x=>{if(x.document)all.push(fromFs({mapValue:{fields:x.document.fields||{}}}))});
+  }
+  return all;
+}
+
+/* ---------- screens ---------- */
+function showLogin(msg){
+  $('#mainView').hidden=true;$('#loginView').hidden=false;
+  const e=$('#loginErr');e.hidden=!msg;e.textContent=msg||'';
+  if(auth&&auth.email)$('#em').value=auth.email;
+}
+async function showMain(){
+  $('#loginView').hidden=true;$('#mainView').hidden=false;
+  try{await loadBranches()}catch(e){if(e.auth)return signOut('انتهى الدخول. ادخل كمان مرة.');st.branches=[DEFAULT_BRANCH]}
+  $('#branchName').textContent=st.branches.join('، ');
+  refresh();
+}
+function signOut(msg){
+  clearTimeout(st.timer);auth=null;idTok=null;localStorage.removeItem(KEY);st.docs=[];showLogin(msg);
+}
+
+async function refresh(){
+  clearTimeout(st.timer);
+  if(document.hidden||!auth)return;
+  st.loading=true;renderLive();
+  try{
+    const day=st.day,docs=await loadDay();
+    if(day!==st.day)return;
+    st.docs=docs;st.lastOk=Date.now();$('#err').hidden=true;
+  }catch(e){
+    if(e.auth)return signOut('انتهى الدخول. ادخل كمان مرة.');
+    const box=$('#err');box.hidden=false;
+    box.textContent=e.perm?'هيدا الحساب ما عندو صلاحية يشوف دفتر الدليفري. خلّي المدير يعلّم على دفتر الحاج عمر بحسابك بفلور لينك.'
+      :(!navigator.onLine?'ما في نت. رح يتحدّث لحالو أوّل ما يرجع النت.':'ما قدر يجيب الطلبيات هلق. رح يرجع يجرّب لحالو.');
+  }finally{st.loading=false}
+  render();
+  st.timer=setTimeout(refresh,REFRESH_MS);
+}
+
+function renderLive(){
+  const el=$('#live'),tx=$('#liveText');
+  const fresh=st.lastOk&&Date.now()-st.lastOk<REFRESH_MS*3;
+  el.classList.toggle('off',!fresh&&!st.loading);
+  if(st.loading&&!st.lastOk){tx.textContent='عم يحمّل…';return}
+  if(!st.lastOk){tx.textContent='مش متصل';return}
+  const t=new Date(st.lastOk);
+  tx.textContent=`${fresh?'مباشر':'مش متصل'} · آخر تحديث ${pad(t.getHours())}:${pad(t.getMinutes())}`;
+}
+
+function render(){
+  const today=workDay();
+  $('#dayLabel').textContent=dayLabel(st.day);
+  $('#toToday').hidden=st.day===today;
+  $('#next').disabled=st.day>=today;
+  renderLive();
+
+  const shifts={am:[],pm:[]},status={am:null,pm:null};
+  st.docs.forEach(d=>{
+    const k=d.shift==='pm'?'pm':'am';
+    if(d.status==='handed'||d.handedAt)status[k]='handed';else if(!status[k])status[k]='open';
+    (d.orders||[]).forEach(o=>shifts[k].push({time:o.time||'',driver:o.driver||'—',customer:o.customer||'',area:o.area||''}));
+  });
+  const drivers=[...new Set([...shifts.am,...shifts.pm].map(o=>o.driver))].sort((a,b)=>a.localeCompare(b,'ar'));
+  if(st.driver!=='all'&&!drivers.includes(st.driver))st.driver='all';
+  $('#chips').innerHTML=drivers.length>1?['all',...drivers].map(n=>
+    `<button type="button" class="chip" data-d="${esc(n)}" aria-pressed="${st.driver===n}">${n==='all'?'الكل':esc(n)}</button>`).join(''):'';
+
+  const q=st.q.trim().toLowerCase();
+  const pick=o=>(st.driver==='all'||o.driver===st.driver)&&(!q||(o.customer+' '+o.area+' '+o.driver).toLowerCase().includes(q));
+  const block=(k,name)=>{
+    const rows=shifts[k].filter(pick).sort((a,b)=>b.time.localeCompare(a.time));
+    const all=shifts[k].length;
+    if(!all&&!status[k])return '';
+    const stTxt=status[k]==='handed'?'انسلّم':'شغّال هلق';
+    return `<section class="shift"><h2>${name}<span>${all} طلبية · ${stTxt}</span></h2><div class="list">`+
+      (rows.length?rows.map(o=>`<div class="row"><time>${esc(o.time)}</time><div class="who"><b>${esc(o.customer)||'—'}</b>${o.area?`<span>${esc(o.area)}</span>`:''}</div><span class="drv">${esc(o.driver)}</span></div>`).join('')
+        :`<div class="empty">ما في طلبية بهالبحث.</div>`)+`</div></section>`;
+  };
+  const html=block('pm','شفت الليل')+block('am','شفت الصبح');
+  $('#shifts').innerHTML=html||(st.lastOk?`<div class="empty">${st.day===today?'لسّا ما في طلبيات اليوم.':'ما في طلبيات بهاليوم.'}</div>`:'');
+}
+
+/* ---------- events ---------- */
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const em=$('#em').value.trim(),pw=$('#pw').value;
+  if(!em||!pw){showLogin('اكتب الإيميل وكلمة السر.');return}
+  const b=$('#loginBtn');b.disabled=true;b.textContent='عم يدخل…';
+  try{await signIn(em,pw);$('#pw').value='';showMain()}
+  catch(err){showLogin(err.message)}
+  finally{b.disabled=false;b.textContent='دخول'}
+});
+const goDay=d=>{st.day=d;st.docs=[];st.lastOk=0;render();refresh()};
+$('#prev').onclick=()=>goDay(shiftDay(st.day,-1));
+$('#next').onclick=()=>{const n=shiftDay(st.day,1);if(n<=workDay())goDay(n)};
+$('#toToday').onclick=e=>{e.preventDefault();goDay(workDay())};
+$('#q').addEventListener('input',e=>{st.q=e.target.value;render()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){st.driver=b.dataset.d;render()}});
+$('#logout').onclick=()=>signOut('');
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auth)refresh()});
+window.addEventListener('online',()=>{if(auth)refresh()});
+
+if(auth&&auth.refreshToken)showMain();else showLogin('');
+})();
+</script>
+</body>
+</html>
