@@ -1780,7 +1780,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v118</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v119</span>
       </div>
     </div>
     <div class="header-controls">
@@ -1946,6 +1946,7 @@ en:{
   changePasswordTitle:"Change password",
   currentPasswordLabel:"Current password",
   newPasswordLabel:"New password",
+  acctSetPwBtn:"Set password", acctSetPwPrompt:"New password for this account (at least 8 characters):", acctSetPwAgain:"Type the new password again:", acctSetPwDone:"Password changed. Sign in with the new one.",
   confirmNewPasswordLabel:"Confirm new password",
   changePasswordBtn:"Change password",
   pwChangedToast:"Password changed.",
@@ -2349,6 +2350,7 @@ ar:{
   changePasswordTitle:"تغيير كلمة السر",
   currentPasswordLabel:"كلمة السر الحالية",
   newPasswordLabel:"كلمة السر الجديدة",
+  acctSetPwBtn:"غيّر كلمة السر", acctSetPwPrompt:"كلمة سر جديدة لهالحساب (8 أحرف أو أكتر):", acctSetPwAgain:"اكتبها مرة تانية:", acctSetPwDone:"تغيّرت كلمة السر. فوت بالجديدة.",
   confirmNewPasswordLabel:"تأكيد كلمة السر الجديدة",
   changePasswordBtn:"تغيير كلمة السر",
   pwChangedToast:"تم تغيير كلمة السر.",
@@ -8048,6 +8050,7 @@ function acctRow(u){
       ) +
       (u.approved === false ? '<button type="button" class="btn btn-primary" style="width:auto; padding:6px 14px;" data-approve-acct="'+u.id+'">'+t("acctApprove")+'</button>' : '') +
       ((S.userPrivate[u.id]||{}).email && u.approved !== false ? '<button type="button" class="link-btn" data-reset-acct="'+u.id+'">'+t("acctResetBtn")+'</button>' : '') +
+      (S.currentUser && u.id !== S.currentUser.id && (u.role !== "admin" || S.currentUser.role === "admin") ? '<button type="button" class="link-btn" data-setpw-acct="'+u.id+'">'+t("acctSetPwBtn")+'</button>' : '') +
       (isSelf?'':'<button type="button" class="link-btn" style="color:var(--red);" data-delete-acct="'+u.id+'">'+ICONS.trash+' '+t("deleteAccountBtn")+'</button>') +
     '</div>' +
   '</div>';
@@ -8162,6 +8165,30 @@ function wireAccounts(){
       var mail = (S.userPrivate[btn.getAttribute("data-reset-acct")] || {}).email;
       if(!mail || !confirm(t("acctResetConfirm") + "\n" + mail)) return;
       S.auth.sendPasswordResetEmail(mail).then(function(){ toast(t("acctResetSent")); }).catch(function(err){ toast(describeAuthError(err)); });
+    };
+  });
+  // The manager types a new password for a staff account (works for made-up emails too).
+  Array.prototype.forEach.call(document.querySelectorAll("[data-setpw-acct]"), function(btn){
+    btn.onclick = function(){
+      var uid = btn.getAttribute("data-setpw-acct");
+      var u = (S.users || []).filter(function(x){ return x.id === uid; })[0] || {};
+      var pw = prompt(t("acctSetPwPrompt") + "\n" + (u.fullName || u.username || ""));
+      if(pw === null) return;
+      if(pw.length < 8){ toast(t("authErrPwShort")); return; }
+      var again = prompt(t("acctSetPwAgain"));
+      if(again === null) return;
+      if(again !== pw){ toast(t("authErrPwMismatch")); return; }
+      btn.disabled = true;
+      S.auth.currentUser.getIdToken().then(function(tok){
+        return fetch("https://europe-west1-floor-link.cloudfunctions.net/adminSetPassword", {
+          method:"POST", headers:{"Content-Type":"application/json", "Authorization":"Bearer "+tok},
+          body: JSON.stringify({data:{uid:uid, password:pw}})
+        });
+      }).then(function(r){ return r.json().catch(function(){ return {}; }); }).then(function(j){
+        btn.disabled = false;
+        if(j && j.result && j.result.ok) toast(t("acctSetPwDone"));
+        else toast((j && j.error && j.error.message) || t("connError"));
+      }).catch(function(){ btn.disabled = false; toast(t("connError")); });
     };
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-delete-acct]"), function(btn){

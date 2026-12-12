@@ -193,3 +193,30 @@ exports.chefCheckNow = onDocumentCreated("chef_checks/{id}", async (event) => {
     await pushTo(ids, `🧽 الشيف لقى الشركتيه مش نضيفة الصبح`, `${d.byName || ""}: ${d.note || ""}`.slice(0, 140), "chef_check", event.params.id);
   }
 });
+
+// Manager / admin sets a new password for a staff account (Dec 2026).
+// For accounts made with a made-up email, where a reset email can never arrive.
+// Only signed-in managers/admins can call it; every change is written to admin_actions.
+const { onCall, HttpsError } = require("firebase-functions/v2/https");
+exports.adminSetPassword = onCall({ cors: true }, async (req) => {
+  if (!req.auth) throw new HttpsError("unauthenticated", "Sign in first.");
+  const me = await db.doc(`users/${req.auth.uid}`).get();
+  const role = me.exists ? me.data().role : "";
+  if (!me.exists || me.data().disabled || (role !== "manager" && role !== "admin")) {
+    throw new HttpsError("permission-denied", "Only the manager can change passwords.");
+  }
+  const uid = String((req.data && req.data.uid) || "");
+  const password = String((req.data && req.data.password) || "");
+  if (!uid || uid === req.auth.uid) throw new HttpsError("invalid-argument", "Pick a staff account.");
+  if (password.length < 8 || password.length > 128) throw new HttpsError("invalid-argument", "At least 8 characters.");
+  const target = await db.doc(`users/${uid}`).get();
+  if (!target.exists) throw new HttpsError("not-found", "No such account.");
+  const tRole = target.data().role;
+  if (tRole === "admin" && role !== "admin") throw new HttpsError("permission-denied", "Can't change an admin's password.");
+  await admin.auth().updateUser(uid, { password });
+  await admin.auth().revokeRefreshTokens(uid).catch(() => {});
+  await db.collection("admin_actions").add({
+    action: "set_password", by: req.auth.uid, target: uid, at: new Date().toISOString(),
+  }).catch(() => {});
+  return { ok: true };
+});
