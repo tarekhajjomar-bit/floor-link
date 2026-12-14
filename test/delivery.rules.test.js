@@ -32,6 +32,8 @@ async function main() {
     await db.doc("catalog/p1").set({ name: "Milk" });
     await db.doc("delivery_customers/96170000000").set({ name: "X" });
     await db.doc("delivery_requests/new1").set({ status: "new", company: "shoppies", driverUid: "", charge: 140000 });
+    await db.doc("delivery_requests/taken2").set({ status: "taken", company: "shoppies", driverUid: "" });
+    await db.doc("delivery_requests/new2").set({ status: "new", company: "shoppies", driverUid: "", charge: 140000 });
     await db.doc("delivery_requests/taken1").set({ status: "taken", company: "shoppies", driverUid: "", charge: 140000, invoiceAmount: 500000 });
     await db.doc("delivery_requests/out1").set({ status: "out", company: "shoppies", driverUid: "drv1", driverName: "علي", charge: 140000 });
     await db.doc("delivery_requests/out2").set({ status: "out", company: "shoppies", driverUid: "drv2", driverName: "حسن", charge: 140000 });
@@ -75,7 +77,7 @@ async function main() {
   console.log("\ndelivery_requests: driver");
   await check("driver reads a taken request (scanned QR)", async () => { await assertSucceeds(d1.doc("delivery_requests/taken1").get()); });
   await check("driver cannot read a new request or another driver's order", async () => {
-    await assertFails(d1.doc("delivery_requests/new1").get());
+    await assertFails(d1.doc("delivery_requests/new2").get());
     await assertFails(d1.doc("delivery_requests/out2").get());
   });
   await check("driver lists only own orders", async () => {
@@ -108,7 +110,7 @@ async function main() {
     await assertFails(d1.doc("delivery_requests/out1").delete());
   });
   await check("driver waiting for approval can do nothing", async () => {
-    await assertFails(dOff.doc("delivery_requests/new1").get());
+    await assertFails(dOff.doc("delivery_requests/taken2").get());
   });
 
   console.log("\ndriver: nothing else in Floor Link");
