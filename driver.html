@@ -74,7 +74,12 @@ input.code{width:100%;height:52px;border:1px solid var(--line);border-radius:12p
 .link{background:none;border:0;color:var(--soft);text-decoration:underline;font-size:14px;padding:8px}
 .chg{border-radius:var(--r);padding:12px 14px;background:var(--warn-wash);color:var(--warn);font-weight:700;font-size:17px}
 .ord .chgs{display:block;color:var(--warn);font-weight:600;font-size:14px}
-.minimap{height:300px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--wash)}
+.navwrap{position:relative}
+.minimap{height:58vh;min-height:320px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--wash)}
+.routebar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:var(--white);border-radius:var(--r) var(--r) 0 0;padding:10px 14px;font-weight:700}
+.routebar+.minimap{border-radius:0 0 var(--r) var(--r);border-top:0}
+.routebar small{font-weight:400;opacity:.8}
+.recenter{position:absolute;inset-inline-start:12px;bottom:12px;z-index:500;border:0;border-radius:24px;background:var(--white);color:var(--ink);font-weight:700;padding:10px 16px;box-shadow:0 1px 6px rgba(0,0,0,.3)}
 .demo{border-radius:var(--r);padding:10px 14px;background:var(--wash);color:var(--accent-ink);font-weight:600;text-align:center}
 .pin{width:26px;height:26px;border-radius:50%;border:3px solid var(--white);box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .pin.me{background:var(--ok)}.pin.cu{background:var(--accent)}
@@ -332,15 +337,40 @@ async function drawMiniMap(r){
   mini=L.map(el,{zoomControl:true,attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView([r.lat,r.lng],16);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(mini);
   L.marker([r.lat,r.lng],{icon:L.divIcon({className:'',html:'<div class="pin cu"></div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(mini).bindTooltip('الزبون');
+  routeLine=null;routeFrom=null;follow=true;
+  mini.on('dragstart',()=>{follow=false;const b=$('#recenter');if(b)b.hidden=false});
+  const rc=$('#recenter');if(rc)rc.onclick=()=>{follow=true;rc.hidden=true;moveMe(false,true)};
   moveMe(true);
   if(!lastPos&&'geolocation' in navigator)navigator.geolocation.getCurrentPosition(q=>{lastPos={lat:q.coords.latitude,lng:q.coords.longitude,acc:q.coords.accuracy};moveMe(true)},()=>{},{enableHighAccuracy:true,timeout:8000});
 }
-function moveMe(fit){
+function moveMe(fit,center){
   if(!mini||!lastPos)return;
   const ll=[lastPos.lat,lastPos.lng];
   if(!miniMe)miniMe=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="pin me"></div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(mini).bindTooltip('إنت');
   else miniMe.setLatLng(ll);
   if(fit&&ui.current&&typeof ui.current.lat==='number')mini.fitBounds(L.latLngBounds([ll,[ui.current.lat,ui.current.lng]]).pad(.25),{animate:false});
+  else if(follow||center)mini.setView(ll,Math.max(mini.getZoom(),16),{animate:false});
+  routeTo(ui.current);
+}
+/* Route inside the app (free OSRM road routing). If it can't be reached, a straight dashed line. */
+let routeLine=null,routeFrom=null,routeBusy=false,follow=true;
+async function routeTo(r){
+  if(!mini||!lastPos||!r||typeof r.lat!=='number'||routeBusy)return;
+  if(routeFrom&&dist(routeFrom,lastPos)<120&&Date.now()-routeFrom.at<60000)return;
+  routeBusy=true;const from={lat:lastPos.lat,lng:lastPos.lng,at:Date.now()};
+  let pts=null,km=dist(from,r)/1000,min=null;
+  try{
+    const ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
+    const j=await (await fetch(`https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${r.lng},${r.lat}?overview=full&geometries=geojson`,{signal:ctl.signal})).json();
+    const rt=j&&j.routes&&j.routes[0];
+    if(rt){pts=rt.geometry.coordinates.map(c=>[c[1],c[0]]);km=rt.distance/1000;min=Math.max(1,Math.round(rt.duration/60))}
+  }catch(e){}
+  routeBusy=false;if(!mini)return;
+  routeFrom=from;
+  if(routeLine){try{routeLine.remove()}catch(e){}}
+  routeLine=pts?L.polyline(pts,{color:'#1A73E8',weight:6,opacity:.9}).addTo(mini)
+               :L.polyline([[from.lat,from.lng],[r.lat,r.lng]],{color:'#1A73E8',weight:4,dashArray:'8 8',opacity:.8}).addTo(mini);
+  const t=$('#routeTxt');if(t)t.textContent=(km<1?`${Math.round(km*1000)} متر`:`${km.toFixed(1)} كم`)+(min?` · ${min} دقيقة`:' · خط مستقيم');
 }
 
 const myOrders=()=>ui.demo?ui.orders.concat([ui.demo]):ui.orders;
@@ -421,7 +451,7 @@ function render(){
     app.innerHTML=`${r.demo?'<div class="demo">طلبية تجربة: جرّب كل الأزرار، ما في شي بينبعت</div>':''}
       <div class="card"><div class="name">${esc(r.name||'—')}</div><div class="lbl" style="margin-top:4px">${esc(areaOf(r))}</div>${r.arrivedAt?'<div class="lbl" style="color:var(--ok);font-weight:700;margin-top:4px">وصلت عند الزبون</div>':''}</div>
       ${changeTxt(r)?`<div class="chg">${esc(changeTxt(r))}</div>`:''}
-      ${hasLoc?'<div class="minimap" id="minimap" aria-label="خريطة"></div>':''}
+      ${hasLoc?'<div class="navwrap"><div class="routebar" id="routeBar"><span id="routeTxt">عم يحسب الطريق…</span><small>الطريق للزبون</small></div><div class="minimap" id="minimap" aria-label="خريطة الطريق"></div><button type="button" class="recenter" id="recenter" hidden>رجّع عليّ</button></div>':''}
       <div class="card"><div class="lbl">لازم تقبض من الزبون</div><div class="big">${Math.round(toCollect(r)).toLocaleString('en-US')} <small>ل.ل.</small></div>
         <div class="lbl">الفاتورة ${esc(money(r.invoiceAmount))} + الشارج ${esc(money(r.charge))}</div></div>
       ${hasLoc?`<a class="ghost" style="display:grid;place-items:center;text-decoration:none" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}" target="_blank" rel="noopener">افتح الطريق بـ Google Maps</a>
