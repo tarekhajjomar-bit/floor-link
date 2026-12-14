@@ -376,7 +376,11 @@ function login(after){
     <p class="status err" id="lgErr"></p><div class="row"><button type="button" class="ghost" data-x>إلغاء</button><button type="button" class="primary" id="lgOk">دخول</button></div>`,()=>{
     $('#lgOk').onclick=async()=>{
       const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('#lgEm').value.trim(),password:$('#lgPw').value,returnSecureToken:true})});
-      const j=await r.json().catch(()=>({}));if(!r.ok){$('#lgErr').textContent='الإيميل أو كلمة السر غلط.';return}
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok){const c=((j.error&&j.error.message)||'').split(' ')[0];
+        $('#lgErr').textContent=({INVALID_LOGIN_CREDENTIALS:'الإيميل أو كلمة السر غلط. جرّب نفس يلي بتفوت فيهن عفلور لينك.',INVALID_PASSWORD:'كلمة السر غلط.',EMAIL_NOT_FOUND:'ما في حساب بهيدا الإيميل بفلور لينك.',
+          USER_DISABLED:'هيدا الحساب موقّف.',TOO_MANY_ATTEMPTS_TRY_LATER:'جرّبت كتير. Firebase وقّف الدخول شوي، استنى ربع ساعة أو غيّر كلمة السر من فلور لينك.',INVALID_EMAIL:'الإيميل مش مكتوب صح.'}[c])
+          ||(navigator.onLine?`ما زبط الدخول (${c||r.status}).`:'ما في نت.');return}
       auth={uid:j.localId,email:j.email,refreshToken:j.refreshToken};idTok=j.idToken;idExp=Date.now()+3300e3;localStorage.setItem(AUTH_KEY,JSON.stringify(auth));
       closeModal();renderStatus();await loadRemote(true);if(after)after()}});
 }
