@@ -96,6 +96,8 @@ input.code{width:100%;height:52px;border:1px solid var(--line);border-radius:12p
 .navbot .mute{background:var(--wash);color:var(--ink)}
 .navwrap.nav .recenter{bottom:96px}
 .navwrap.nav .leaflet-top{top:calc(100px + env(safe-area-inset-top))}
+.looksw{position:absolute;inset-inline-start:12px;top:56px;z-index:500;border:0;border-radius:20px;background:var(--white);color:var(--ink);font-weight:700;font-size:14px;padding:8px 14px;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+.navwrap.nav .looksw{top:calc(100px + env(safe-area-inset-top));inset-inline-start:auto;inset-inline-end:12px}
 .recenter{position:absolute;inset-inline-start:12px;bottom:12px;z-index:500;border:0;border-radius:24px;background:var(--white);color:var(--ink);font-weight:700;padding:10px 16px;box-shadow:0 1px 6px rgba(0,0,0,.3)}
 .demo{border-radius:var(--r);padding:10px 14px;background:var(--wash);color:var(--accent-ink);font-weight:600;text-align:center}
 .pin{width:26px;height:26px;border-radius:50%;border:3px solid var(--white);box-shadow:0 1px 4px rgba(0,0,0,.35)}
@@ -351,8 +353,18 @@ async function drawMiniMap(r){
   try{await loadLeaflet()}catch(e){const el=$('#minimap');if(el)el.innerHTML='<div class="lbl" style="padding:14px">الخريطة ما حمّلت. تأكد من النت.</div>';return}
   const el=$('#minimap');if(!el||ui.view!=='order')return;
   if(mini){try{mini.remove()}catch(e){}mini=null;miniMe=null}
-  mini=L.map(el,{zoomControl:true,attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView([r.lat,r.lng],16);
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(mini);
+  mini=L.map(el,{maxZoom:20,zoomControl:true,attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView([r.lat,r.lng],16);
+  // Two looks: the street map, or the satellite photo with street and place names on top (shows the actual buildings).
+  const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
+  const street=L.tileLayer(ESRI+'World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19});
+  const sat=L.layerGroup([
+    L.tileLayer(ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19}),
+    L.tileLayer(ESRI+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,opacity:.9}),
+    L.tileLayer(ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19})]);
+  (st.mapLook==='street'?street:sat).addTo(mini);
+  const lk=$('#mapLook');if(lk){lk.textContent=st.mapLook==='street'?'قمر صناعي':'خريطة';
+    lk.onclick=()=>{const toSat=st.mapLook==='street';st.mapLook=toSat?'sat':'street';saveSt();
+      mini.removeLayer(toSat?street:sat);(toSat?sat:street).addTo(mini);lk.textContent=toSat?'خريطة':'قمر صناعي'}}
   L.marker([r.lat,r.lng],{icon:L.divIcon({className:'',html:'<div class="pin cu"></div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(mini).bindTooltip('الزبون');
   routeLine=null;routeFrom=null;follow=true;
   mini.on('dragstart',()=>{follow=false;const b=$('#recenter');if(b)b.hidden=false});
@@ -370,7 +382,10 @@ function moveMe(fit,center){
   if(!miniMe)miniMe=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="pin me"></div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(mini).bindTooltip('إنت');
   else miniMe.setLatLng(ll);
   if(fit&&ui.current&&typeof ui.current.lat==='number')mini.fitBounds(L.latLngBounds([ll,[ui.current.lat,ui.current.lng]]).pad(.25),{animate:false});
-  else if(follow||center)mini.setView(ll,navOn?17:Math.max(mini.getZoom(),16),{animate:false});
+  else if(follow||center){
+    const left=ui.current&&typeof ui.current.lat==='number'?dist(lastPos,ui.current):1e9;
+    const z=navOn?(left<150?20:left<400?19:left<1000?18:17):Math.max(mini.getZoom(),16);   // the nearer, the closer the map
+    mini.setView(ll,z,{animate:false})}
   routeTo(ui.current);navTick();
 }
 /* Route inside the app (free OSRM road routing). If it can't be reached, a straight dashed line. */
@@ -529,7 +544,7 @@ function render(){
     app.innerHTML=`${r.demo?'<div class="demo">طلبية تجربة: جرّب كل الأزرار، ما في شي بينبعت</div>':''}
       <div class="card"><div class="name">${esc(r.name||'—')}</div><div class="lbl" style="margin-top:4px">${esc(areaOf(r))}</div>${r.arrivedAt?'<div class="lbl" style="color:var(--ok);font-weight:700;margin-top:4px">وصلت عند الزبون</div>':''}</div>
       ${changeTxt(r)?`<div class="chg">${esc(changeTxt(r))}</div>`:''}
-      ${hasLoc?'<div class="navwrap"><div class="routebar" id="routeBar"><span id="routeTxt">عم يحسب الطريق…</span><small>الطريق للزبون</small></div><div class="navtop" role="status" aria-live="polite"><span class="arrow" id="navArrow">↑</span><div><b id="navDist">…</b><span id="navText">عم يحسب الطريق</span></div></div><div class="minimap" id="minimap" aria-label="خريطة الطريق"></div><button type="button" class="recenter" id="recenter" hidden>رجّع عليّ</button><button type="button" class="startnav" id="startNav">ابدأ الطريق</button><div class="navbot"><div><b id="navLeft">…</b></div><button type="button" class="mute" id="navMute">صوت: شغّال</button><button type="button" class="x" id="navExit">وقّف</button></div></div>':''}
+      ${hasLoc?'<div class="navwrap"><div class="routebar" id="routeBar"><span id="routeTxt">عم يحسب الطريق…</span><small>الطريق للزبون</small></div><div class="navtop" role="status" aria-live="polite"><span class="arrow" id="navArrow">↑</span><div><b id="navDist">…</b><span id="navText">عم يحسب الطريق</span></div></div><div class="minimap" id="minimap" aria-label="خريطة الطريق"></div><button type="button" class="recenter" id="recenter" hidden>رجّع عليّ</button><button type="button" class="looksw" id="mapLook">خريطة</button><button type="button" class="startnav" id="startNav">ابدأ الطريق</button><div class="navbot"><div><b id="navLeft">…</b></div><button type="button" class="mute" id="navMute">صوت: شغّال</button><button type="button" class="x" id="navExit">وقّف</button></div></div>':''}
       <div class="card"><div class="lbl">لازم تقبض من الزبون</div><div class="big">${Math.round(toCollect(r)).toLocaleString('en-US')} <small>ل.ل.</small></div>
         <div class="lbl">الفاتورة ${esc(money(r.invoiceAmount))} + الشارج ${esc(money(r.charge))}</div></div>
       ${hasLoc?`<a class="ghost" style="display:grid;place-items:center;text-decoration:none" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}" target="_blank" rel="noopener">افتح الطريق بـ Google Maps</a>
