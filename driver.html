@@ -290,11 +290,13 @@ async function openScanned(id){
 async function takeIt(){
   const r=ui.scanned;if(!r||ui.busy)return;
   if(r.demo){
-    // Full practice run, all on this phone: the order sits near where you are now, nothing is sent.
-    const place=p=>{ui.demo=Object.assign({},DEMO,{status:'out',lat:p?p.lat+0.0045:DEMO.lat,lng:p?p.lng+0.0032:DEMO.lng});startTracking();toast('#DEMO صارت معك (تجربة)');ui.view='home';render()};
-    if(lastPos)place(lastPos);
-    else if('geolocation' in navigator)navigator.geolocation.getCurrentPosition(q=>{lastPos={lat:q.coords.latitude,lng:q.coords.longitude,acc:q.coords.accuracy};place(lastPos)},()=>place(null),{enableHighAccuracy:true,timeout:8000});
-    else place(null);
+    // Full practice run, all on this phone: open the order straight away; nothing is sent.
+    ui.demo=Object.assign({},DEMO,{status:'out'});ui.current=ui.demo;ui.view='order';
+    toast('#DEMO صارت معك (تجربة)');render();startTracking();
+    // put the practice customer about half a kilometre from where you are
+    const near=p=>{if(!ui.demo)return;ui.demo.lat=p.lat+0.0045;ui.demo.lng=p.lng+0.0032;if(ui.view==='order'&&ui.current===ui.demo)drawMiniMap(ui.demo)};
+    if(lastPos)near(lastPos);
+    else if('geolocation' in navigator)navigator.geolocation.getCurrentPosition(q=>{lastPos={lat:q.coords.latitude,lng:q.coords.longitude,acc:q.coords.accuracy};near(lastPos)},()=>{},{enableHighAccuracy:true,timeout:10000});
     return}
   ui.busy=true;render();
   try{
@@ -409,7 +411,7 @@ function render(){
       <div class="card"><div class="lbl">لازم تقبض من الزبون</div><div class="big">${Math.round(toCollect(r)).toLocaleString('en-US')} <small>ل.ل.</small></div>
         <div class="lbl">الفاتورة ${esc(money(r.invoiceAmount))} + الشارج ${esc(money(r.charge))}</div></div>
       ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
-      ${ready?`<button class="primary" type="button" id="takeBtn" ${ui.busy?'disabled':''}>${r.demo?'تمام، رجّعني':'أخدتها، سجّلها عليّ'}</button>`:`<div class="note err">هالطلبية مش جاهزة إلك.</div>`}`;
+      ${ready?`<button class="primary" type="button" id="takeBtn" ${ui.busy?'disabled':''}>${r.demo?'أخدتها (تجربة)':'أخدتها، سجّلها عليّ'}</button>`:`<div class="note err">هالطلبية مش جاهزة إلك.</div>`}`;
     const tb=$('#takeBtn');if(tb)tb.onclick=takeIt;
     return;
   }
