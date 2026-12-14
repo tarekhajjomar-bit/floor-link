@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>رسم زونات الدليفري</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css">
+<style>
+/* Hallmark · fonts: device system font only; a work tool: the map is the content, tools are words not icons */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, a plain side panel; zones carry the colour, the chrome stays quiet */
+:root{
+  --ink:#1C1C1E;--soft:#6B6B70;--line:#E3E3E8;--paper:#F5F5F7;--card:#FFFFFF;--wash:#EFEFF4;
+  --brand:#C0392B;--on-brand:#FFFFFF;--ok:#1F7A3A;--ok-wash:#E6F4EA;--warn:#8A5A00;--warn-wash:#FFF3D6;--err:#9B2C1F;--err-wash:#FBEDEA;
+  --white:#fff;--black:#000;
+  --font:system-ui,-apple-system,"Segoe UI","Roboto","Noto Sans Arabic",Tahoma,Arial,sans-serif;--r:12px;
+}
+html[data-brand=omar]{--brand:#2E4A1E}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow-x:clip}
+body{font-family:var(--font);color:var(--ink);background:var(--paper);font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+[hidden]{display:none!important}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100dvh}
+#map{height:100%;background:var(--wash)}
+aside{background:var(--card);border-inline-start:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr);grid-template-rows:62dvh auto;height:auto}#map{height:62dvh}aside{border:0;border-top:1px solid var(--line)}}
+.sec{padding:14px 16px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:19px}
+h2{margin:0 0 10px;font-size:15px;color:var(--soft);font-weight:600}
+.tabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:7px 14px}
+.tabs button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tool{border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:10px 12px;text-align:start;font-weight:600}
+.tool small{display:block;font-weight:400;color:var(--soft);font-size:13px;margin-top:2px}
+.tool[aria-pressed=true]{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:var(--wash)}
+.tool.wide{grid-column:1/-1}
+.row{display:flex;gap:8px;align-items:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{flex:1;border:0;background:var(--card);padding:8px 6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--white)}
+.hint{margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--warn-wash);color:var(--warn);font-size:14px}
+.zone{border:1px solid var(--line);border-radius:var(--r);padding:10px;margin-bottom:10px;background:var(--card)}
+.zone.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.zone .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.sw{width:30px;height:30px;border-radius:8px;border:2px solid var(--white);box-shadow:0 0 0 1px var(--line);padding:0}
+.zone input[type=text],.zone input[inputmode]{width:100%;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--paper)}
+.zone .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.zone label{font-size:13px;color:var(--soft)}
+.zone .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.zone .acts button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:13px}
+.zone .acts button.on{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.zone .acts button.del{color:var(--err)}
+.zone .meta{font-size:12px;color:var(--soft);margin-top:6px}
+.palette{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.palette button{width:26px;height:26px;border-radius:50%;border:2px solid var(--white);box-shadow:0 0 0 1px var(--line);padding:0}
+.empty{color:var(--soft);font-size:14px}
+.result{margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--ok-wash);color:var(--ok);font-weight:700}
+.result.out{background:var(--err-wash);color:var(--err)}
+.foot{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px}
+.primary{border:0;border-radius:var(--r);background:var(--brand);color:var(--on-brand);font-weight:800;padding:12px;font-size:16px}
+.ghost{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:9px 12px;font-weight:600}
+.status{font-size:13px;color:var(--soft);text-align:center}
+.status.ok{color:var(--ok)}.status.err{color:var(--err)}
+input.search{width:100%;height:42px;border:1px solid var(--line);border-radius:var(--r);padding:0 12px;background:var(--paper)}
+.results button{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 4px;font-size:14px}
+.zlabel{background:rgba(255,255,255,.92);border:0;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25);font:700 13px var(--font);color:var(--ink);padding:3px 8px}
+.zlabel:before{display:none}
+.shop{width:34px;height:34px;border-radius:50%;background:var(--brand);color:var(--white);display:grid;place-items:center;font-weight:800;border:3px solid var(--white);box-shadow:0 1px 6px rgba(0,0,0,.4)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;z-index:2000;padding:16px}
+.modal .box{background:var(--card);border-radius:16px;padding:18px;max-width:360px;width:100%}
+.modal input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;margin-top:6px;direction:ltr;text-align:left}
+.modal label{display:block;margin-top:10px}
+.modal .row{margin-top:14px;justify-content:flex-end}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div id="map" aria-label="الخريطة"></div>
+  <aside>
+    <div class="sec">
+      <h1>رسم زونات الدليفري</h1>
+      <div class="tabs" id="branchTabs" role="group" aria-label="الفرع"></div>
+    </div>
+
+    <div class="sec">
+      <h2>شو بدك تعمل؟</h2>
+      <div class="tools" id="tools">
+        <button type="button" class="tool" data-tool="poly">ارسم بالنقاط<small>كبوس نقطة نقطة، وكبوس عالأولى لتسكّر</small></button>
+        <button type="button" class="tool" data-tool="free">ارسم بإيدك<small>اسحب إصبعك أو الماوس حول المنطقة</small></button>
+        <button type="button" class="tool" data-tool="rect">مستطيل<small>اسحب من زاوية لزاوية</small></button>
+        <button type="button" class="tool" data-tool="circle">دايرة<small>كبوس الوسط واسحب</small></button>
+        <button type="button" class="tool" data-tool="ring">دايرة حول المحل<small>بتكتب كم كيلو</small></button>
+        <button type="button" class="tool" data-tool="edit">عدّل الأشكال<small>اسحب النقاط البيض</small></button>
+        <button type="button" class="tool" data-tool="move">حرّك شكل<small>اسحب الزون من محل لمحل</small></button>
+        <button type="button" class="tool" data-tool="test">جرّب عنوان<small>كبوس عالخريطة: أيا زون وقديش</small></button>
+        <button type="button" class="tool" data-tool="shop">حرّك محل الفرع<small>اسحب دبوس المحل لمحلّو الصح</small></button>
+        <button type="button" class="tool" id="undoBtn">رجوع خطوة<small>بيلغي آخر تغيير</small></button>
+      </div>
+      <div class="hint" id="hint" hidden></div>
+      <div id="testResult"></div>
+    </div>
+
+    <div class="sec">
+      <h2>شكل الخريطة</h2>
+      <div class="seg" id="baseSeg">
+        <button type="button" data-base="sat">قمر صناعي</button>
+        <button type="button" data-base="street">خريطة</button>
+        <button type="button" data-base="osm">شوارع مفصّلة</button>
+      </div>
+      <div style="margin-top:10px"><input class="search" id="search" type="search" placeholder="دوّر على منطقة أو شارع، أو الصق لوكيشن من الواتساب" autocomplete="off"></div>
+      <div class="results" id="results"></div>
+    </div>
+
+    <div class="sec">
+      <h2>الزونات <span id="zcount"></span></h2>
+      <p class="empty" id="ruleTxt" style="margin:0 0 10px">إذا زونين فوق بعض، يلي فوق باللستة هو يلي بيمشي.</p>
+      <div id="zones"></div>
+    </div>
+
+    <div class="foot">
+      <button type="button" class="primary" id="saveBtn">احفظ بفلور لينك</button>
+      <div class="row"><button type="button" class="ghost" id="exportBtn" style="flex:1">نزّل ملف</button><button type="button" class="ghost" id="importBtn" style="flex:1">فتح ملف</button><button type="button" class="ghost" id="loginBtn" style="flex:1">دخول</button></div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <div class="status" id="status" role="status"></div>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.min.js"></script>
+<script>
+(function(){
+'use strict';
+const FB={projectId:'floor-link',apiKey:'AIzaSyD_lwucPFiMylSs3G0lTYbbn_wcNwwhKg8'};
+const DOCS=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
+const KEY='delivery_zone_editor_v1', AUTH_KEY='delivery_zone_editor_auth';
+const BRANCHES=[
+  {id:'shoppies',name:'شوبيز',brand:'shoppies',store:[34.45083,35.81094]},
+  {id:'omar_abrin',name:'الحاج عمر (أبرين)',brand:'omar',store:[34.2715,35.7255]},
+  {id:'omar_mina',name:'الحاج عمر (الميناء)',brand:'omar',store:[34.4497,35.8106]}];
+const COLORS=['#E53935','#FB8C00','#FDD835','#43A047','#00897B','#1E88E5','#5E35B1','#D81B60','#6D4C41','#546E7A'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=s=>+String(s||'').replace(/[^\d]/g,'')||0;
+const fmt=n=>(+n||0).toLocaleString('en-US');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- data ---------- */
+let data;try{data=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(!data||!data.branches)data={v:2,branches:{},updatedAt:null,dirty:false};
+BRANCHES.forEach(b=>{if(!data.branches[b.id])data.branches[b.id]={store:b.store.slice(),zones:[]}});
+let branch=data.current&&data.branches[data.current]?data.current:'shoppies';
+let sel=null,history=[],tool=null,palOpen=null,stMsg=null,stTimer=null;
+let auth=null;try{auth=JSON.parse(localStorage.getItem(AUTH_KEY)||'null')}catch(e){}
+let idTok=null,idExp=0;
+const B=()=>data.branches[branch];
+function persist(dirty=true){if(dirty)data.dirty=true;data.current=branch;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}renderStatus()}
+function snapshot(){const cur=JSON.stringify(data.branches);if(history[history.length-1]===cur)return;history.push(cur);if(history.length>40)history.shift()}
+function undo(){const cur=JSON.stringify(data.branches);while(history.length&&history[history.length-1]===cur)history.pop();
+  if(!history.length){toastStatus('ما في شي ترجعلو','err');return}data.branches=JSON.parse(history.pop());persist();drawAll();renderList()}
+
+/* ---------- map ---------- */
+const map=L.map('map',{maxZoom:20,zoomControl:true}).setView(B().store,14);
+const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
+const bases={
+  sat:L.layerGroup([L.tileLayer(ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Esri'}),
+    L.tileLayer(ESRI+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19}),
+    L.tileLayer(ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19})]),
+  street:L.tileLayer(ESRI+'World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Esri'}),
+  osm:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© OpenStreetMap'})};
+let baseNow=data.base||'sat';bases[baseNow].addTo(map);
+function setBase(k){map.removeLayer(bases[baseNow]);baseNow=k;bases[k].addTo(map);data.base=k;persist(false);
+  document.querySelectorAll('#baseSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.base===k))}
+document.querySelectorAll('#baseSeg button').forEach(b=>b.onclick=()=>setBase(b.dataset.base));
+setBase(baseNow);
+map.pm.setLang('en');
+map.pm.setGlobalOptions({snappable:true,snapDistance:15,allowSelfIntersection:false,continueDrawing:false});
+
+const zoneLayer=L.featureGroup().addTo(map);
+let shopMarker=null,testMarker=null;
+const layerOf={};
+function nextColor(){const used=B().zones.map(z=>z.color);return COLORS.find(c=>!used.includes(c))||COLORS[B().zones.length%COLORS.length]}
+function shapeToLayer(z){
+  const style={color:z.color,weight:3,fillColor:z.color,fillOpacity:sel===z.id?.38:.22,dashArray:z.visible===false?'6 6':null};
+  return z.shape.type==='circle'?L.circle(z.shape.center,Object.assign({radius:z.shape.radius},style)):L.polygon(z.shape.coords,style);
+}
+function layerToShape(l){
+  if(l instanceof L.Circle){const c=l.getLatLng();return{type:'circle',center:[+c.lat.toFixed(6),+c.lng.toFixed(6)],radius:Math.round(l.getRadius())}}
+  let ll=l.getLatLngs();while(Array.isArray(ll[0]))ll=ll[0];
+  return{type:'polygon',coords:ll.map(p=>[+p.lat.toFixed(6),+p.lng.toFixed(6)])};
+}
+function drawAll(){
+  zoneLayer.clearLayers();Object.keys(layerOf).forEach(k=>delete layerOf[k]);
+  // last in the list drawn first, so the top zone sits on top
+  B().zones.slice().reverse().forEach(z=>{
+    if(z.visible===false&&sel!==z.id)return;
+    const l=shapeToLayer(z);l.addTo(zoneLayer);layerOf[z.id]=l;
+    l.bindTooltip(`${esc(z.name)} · ${fmt(z.price)}`,{permanent:true,direction:'center',className:'zlabel'});
+    l.on('click',e=>{if(tool==='test'){testAt(e.latlng);return}selectZone(z.id,true)});
+    l.on('pm:edit',()=>{snapshot();z.shape=layerToShape(l);persist();renderList(true)});
+    l.on('pm:dragend',()=>{snapshot();z.shape=layerToShape(l);persist();drawAll();renderList(true)});
+  });
+  if(tool==='edit')zoneLayer.eachLayer(l=>l.pm.enable({allowSelfIntersection:false,snappable:true}));
+  if(tool==='move')zoneLayer.eachLayer(l=>l.pm.enableLayerDrag());
+  drawShop();
+}
+function drawShop(){
+  if(shopMarker)shopMarker.remove();
+  const br=BRANCHES.find(b=>b.id===branch);
+  shopMarker=L.marker(B().store,{draggable:tool==='shop',zIndexOffset:1000,icon:L.divIcon({className:'',html:`<div class="shop">${br.brand==='omar'?'ع':'S'}</div>`,iconSize:[34,34],iconAnchor:[17,17]})}).addTo(map);
+  shopMarker.bindTooltip('المحل');
+  shopMarker.on('dragend',()=>{snapshot();const p=shopMarker.getLatLng();B().store=[+p.lat.toFixed(6),+p.lng.toFixed(6)];persist();toastStatus('انحفظ محل الفرع الجديد','ok')});
+}
+
+/* ---------- tools ---------- */
+const HINTS={poly:'كبوس عالخريطة نقطة نقطة حول المنطقة. لتسكّر الشكل، كبوس عالنقطة الأولى.',free:'اسحب حول المنطقة وارفع إصبعك. بعدين فيك تعدّل النقاط.',
+  rect:'كبوس واسحب من زاوية للزاوية المقابلة.',circle:'كبوس بوسط الدايرة واسحب لبرّا.',edit:'اسحب النقاط البيض لتغيّر الشكل. كبوس على نقطة بالنص لتزيد نقطة. كبسة يمين (أو كبسة طويلة) على نقطة بتمحيها.',
+  move:'اسحب أي زون لمحل جديد.',test:'كبوس على أي محل بالخريطة، أو الصق لوكيشن من الواتساب بخانة البحث.',shop:'اسحب دبوس المحل لمحلّو الصح.'};
+function setTool(t){
+  if(tool==='free')stopFree();
+  map.pm.disableDraw();zoneLayer.eachLayer(l=>{l.pm.disable();if(l.pm.disableLayerDrag)l.pm.disableLayerDrag()});
+  tool=tool===t?null:t;
+  document.querySelectorAll('#tools [data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));
+  const h=$('#hint');h.hidden=!tool||!HINTS[tool];h.textContent=HINTS[tool]||'';
+  const color=nextColor(),ps={pathOptions:{color,fillColor:color,fillOpacity:.25,weight:3},templineStyle:{color},hintlineStyle:{color,dashArray:'5 5'}};
+  if(tool==='poly')map.pm.enableDraw('Polygon',ps);
+  if(tool==='rect')map.pm.enableDraw('Rectangle',ps);
+  if(tool==='circle')map.pm.enableDraw('Circle',ps);
+  if(tool==='free')startFree();
+  if(tool==='ring'){tool=null;document.querySelectorAll('#tools [data-tool]').forEach(b=>b.setAttribute('aria-pressed','false'));askRing();return}
+  if(tool!=='test'&&testMarker){testMarker.remove();testMarker=null;$('#testResult').innerHTML=''}
+  drawAll();
+}
+document.querySelectorAll('#tools [data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+$('#undoBtn').onclick=undo;
+map.on('pm:create',e=>{
+  const l=e.layer;const shape=layerToShape(l);l.remove();
+  addZone(shape);setTool(tool);
+});
+function addZone(shape,extra){
+  snapshot();
+  const n=B().zones.length+1;
+  const z=Object.assign({id:uid(),name:`زون ${n}`,color:nextColor(),price:0,notes:'',visible:true,shape},extra||{});
+  B().zones.push(z);sel=z.id;persist();drawAll();renderList();
+  toastStatus(`انعمل ${z.name}. حط سعرو بالخانة.`,'ok');
+  setTimeout(()=>{const i=document.querySelector(`[data-price="${z.id}"]`);if(i)i.focus()},50);
+}
+// freehand: hold and drag
+let freeOn=false,freePts=[],freeLine=null;
+function startFree(){map.dragging.disable();map.getContainer().style.cursor='crosshair';
+  map.on('mousedown',freeDown);map.getContainer().addEventListener('touchstart',freeTouch,{passive:false})}
+function stopFree(){map.dragging.enable();map.getContainer().style.cursor='';map.off('mousedown',freeDown);map.off('mousemove',freeMove);map.off('mouseup',freeUp);
+  map.getContainer().removeEventListener('touchstart',freeTouch);if(freeLine){freeLine.remove();freeLine=null}freeOn=false}
+function freeDown(e){freeOn=true;freePts=[e.latlng];const c=nextColor();freeLine=L.polyline(freePts,{color:c,weight:3}).addTo(map);map.on('mousemove',freeMove);map.on('mouseup',freeUp)}
+function freeMove(e){if(!freeOn)return;freePts.push(e.latlng);freeLine.setLatLngs(freePts)}
+function freeUp(){map.off('mousemove',freeMove);map.off('mouseup',freeUp);finishFree()}
+function freeTouch(ev){ev.preventDefault();const toLL=t=>map.containerPointToLatLng(L.point(t.clientX-map.getContainer().getBoundingClientRect().left,t.clientY-map.getContainer().getBoundingClientRect().top));
+  freeOn=true;freePts=[toLL(ev.touches[0])];freeLine=L.polyline(freePts,{color:nextColor(),weight:3}).addTo(map);
+  const mv=e=>{e.preventDefault();freePts.push(toLL(e.touches[0]));freeLine.setLatLngs(freePts)};
+  const up=()=>{map.getContainer().removeEventListener('touchmove',mv);map.getContainer().removeEventListener('touchend',up);finishFree()};
+  map.getContainer().addEventListener('touchmove',mv,{passive:false});map.getContainer().addEventListener('touchend',up)}
+function finishFree(){
+  freeOn=false;if(freeLine){freeLine.remove();freeLine=null}
+  if(freePts.length<5){toastStatus('الشكل صغير كتير، جرّب كمان مرة','err');return}
+  // thin the points so editing stays easy
+  const pts=[];freePts.forEach(p=>{if(!pts.length||map.latLngToContainerPoint(p).distanceTo(map.latLngToContainerPoint(pts[pts.length-1]))>14)pts.push(p)});
+  addZone({type:'polygon',coords:pts.map(p=>[+p.lat.toFixed(6),+p.lng.toFixed(6)])});
+}
+function askRing(){
+  modal(`<h2 style="margin:0">دايرة حول المحل</h2><label>قديش كيلو؟<input id="ringKm" inputmode="decimal" value="1"></label>
+    <div class="row"><button type="button" class="ghost" data-x>إلغاء</button><button type="button" class="primary" id="ringOk">اعمل الدايرة</button></div>`,()=>{
+    $('#ringOk').onclick=()=>{const km=parseFloat(String($('#ringKm').value).replace(',','.'));if(!(km>0)){return}
+      closeModal();addZone({type:'circle',center:B().store.slice(),radius:Math.round(km*1000)},{name:`${km} كم`});map.fitBounds(layerOf[sel].getBounds(),{padding:[30,30]})}});
+}
+
+/* ---------- test a point ---------- */
+function inPoly(p,coords){let x=p[1],y=p[0],ins=false;for(let i=0,j=coords.length-1;i<coords.length;j=i++){const xi=coords[i][1],yi=coords[i][0],xj=coords[j][1],yj=coords[j][0];
+  if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))ins=!ins}return ins}
+function meters(a,b){const R=6371e3,t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function zoneAt(p){return B().zones.find(z=>z.visible!==false&&(z.shape.type==='circle'?meters(p,z.shape.center)<=z.shape.radius:inPoly(p,z.shape.coords)))}
+function testAt(ll){
+  const p=[ll.lat,ll.lng];if(testMarker)testMarker.remove();
+  testMarker=L.marker(ll).addTo(map);const z=zoneAt(p),km=(meters(B().store,p)/1000).toFixed(2);
+  $('#testResult').innerHTML=z?`<div class="result">${esc(z.name)} · ${fmt(z.price)} ل.ل. <span style="font-weight:400">(${km} كم عن المحل)</span></div>`
+    :`<div class="result out">برّا كل الزونات (${km} كم عن المحل). لازم يسألوا المدير.</div>`;
+}
+map.on('click',e=>{if(tool==='test')testAt(e.latlng)});
+
+/* ---------- list ---------- */
+function selectZone(id,scroll){sel=sel===id&&!scroll?null:id;drawAll();renderList();
+  if(scroll){const c=document.querySelector(`.zone[data-id="${id}"]`);if(c)c.scrollIntoView({block:'nearest'})}}
+function renderList(keepFocus){
+  if(keepFocus&&document.activeElement&&document.activeElement.closest('.zone'))return;
+  const zs=B().zones;$('#zcount').textContent=zs.length?`(${zs.length})`:'';
+  $('#zones').innerHTML=zs.length?zs.map((z,i)=>{
+    const size=z.shape.type==='circle'?`دايرة ${(z.shape.radius/1000).toFixed(2)} كم`:`شكل ${z.shape.coords.length} نقطة`;
+    return `<div class="zone ${sel===z.id?'sel':''}" data-id="${z.id}">
+      <div class="top"><button type="button" class="sw" style="background:${z.color}" data-pal="${z.id}" aria-label="غيّر اللون"></button>
+        <input type="text" value="${esc(z.name)}" data-name="${z.id}" aria-label="اسم الزون">
+        <span class="meta">${i+1}</span></div>
+      ${sel===z.id&&palOpen===z.id?`<div class="palette">${COLORS.map(c=>`<button type="button" style="background:${c}" data-color="${c}" data-for="${z.id}" aria-label="لون"></button>`).join('')}</div>`:''}
+      <div class="two"><div><label>السعر (ل.ل.)</label><input inputmode="numeric" dir="ltr" value="${z.price?fmt(z.price):''}" placeholder="140,000" data-price="${z.id}"></div>
+        <div><label>ملاحظة</label><input type="text" value="${esc(z.notes||'')}" placeholder="مثلاً: ما في طلوع بعد 10" data-notes="${z.id}"></div></div>
+      <div class="acts">
+        <button type="button" data-zoom="${z.id}">ورجيني ياه</button>
+        <button type="button" data-up="${z.id}" ${i===0?'disabled':''}>لفوق</button>
+        <button type="button" data-down="${z.id}" ${i===zs.length-1?'disabled':''}>لتحت</button>
+        <button type="button" data-vis="${z.id}" class="${z.visible===false?'on':''}">${z.visible===false?'مطفى':'شغّال'}</button>
+        <button type="button" data-dup="${z.id}">نسخة</button>
+        <button type="button" data-del="${z.id}" class="del">امحي</button>
+      </div>
+      <div class="meta">${size}</div></div>`}).join('')
+    :`<p class="empty">لسّا ما في زونات لـ${esc(BRANCHES.find(b=>b.id===branch).name)}. اختار أداة من فوق وارسم.</p>`;
+}
+$('#zones').addEventListener('click',e=>{
+  const t=e.target.closest('button');const card=e.target.closest('.zone');
+  if(!t){if(card&&sel!==card.dataset.id)selectZone(card.dataset.id);return}
+  const zs=B().zones,find=id=>zs.findIndex(z=>z.id===id);
+  if(t.dataset.pal){sel=t.dataset.pal;palOpen=palOpen===t.dataset.pal?null:t.dataset.pal;drawAll();renderList();return}
+  if(t.dataset.color){snapshot();zs[find(t.dataset.for)].color=t.dataset.color;palOpen=null;persist();drawAll();renderList();return}
+  if(t.dataset.zoom){const l=layerOf[t.dataset.zoom];sel=t.dataset.zoom;drawAll();renderList();if(layerOf[sel])map.fitBounds(layerOf[sel].getBounds(),{padding:[30,30]});return}
+  if(t.dataset.up||t.dataset.down){snapshot();const i=find(t.dataset.up||t.dataset.down),j=t.dataset.up?i-1:i+1;[zs[i],zs[j]]=[zs[j],zs[i]];persist();drawAll();renderList();return}
+  if(t.dataset.vis){snapshot();const z=zs[find(t.dataset.vis)];z.visible=z.visible===false;persist();drawAll();renderList();return}
+  if(t.dataset.dup){snapshot();const z=zs[find(t.dataset.dup)];const c=JSON.parse(JSON.stringify(z));c.id=uid();c.name=z.name+' (نسخة)';c.color=nextColor();zs.splice(find(z.id)+1,0,c);sel=c.id;persist();drawAll();renderList();return}
+  if(t.dataset.del){const z=zs[find(t.dataset.del)];
+    modal(`<h2 style="margin:0">تمحي ${esc(z.name)}؟</h2><p class="empty">فيك ترجّعها بـ "رجوع خطوة".</p><div class="row"><button type="button" class="ghost" data-x>لأ</button><button type="button" class="primary" id="delOk">امحي</button></div>`,()=>{
+      $('#delOk').onclick=()=>{snapshot();zs.splice(find(z.id),1);if(sel===z.id)sel=null;closeModal();persist();drawAll();renderList()}});return}
+});
+$('#zones').addEventListener('input',e=>{
+  const t=e.target,zs=B().zones;
+  const id=t.dataset.name||t.dataset.price||t.dataset.notes;if(!id)return;const z=zs.find(x=>x.id===id);if(!z)return;
+  if(t.dataset.name)z.name=t.value;
+  if(t.dataset.notes)z.notes=t.value;
+  if(t.dataset.price){const v=num(t.value);z.price=v;t.value=v?fmt(v):''}
+  persist();drawAll();
+});
+$('#zones').addEventListener('focusin',e=>{if(e.target.matches('input'))snapshot()});
+
+/* ---------- branches ---------- */
+function renderTabs(){
+  $('#branchTabs').innerHTML=BRANCHES.map(b=>`<button type="button" data-b="${b.id}" aria-pressed="${b.id===branch}">${esc(b.name)}</button>`).join('');
+  document.documentElement.dataset.brand=BRANCHES.find(b=>b.id===branch).brand;
+}
+$('#branchTabs').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;branch=b.dataset.b;sel=null;setTool(null);persist(false);renderTabs();drawAll();renderList();map.setView(B().store,14)});
+
+/* ---------- search (OpenStreetMap places) and pasted WhatsApp locations ---------- */
+let sTimer=null;
+$('#search').addEventListener('input',e=>{
+  clearTimeout(sTimer);const q=e.target.value.trim();const box=$('#results');
+  const m=q.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+  if(m){box.innerHTML='';const ll=L.latLng(+m[1],+m[2]);map.setView(ll,18);if(tool!=='test')setTool('test');testAt(ll);return}
+  if(q.length<3){box.innerHTML='';return}
+  sTimer=setTimeout(async()=>{
+    try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=lb&accept-language=ar&q=${encodeURIComponent(q)}`);
+      const js=await r.json();box.innerHTML=js.length?js.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.display_name)}</button>`).join(''):'<p class="empty">ما لقيت شي.</p>';
+      box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const x=js[+b.dataset.i];map.setView([+x.lat,+x.lon],17);box.innerHTML=''});
+    }catch(err){box.innerHTML='<p class="empty">البحث مش شغّال هلق.</p>'}},450);
+});
+
+/* ---------- save: Floor Link (manager), file ---------- */
+async function token(){
+  if(idTok&&Date.now()<idExp)return idTok;
+  const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(auth.refreshToken)});
+  const j=await r.json().catch(()=>({}));if(!r.ok){auth=null;localStorage.removeItem(AUTH_KEY);renderStatus();throw new Error('auth')}
+  if(j.refresh_token){auth.refreshToken=j.refresh_token;localStorage.setItem(AUTH_KEY,JSON.stringify(auth))}
+  idTok=j.id_token;idExp=Date.now()+3300e3;return idTok;
+}
+function login(after){
+  modal(`<h2 style="margin:0">دخول بحساب المدير</h2><p class="empty">بس المدير بيقدر يحفظ الزونات بفلور لينك.</p>
+    <label>الإيميل<input id="lgEm" type="email" autocomplete="username"></label><label>كلمة السر<input id="lgPw" type="password" autocomplete="current-password"></label>
+    <p class="status err" id="lgErr"></p><div class="row"><button type="button" class="ghost" data-x>إلغاء</button><button type="button" class="primary" id="lgOk">دخول</button></div>`,()=>{
+    $('#lgOk').onclick=async()=>{
+      const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('#lgEm').value.trim(),password:$('#lgPw').value,returnSecureToken:true})});
+      const j=await r.json().catch(()=>({}));if(!r.ok){$('#lgErr').textContent='الإيميل أو كلمة السر غلط.';return}
+      auth={uid:j.localId,email:j.email,refreshToken:j.refreshToken};idTok=j.idToken;idExp=Date.now()+3300e3;localStorage.setItem(AUTH_KEY,JSON.stringify(auth));
+      closeModal();renderStatus();await loadRemote(true);if(after)after()}});
+}
+$('#loginBtn').onclick=()=>{if(auth){auth=null;idTok=null;localStorage.removeItem(AUTH_KEY);renderStatus();return}login()};
+// Firestore can't hold lists inside lists (polygon points), so the zones go in as one JSON text.
+async function saveRemote(){
+  if(!auth){login(saveRemote);return}
+  const b=$('#saveBtn');b.disabled=true;
+  try{const t=await token();const now=new Date().toISOString();
+    const payload={v:2,updatedAt:now,branches:data.branches};
+    const r=await fetch(`${DOCS}/settings/delivery_zones`,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},
+      body:JSON.stringify({fields:{json:{stringValue:JSON.stringify(payload)},updatedAt:{stringValue:now},updatedBy:{stringValue:auth.email||''}}})});
+    if(r.status===403){toastStatus('هيدا الحساب مش حساب مدير، ما فيه يحفظ.','err');b.disabled=false;return}
+    if(!r.ok)throw new Error(r.status);
+    data.updatedAt=now;data.dirty=false;persist(false);toastStatus('انحفظت الزونات بفلور لينك','ok');
+  }catch(e){toastStatus('ما انحفظت. تأكد من النت وجرّب كمان مرة.','err')}
+  b.disabled=false;
+}
+async function loadRemote(ask){
+  if(!auth)return;
+  try{const t=await token();const r=await fetch(`${DOCS}/settings/delivery_zones`,{headers:{'Authorization':'Bearer '+t}});
+    if(r.status===404)return;if(!r.ok)return;const d=await r.json();const f=d.fields||{};
+    const remote=JSON.parse((f.json&&f.json.stringValue)||'null');if(!remote||!remote.branches)return;
+    if(data.updatedAt===remote.updatedAt)return;
+    const take=()=>{data.branches=Object.assign(data.branches,remote.branches);data.updatedAt=remote.updatedAt;data.dirty=false;persist(false);drawAll();renderList();toastStatus('فتحت الزونات المحفوظة بفلور لينك','ok')};
+    if(!data.dirty)take();
+    else if(ask)modal(`<h2 style="margin:0">في نسخة محفوظة بفلور لينك</h2><p class="empty">انحفظت ${esc((remote.updatedAt||'').slice(0,16).replace('T',' '))}. عندك هون تغييرات ما انحفظت. شو بدك؟</p>
+      <div class="row"><button type="button" class="ghost" data-x>خلّي يلي هون</button><button type="button" class="primary" id="takeRemote">افتح المحفوظة</button></div>`,()=>{$('#takeRemote').onclick=()=>{closeModal();take()}});
+  }catch(e){}
+}
+$('#saveBtn').onclick=saveRemote;
+$('#exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({v:2,exportedAt:new Date().toISOString(),branches:data.branches},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`delivery-zones-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('#importBtn').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.branches)throw 0;snapshot();data.branches=Object.assign(data.branches,d.branches);persist();drawAll();renderList();toastStatus('فتحت الملف','ok')}catch(err){toastStatus('هيدا مش ملف زونات','err')}e.target.value=''};
+
+/* ---------- status, modal ---------- */
+function toastStatus(m,k){stMsg={m,k};clearTimeout(stTimer);stTimer=setTimeout(()=>{stMsg=null;renderStatus()},4000);renderStatus()}
+function renderStatus(){
+  const s=$('#status');
+  if(stMsg){s.textContent=stMsg.m;s.className='status '+(stMsg.k||'');return}
+  s.className='status';
+  s.textContent=(data.dirty?'في تغييرات محفوظة عهالجهاز بس، ما انحفظت بفلور لينك.':data.updatedAt?`محفوظة بفلور لينك (${data.updatedAt.slice(0,16).replace('T',' ')})`:'محفوظة عهالجهاز.')+(auth?` · ${auth.email}`:'');
+  $('#loginBtn').textContent=auth?'خروج':'دخول';
+}
+function modal(html,wire){closeModal();const m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-x]'))closeModal()});if(wire)wire();const f=m.querySelector('input,button.primary');if(f)f.focus()}
+function closeModal(){const m=$('#modal');if(m)m.remove()}
+window.addEventListener('beforeunload',e=>{if(data.dirty&&auth){e.preventDefault();e.returnValue=''}});
+
+renderTabs();drawAll();renderList();renderStatus();loadRemote(true);
+})();
+</script>
+</body>
+</html>
