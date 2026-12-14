@@ -110,7 +110,7 @@ const DEMO={id:'DEMO',code:'DEMO',demo:true,status:'taken',name:'زبون تجر
 
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){st={}}
 const saveSt=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const ui={view:'home',orders:[],delivered:0,lastDelivered:'',current:null,scanned:null,err:'',busy:false};
+const ui={view:'home',demo:null,orders:[],delivered:0,lastDelivered:'',current:null,scanned:null,err:'',busy:false};
 let idTok=null,idExp=0;
 
 /* ---------- Firebase REST ---------- */
@@ -232,6 +232,7 @@ async function keepAwake(){
   try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}catch(e){}
 }
 function trackHtml(){
+  if(!st.onShift&&ui.demo)return `<div class="trk on"><i></i>تجربة: لوكيشنك بيبيّن عالخريطة، بس ما عم ينبعت للمحل</div>`;
   if(!st.onShift)return `<div class="trk off"><i></i>الشفت مسكّر، التتبع مطفى</div>`;
   const m={on:['on','التتبع شغّال، لوكيشنك عم ينبعت للمحل'],off:['warn','عم يبلّش التتبع…'],warn:['warn','التتبع واقف شوي، عم يرجع يجرّب'],
     denied:['warn','التلفون مانع اللوكيشن. افتح الإعدادات واسمح بالموقع لهالأبليكيشن'],nogps:['warn','هالتلفون ما بيعطي لوكيشن']}[trackState]||['warn',''];
@@ -288,7 +289,13 @@ async function openScanned(id){
 }
 async function takeIt(){
   const r=ui.scanned;if(!r||ui.busy)return;
-  if(r.demo){toast('السكان شغّال. هيدي طلبية تجربة وما انسجلت');ui.view='home';render();return}
+  if(r.demo){
+    // Full practice run, all on this phone: the order sits near where you are now, nothing is sent.
+    const place=p=>{ui.demo=Object.assign({},DEMO,{status:'out',lat:p?p.lat+0.0045:DEMO.lat,lng:p?p.lng+0.0032:DEMO.lng});startTracking();toast('#DEMO صارت معك (تجربة)');ui.view='home';render()};
+    if(lastPos)place(lastPos);
+    else if('geolocation' in navigator)navigator.geolocation.getCurrentPosition(q=>{lastPos={lat:q.coords.latitude,lng:q.coords.longitude,acc:q.coords.accuracy};place(lastPos)},()=>place(null),{enableHighAccuracy:true,timeout:8000});
+    else place(null);
+    return}
   ui.busy=true;render();
   try{
     await patch('/delivery_requests/'+encodeURIComponent(r.id),{status:'out',driverUid:st.uid,driverName:st.name||'',outAt:new Date().toISOString()},true);
@@ -299,7 +306,9 @@ async function takeIt(){
   }catch(e){ui.busy=false;ui.err=e.perm?'ما فيك تاخدها: يا إمّا انسجلت على درايفر تاني، يا إمّا الكاشير لغاها.':'ما زبط. جرّب كمان مرة.';render()}
 }
 async function deliver(){
-  const r=ui.current;if(!r||ui.busy)return;ui.busy=true;render();
+  const r=ui.current;if(!r||ui.busy)return;
+  if(r.demo){ui.demo=null;ui.current=null;ui.view='home';if(!st.onShift)stopTracking(false);toast('التجربة خلصت: هيك بتنسجل "توصّلت" بالدفتر وعند المدير');render();return}
+  ui.busy=true;render();
   const f={status:'delivered',deliveredAt:new Date().toISOString()};
   if(lastPos){f.deliveredLat=lastPos.lat;f.deliveredLng=lastPos.lng}
   try{await patch('/delivery_requests/'+encodeURIComponent(r.id),f,true);toast(`#${codeOf(r)} توصّلت`);ui.busy=false;ui.view='home';ui.current=null;await refresh();sendPos(true)}
@@ -322,6 +331,7 @@ async function drawMiniMap(r){
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(mini);
   L.marker([r.lat,r.lng],{icon:L.divIcon({className:'',html:'<div class="pin cu"></div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(mini).bindTooltip('الزبون');
   moveMe(true);
+  if(!lastPos&&'geolocation' in navigator)navigator.geolocation.getCurrentPosition(q=>{lastPos={lat:q.coords.latitude,lng:q.coords.longitude,acc:q.coords.accuracy};moveMe(true)},()=>{},{enableHighAccuracy:true,timeout:8000});
 }
 function moveMe(fit){
   if(!mini||!lastPos)return;
@@ -329,6 +339,17 @@ function moveMe(fit){
   if(!miniMe)miniMe=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="pin me"></div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(mini).bindTooltip('إنت');
   else miniMe.setLatLng(ll);
   if(fit&&ui.current&&typeof ui.current.lat==='number')mini.fitBounds(L.latLngBounds([ll,[ui.current.lat,ui.current.lng]]).pad(.25),{animate:false});
+}
+
+const myOrders=()=>ui.demo?ui.orders.concat([ui.demo]):ui.orders;
+// "I arrived" / "shop, please call the customer": the driver never sees the customer's number.
+// For real orders these need the Firebase rule that is waiting for approval; the practice order shows how they work.
+function askShop(r,kind){
+  if(r.demo){
+    if(kind==='arrived'){r.arrivedAt=new Date().toISOString();toast('تجربة: المحل وصلو "الدرايفر تحت"، وبيبعت للزبون واتساب من رقم المحل');render()}
+    else toast('تجربة: المحل وصلو "اتصلوا بالزبون"، وبيتصل فيه من رقم المحل');
+    return}
+  toast('هالزر لسّا مش شغّال عالطلبيات الحقيقية');
 }
 
 /* ---------- screens ---------- */
@@ -355,14 +376,14 @@ function render(){
   if(ui.view==='home'){
     app.innerHTML=`<div id="trk">${trackHtml()}</div>
       <button class="scan" type="button" id="scanBtn">سكان طلبية<small>وجّه الكاميرا عالـ QR على شاشة الكاش دليفري</small></button>
-      ${ui.orders.length?`<div class="lbl">معك هلق (${ui.orders.length})</div>`+ui.orders.map(r=>`<button type="button" class="ord" data-id="${esc(r.id)}">
+      ${myOrders().length?`<div class="lbl">معك هلق (${myOrders().length})</div>`+myOrders().map(r=>`<button type="button" class="ord" data-id="${esc(r.id)}">
         <span class="n" dir="ltr">#${esc(codeOf(r))}</span><span><b>${esc(r.name||'—')}</b><span>${esc(areaOf(r))}</span>${changeTxt(r)?`<span class="chgs">${esc(changeTxt(r))}</span>`:''}</span><span class="amt">${esc(money(toCollect(r)))}</span></button>`).join(''):''}
       <div class="two"><div class="card stat"><span class="lbl">وصّلت اليوم</span><b>${ui.delivered}</b></div><div class="card stat"><span class="lbl">آخر توصيلة</span><b dir="ltr" style="text-align:right">${esc(ui.lastDelivered||'—')}</b></div></div>
       ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
       <button class="ghost" type="button" id="shiftBtn">${st.onShift?'خلّصت الشفت (وقّف التتبع)':'بلّشت الشفت (شغّل التتبع)'}</button>
       <div class="foot"><button type="button" class="link" id="outBtn">خروج من الحساب</button></div>`;
     $('#scanBtn').onclick=startScan;
-    app.querySelectorAll('.ord').forEach(b=>b.onclick=()=>{ui.current=ui.orders.find(r=>r.id===b.dataset.id);ui.view='order';ui.err='';render()});
+    app.querySelectorAll('.ord').forEach(b=>b.onclick=()=>{ui.current=myOrders().find(r=>r.id===b.dataset.id);ui.view='order';ui.err='';render()});
     $('#shiftBtn').onclick=async()=>{
       if(st.onShift){if(ui.orders.length&&!confirm('بعد في طلبيات معك. أكيد خلّصت؟'))return;st.onShift=false;saveSt();await stopTracking(true)}
       else{st.onShift=true;saveSt();startTracking()}
@@ -395,15 +416,19 @@ function render(){
   if(ui.view==='order'){
     const r=ui.current;if(!r){ui.view='home';return render()}
     const hasLoc=typeof r.lat==='number'&&typeof r.lng==='number';
-    app.innerHTML=`<div class="card"><div class="name">${esc(r.name||'—')}</div><div class="lbl" style="margin-top:4px">${esc(areaOf(r))}</div></div>
+    app.innerHTML=`${r.demo?'<div class="demo">طلبية تجربة: جرّب كل الأزرار، ما في شي بينبعت</div>':''}
+      <div class="card"><div class="name">${esc(r.name||'—')}</div><div class="lbl" style="margin-top:4px">${esc(areaOf(r))}</div>${r.arrivedAt?'<div class="lbl" style="color:var(--ok);font-weight:700;margin-top:4px">وصلت عند الزبون</div>':''}</div>
       ${changeTxt(r)?`<div class="chg">${esc(changeTxt(r))}</div>`:''}
       ${hasLoc?'<div class="minimap" id="minimap" aria-label="خريطة"></div>':''}
       <div class="card"><div class="lbl">لازم تقبض من الزبون</div><div class="big">${Math.round(toCollect(r)).toLocaleString('en-US')} <small>ل.ل.</small></div>
         <div class="lbl">الفاتورة ${esc(money(r.invoiceAmount))} + الشارج ${esc(money(r.charge))}</div></div>
       ${hasLoc?`<a class="ghost" style="display:grid;place-items:center;text-decoration:none" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}" target="_blank" rel="noopener">افتح الطريق بـ Google Maps</a>
       <div class="lbl" style="text-align:center">Google Maps بيوقّف التتبع. الأحسن تمشي عالخريطة هون.</div>`:''}
+      ${r.demo?`<div class="two"><button class="ghost" type="button" id="callShop">خلّوا المحل يتصل بالزبون</button>${r.arrivedAt?'<button class="ghost" type="button" disabled>خبّرنا الزبون إنك تحت</button>':'<button class="primary" type="button" id="arrived" style="min-height:48px;font-size:16px">وصلت، خبّروا الزبون</button>'}</div>`:''}
       ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
       <button class="okbtn" type="button" id="doneBtn" ${ui.busy?'disabled':''}>توصّلت وقبضت</button>`;
+    const cs=$('#callShop');if(cs)cs.onclick=()=>askShop(r,'call');
+    const ar=$('#arrived');if(ar)ar.onclick=()=>askShop(r,'arrived');
     $('#doneBtn').onclick=()=>{if(confirm(`أكيد وصّلت #${codeOf(r)} وقبضت ${money(toCollect(r))}؟`))deliver()};
     if(hasLoc)drawMiniMap(r);
   }
