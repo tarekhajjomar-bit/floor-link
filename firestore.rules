@@ -48,7 +48,13 @@ service cloud.firestore {
     // Kitchen-only accounts (role "kitchen", Kitchen OS, Nov 2026) are NOT Floor Link staff:
     // they sign in with the same login but see only the kitchen (rules near the bottom).
     function isStaff() {
-      return isSignedIn() && isApproved() && myRole() != 'kitchen';
+      return isSignedIn() && isApproved() && myRole() != 'kitchen' && myRole() != 'driver';
+    }
+    // Delivery drivers (role "driver", Dec 2026) use their own phones and the driver app only.
+    // They are NOT Floor Link staff: they read and write nothing but the delivery_requests they
+    // take and their own driver_locations document (rules below).
+    function isDriver() {
+      return isSignedIn() && isApproved() && myRole() == 'driver';
     }
     // Manager by claim, or by the users document (covers older "manager" accounts
     // and the minutes before the claim sync runs).
@@ -415,6 +421,47 @@ service cloud.firestore {
                   || (isViewer() && resource.data.branch in viewerDeliveryBranches());
       // Written by the delivery book's account (role delivery); the manager can fix entries.
       allow write: if isManager() || (canWrite() && myRole() == 'delivery');
+    }
+
+    // ---------------- delivery requests (Dec 2026) ----------------
+    // An order sent from the call-center phone ("ابعت للدفتر") to the cash book. Flow:
+    // new (phone) -> taken (cash book: invoice amount, QR on screen) -> out (driver scanned it)
+    // -> delivered (driver). The phone and the books use the delivery account (role delivery).
+    match /delivery_requests/{id} {
+      allow read: if isManager()
+                  || (isStaff() && myRole() == 'delivery')
+                  || (isDriver() && (resource.data.status == 'taken'
+                                     || resource.data.driverUid == request.auth.uid));
+      allow create: if isManager()
+                    || (canWrite() && myRole() == 'delivery' && request.resource.data.status == 'new');
+      allow update: if isManager()
+                    || (canWrite() && myRole() == 'delivery')
+                    // the driver scans the QR on the cash screen and takes the order
+                    || (isDriver()
+                        && resource.data.status == 'taken'
+                        && request.resource.data.status == 'out'
+                        && request.resource.data.driverUid == request.auth.uid
+                        && request.resource.data.diff(resource.data).affectedKeys()
+                              .hasOnly(['status', 'driverUid', 'driverName', 'outAt']))
+                    // ...and marks it delivered
+                    || (isDriver()
+                        && resource.data.status == 'out'
+                        && resource.data.driverUid == request.auth.uid
+                        && request.resource.data.status == 'delivered'
+                        && request.resource.data.diff(resource.data).affectedKeys()
+                              .hasOnly(['status', 'deliveredAt', 'deliveredLat', 'deliveredLng']));
+      allow delete: if isManager();
+    }
+
+    // ---------------- driver locations (Dec 2026) ----------------
+    // One document per driver with the LAST position only (no route history).
+    // Written only while the driver is on shift in the driver app.
+    match /driver_locations/{uid} {
+      allow read: if isManager()
+                  || (isStaff() && myRole() == 'delivery')
+                  || (isDriver() && request.auth.uid == uid);
+      allow create, update: if isDriver() && request.auth.uid == uid;
+      allow delete: if isManager() || (isDriver() && request.auth.uid == uid);
     }
 
     // ---------------- attendance (Oct 2026) ----------------
@@ -875,13 +922,13 @@ service cloud.firestore {
     match /{collection}/{document=**} {
       allow read: if isStaff()
                   && !collection.matches('kitchen_.*')
-                  && !(collection in ['handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'suggestions', 'chats'])
+                  && !(collection in ['handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'delivery_requests', 'driver_locations', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'suggestions', 'chats'])
                   && (!isViewer() || collection in ['catalog', 'settings']);
       // fcm_tokens stays writable while someone is locked: a locked person
       // still has to keep receiving the reminder notifications.
       allow write: if canWrite()
                    && !collection.matches('kitchen_.*')
-                   && !(collection in ['handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'catalog', 'settings', 'suggestions', 'chats']);
+                   && !(collection in ['handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'delivery_requests', 'driver_locations', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'catalog', 'settings', 'suggestions', 'chats']);
     }
   }
 }

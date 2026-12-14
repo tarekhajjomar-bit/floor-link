@@ -28,3 +28,5 @@ jobs:
         run: npx firebase emulators:exec --only firestore --project floor-link-test "node test/kitchen.rules.test.js"
       - name: Existing Floor Link rules
         run: npx firebase emulators:exec --only firestore --project floor-link-test "node test/rules.test.js"
+      - name: Delivery requests and drivers
+        run: npx firebase emulators:exec --only firestore --project floor-link-test "node test/delivery.rules.test.js"
