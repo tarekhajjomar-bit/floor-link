@@ -45,6 +45,7 @@ input,select{width:100%;height:48px;border:1px solid var(--line);border-radius:1
     <label>لينك اللوكيشن من الواتساب، أو lat,lng<input id="loc" class="ltr" placeholder="https://maps.google.com/?q=34.45,35.81" autocomplete="off"></label>
     <div class="two"><label>الزون<input id="zone" inputmode="numeric" value="1"></label><label>سعر الزون<input id="zprice" class="ltr" inputmode="numeric" value="140,000"></label></div>
     <label>صناديق المي<input id="water" inputmode="numeric" value="0"></label>
+    <div class="two"><label>بدو فراطة لـ (اتركها فاضية إذا لأ)<input id="chg" class="ltr" inputmode="numeric" placeholder="100"></label><label>العملة<select id="chgCur"><option value="USD">دولار $</option><option value="LBP">ليرة</option></select></label></div>
     <div class="total" id="total"></div>
     <button class="primary" type="submit" id="send">ابعت للدفتر</button>
     <div id="msg"></div>
@@ -88,11 +89,12 @@ $('#reqForm').addEventListener('submit',async e=>{e.preventDefault();
     zone:num($('#zone').value),zonePrice:z,water:w,waterExtra:waterExtra(w),charge:z+waterExtra(w),currency:'LBP',
     createdAt:new Date().toISOString(),createdBy:auth.uid,source:'test-page',driverUid:''};
   if(loc){doc.lat=loc.lat;doc.lng=loc.lng}
+  if(num($('#chg').value)){doc.changeFor=num($('#chg').value);doc.changeCurrency=$('#chgCur').value}
   try{const t=await token();
     const r=await fetch(`${DOCS}/delivery_requests/${id}?currentDocument.exists=false`,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({fields:toFs(doc).mapValue.fields})});
     if(r.status===403){msg.innerHTML='<div class="note err">هيدا الحساب ما بيقدر يبعت طلبيات. لازم حساب الدليفري أو المدير.</div>';return}
     if(!r.ok)throw new Error(r.status);
-    msg.innerHTML=`<div class="note ok">انبعتت: #${id}. لازم تطلع بالدفتر خلال ثواني.</div>`;$('#name').value='';$('#phone').value='';$('#loc').value='';
+    msg.innerHTML=`<div class="note ok">انبعتت: #${id}. لازم تطلع بالدفتر خلال ثواني.</div>`;$('#name').value='';$('#phone').value='';$('#loc').value='';$('#chg').value='';
   }catch(err){msg.innerHTML='<div class="note err">ما زبط. تأكد من النت وجرّب كمان مرة.</div>'}});
 show();
 })();

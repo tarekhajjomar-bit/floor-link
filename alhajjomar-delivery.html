@@ -385,6 +385,7 @@ tfoot td{font-weight:700;border-bottom:0}
 .cc-collect{font-size:19px}
 .cc-big{font-size:20px;font-weight:700}
 .cc-qr .chips{justify-content:center}
+.cc-chg{display:block;font-weight:700;color:var(--cc-err);font-size:15px}
 </style>
 
 </head>
@@ -1421,6 +1422,8 @@ async function ccPoll(){
 }
 function ccPhone(p){p=String(p||'').replace(/\D/g,'');if(p.startsWith('961'))p=p.slice(3);if(p.length===7)p='0'+p;return p.length===8?p.replace(/^(\d{2})(\d{3})(\d{3})$/,'$1 $2 $3'):p}
 function ccArea(r){return [r.zone!=null&&r.zone!==''?cct('zone',r.zone):'',(+r.water||0)>0?cct('water',+r.water):''].filter(Boolean).join(' · ')}
+// "the customer needs change for…", set by the call-center phone
+function ccChange(r){const a=+r.changeFor||0;if(!a)return '';const v=r.changeCurrency==='LBP'?money(a):`${a}$`;return CC_EN()?`Needs change for ${v}`:`بدو فراطة لـ ${v}`}
 function ccCode(r){return r.code||r.id}
 function ccRecord(r){
   const s=db.cc.seen[r.id]||(db.cc.seen[r.id]={at:Date.now()});
@@ -1428,7 +1431,7 @@ function ccRecord(r){
   const w=workNow(),n=new Date(),id=uid(),driver=String(r.driverName||'').trim()||'—';
   if(driver!=='—'&&!db.settings.drivers.includes(driver))db.settings.drivers.push(driver);
   db.orders.push({id,date:w.date,shift:w.shift,time:`${pad(n.getHours())}:${pad(n.getMinutes())}`,driver,
-    customer:[r.name,ccPhone(r.phone)].filter(Boolean).join(' · '),area:ccArea(r),charge:+r.charge||0,
+    customer:[r.name,ccPhone(r.phone)].filter(Boolean).join(' · '),area:[ccArea(r),ccChange(r)].filter(Boolean).join(' · '),charge:+r.charge||0,
     invoice:+r.invoiceAmount||0,reqId:r.id,reqCode:ccCode(r),ts:Date.now()});
   touch(w.date,w.shift);s.done=true;s.at=Date.now();ui.flash=id;save();
   if(ccOpenId===r.id)closeModal();
@@ -1445,7 +1448,7 @@ function ccRender(){
     ${ccErr?`<p class="cc-err">${esc(T.fbLastErr?T.fbLastErr(ccErr):ccErr)}</p>`:''}
     <div class="cc-list">${ccList.map(r=>`<div class="cc-item ${r.status==='taken'?'taken':''}">
       <div class="cc-n"><b dir="ltr">#${esc(ccCode(r))}</b><small>${esc(String(r.createdAt||'').slice(11,16))}</small></div>
-      <div class="cc-who"><b>${esc(r.name||'—')}</b>${r.saved===false?`<span class="cc-new">${cct('newCust')}</span>`:''}<span class="muted"><span dir="ltr">${esc(ccPhone(r.phone))}</span>${ccArea(r)?' · '+esc(ccArea(r)):''}</span></div>
+      <div class="cc-who"><b>${esc(r.name||'—')}</b>${r.saved===false?`<span class="cc-new">${cct('newCust')}</span>`:''}<span class="muted"><span dir="ltr">${esc(ccPhone(r.phone))}</span>${ccArea(r)?' · '+esc(ccArea(r)):''}</span>${ccChange(r)?`<span class="cc-chg">${esc(ccChange(r))}</span>`:''}</div>
       <div class="cc-end"><b class="m">${money(+r.charge||0)}</b>
         ${r.status==='taken'?`<button type="button" class="ghost-btn" data-ccqr="${esc(r.id)}">${cct('showQr')}</button><small class="muted">${cct('waiting')}</small>`
           :`<button type="button" class="primary" data-cctake="${esc(r.id)}">${cct('take')}</button>`}</div>
@@ -1460,6 +1463,7 @@ function ccTake(id){
   const r=ccList.find(x=>x.id===id);if(!r)return;ccOpenId=id;
   openModal(`<h2 dir="auto">#${esc(ccCode(r))} · ${esc(r.name||'')}</h2>
     <p class="muted"><span dir="ltr">${esc(ccPhone(r.phone))}</span>${ccArea(r)?' · '+esc(ccArea(r)):''}</p>
+    ${ccChange(r)?`<p class="cc-chg">${esc(ccChange(r))}</p>`:''}
     <p>${cct('charge')}: <b class="m">${money(+r.charge||0)}</b></p>
     <label class="field"><span class="lbl">${cct('invoice')}</span><span class="money-in"><input id="ccInv" type="text" inputmode="decimal" dir="ltr" placeholder="0"><span>${esc(curLabel())}</span></span></label>
     <p class="muted" style="margin-top:4px">${cct('invoiceHint')}</p>
@@ -1491,6 +1495,7 @@ async function ccQr(r){
   openModal(`<div class="cc-qr"><h2 dir="auto">#${esc(ccCode(r))} · ${esc(r.name||'')}</h2>
     <div id="ccQrBox" class="cc-qrbox" aria-label="QR"></div>
     <p>${cct('scanNow')}</p>
+    ${ccChange(r)?`<p class="cc-chg">${esc(ccChange(r))}</p>`:''}
     <p class="cc-collect">${cct('collect')}: <b class="m">${money(total)}</b></p>
     <p class="muted">${cct('invoice')} ${money(+r.invoiceAmount||0)} + ${cct('charge')} ${money(+r.charge||0)}</p>
     ${db.settings.drivers.length?`<p class="muted" style="margin-top:14px">${cct('manual')}</p><div class="chips">${db.settings.drivers.map(n=>`<button type="button" class="chip" data-ccdrv="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
