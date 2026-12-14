@@ -265,7 +265,8 @@ async function startScan(){
         else if(window.jsQR){const w=640,h=Math.round(640*v.videoHeight/v.videoWidth)||480;c.width=w;c.height=h;ctx.drawImage(v,0,0,w,h);
           const r=jsQR(ctx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(r)txt=r.data}
       }catch(e){}
-      if(txt){const id=parseCode(txt);if(id){stopScan();openScanned(id);return}}
+      if(txt){const id=parseCode(txt);if(id){stopScan();openScanned(id);return}
+        const h=$('#scanHint');if(h){h.textContent='هيدا مش QR طلبية. وجّه الكاميرا عالـ QR يلي على شاشة الكاش دليفري.';h.className='note err'}}
     }
     scanLoop=setTimeout(tick,180);
   };
@@ -371,7 +372,7 @@ function render(){
   }
   if(ui.view==='scan'){
     app.innerHTML=`<div class="video"><video id="cam" muted playsinline></video><div class="frame"></div></div>
-      ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:`<div class="lbl" style="text-align:center">وجّه الكاميرا عالـ QR</div>`}
+      ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:`<div class="lbl" id="scanHint" style="text-align:center" role="status">عم يدوّر على QR… قرّب التلفون لحد ما يبيّن الـ QR كلو جوّا المربّع</div>`}
       <form id="codeForm" class="card"><label class="lbl" for="code">أو اكتب رقم الطلبية</label><input class="code" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" style="margin-top:6px"><button class="ghost" style="margin-top:10px" type="submit">افتح الطلبية</button></form>`;
     $('#codeForm').onsubmit=e=>{e.preventDefault();const id=parseCode($('#code').value);if(!id){toast('اكتب الرقم متل ما هو على الشاشة');return}stopScan();openScanned(id)};
     return;
