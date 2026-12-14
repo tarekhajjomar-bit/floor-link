@@ -1780,7 +1780,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v120</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v121</span>
         <script>/* Shown as v1.2.0 style: 120 -> 1.2.0, 121 -> 1.2.1, 200 -> 2.0.0. The "build vNNN" text stays the source. */
         (function(){ var e=document.getElementById("appBuild"); var m=e && e.textContent.match(/build v(\d+)/); if(!m) return; var n=+m[1];
           e.textContent="v"+Math.floor(n/100)+"."+(Math.floor(n/10)%10)+"."+(n%10); e.title="build "+n; })();</script>
@@ -2095,7 +2095,7 @@ en:{
 
   deptExpiryLabel:"Expiry Control",
   deptDeliveryLabel:"Delivery", roleDelivery:"Delivery book (branch)",
-  roleViewer:"Viewer (read-only)", viewerBranchesLabel:"Branches this viewer can see", viewerDeliveryLabel:"Delivery books this viewer can see",
+  roleViewer:"Viewer (read-only)", roleDriver:"Delivery driver (driver app)", viewerBranchesLabel:"Branches this viewer can see", viewerDeliveryLabel:"Delivery books this viewer can see",
   viewerDeliveryHint:"Names come from the delivery shifts already handed over.", viewerDeliveryNone:"No delivery shifts handed over yet.", viewerNeedBranch:"Pick at least one branch for this viewer.",
   deliveryOnlyAccount:"This account is only for the delivery book on branch computers. It can't open Floor Link.",
   dlvTitle:"Delivery cash", dlvSub:"Shifts handed over from the branch delivery books. Only managers can see this page.",
@@ -2499,7 +2499,7 @@ ar:{
 
   deptExpiryLabel:"التحكم بالصلاحية",
   deptDeliveryLabel:"الدليفري", roleDelivery:"دفتر الدليفري (فرع)",
-  roleViewer:"مشاهد (عرض فقط)", viewerBranchesLabel:"الفروع اللي بيشوفها هالحساب", viewerDeliveryLabel:"دفاتر الدليفري اللي بيشوفها",
+  roleViewer:"مشاهد (عرض فقط)", roleDriver:"درايفر دليفري (أبليكيشن الدرايفر)", viewerBranchesLabel:"الفروع اللي بيشوفها هالحساب", viewerDeliveryLabel:"دفاتر الدليفري اللي بيشوفها",
   viewerDeliveryHint:"الأسماء مأخوذة من شفتات الدليفري اللي انسلّمت.", viewerDeliveryNone:"ما في شفتات دليفري مسلّمة لسا.", viewerNeedBranch:"اختار فرع واحد على الأقل لهالحساب.",
   deliveryOnlyAccount:"هذا الحساب مخصص لدفتر الدليفري على كمبيوترات الفروع فقط، ولا يمكنه فتح فلور لينك.",
   dlvTitle:"كاش الدليفري", dlvSub:"الشفتات المسلّمة من دفاتر الدليفري في الفروع. هذه الصفحة للمدير فقط.",
@@ -7397,6 +7397,7 @@ function doSignup(){
 }
 
 var KITCHEN_OS_URL = "https://shoppies-kitchen.web.app/";
+var DRIVER_APP_URL = "driver.html";   // delivery drivers (role "driver") use the driver app only (Dec 2026)
 // ---- Kitchen section (Nov 2026): a read-only summary of Kitchen OS. Every read is allowed by the
 // Kitchen OS rules for the person's kitchen role; anything refused is simply left out. Nothing here
 // can block Floor Link: every step is guarded.
@@ -7490,6 +7491,10 @@ function watchAuthState(){
       if(snap.exists && snap.data().role === "kitchen" && !snap.data().disabled){
         // Kitchen-only account (chef, cooks…): Floor Link sends it straight to Kitchen OS.
         window.location.href = KITCHEN_OS_URL;
+        return;
+      }
+      if(snap.exists && snap.data().role === "driver" && !snap.data().disabled){
+        window.location.href = DRIVER_APP_URL;
         return;
       }
       if(snap.exists && snap.data().role === "delivery" && !snap.data().disabled && window.ShoppiesWeb){
@@ -7897,7 +7902,7 @@ function renderAccounts(){
 
   if(S.newAccountForm){
     var nf = S.newAccountForm;
-    var roleOpts2 = ["supervisor","merchandiser","admin","delivery","viewer"].map(function(r){
+    var roleOpts2 = ["supervisor","merchandiser","admin","delivery","driver","viewer"].map(function(r){
       return '<option value="'+r+'"'+(nf.role===r?" selected":"")+'>'+roleBadgeLabel(r)+'</option>';
     }).join("");
     html += '<div class="divider-note">' +
@@ -7911,7 +7916,7 @@ function renderAccounts(){
         '<option value="">'+t("merchDeptPh")+'</option>' +
         MERCH_DEPARTMENTS.map(function(d){ return '<option value="'+d.id+'"'+(nf.department===d.id?" selected":"")+'>'+esc(S.lang==="ar"?d.ar:d.en)+'</option>'; }).join("") +
       '</select></div>' : '') +
-      ((nf.role === "merchandiser" || nf.role === "supervisor" || nf.role === "delivery") ? '<div class="field"><label>'+t("merchCompanyLabel")+'</label><select id="na_mcompany">' +
+      ((nf.role === "merchandiser" || nf.role === "supervisor" || nf.role === "delivery" || nf.role === "driver") ? '<div class="field"><label>'+t("merchCompanyLabel")+'</label><select id="na_mcompany">' +
         '<option value="">'+t("merchCompanyPh")+'</option>' +
         COMPANIES.map(function(c){ return '<option value="'+c.id+'"'+(nf.company===c.id?" selected":"")+'>'+esc(S.lang==="ar"?c.ar:c.en)+'</option>'; }).join("") +
       '</select></div>' : '') +
@@ -7942,7 +7947,7 @@ function renderAccounts(){
 }
 
 function roleBadgeLabel(role){
-  return (role==="manager"||role==="admin")?t("roleManagerOpt"):role==="merchandiser"?t("roleMerchandiser"):role==="delivery"?t("roleDelivery"):role==="viewer"?t("roleViewer"):t("roleSupervisor");
+  return (role==="manager"||role==="admin")?t("roleManagerOpt"):role==="merchandiser"?t("roleMerchandiser"):role==="delivery"?t("roleDelivery"):role==="viewer"?t("roleViewer"):role==="driver"?t("roleDriver"):t("roleSupervisor");
 }
 
 function deptLabel(deptId){
@@ -8028,7 +8033,7 @@ function birthdayCardHtml(){
 window.flBirthdayHtml = birthdayCardHtml;
 
 function acctRow(u){
-  var roleOpts = ["supervisor","merchandiser","admin","delivery","viewer"].map(function(r){
+  var roleOpts = ["supervisor","merchandiser","admin","delivery","driver","viewer"].map(function(r){
     return '<option value="'+r+'"'+(u.role===r?" selected":"")+'>'+roleBadgeLabel(r)+'</option>';
   }).join("");
   var lastLogin = u.lastLoginAt ? fmtDateTime(u.lastLoginAt) : t("neverLoggedIn");
@@ -8040,7 +8045,7 @@ function acctRow(u){
       '<span dir="ltr" style="user-select:text;">'+((S.userPrivate[u.id]||{}).email ? esc(S.userPrivate[u.id].email) : '<i>'+t("acctNoEmail")+'</i>')+'</span>' +
       (u.approved === false ? '<span class="badge badge-issues" style="align-self:flex-start;">⏳ '+t("acctPendingBadge")+'</span>' : '') +
       (u.role === "merchandiser" && u.department ? '<span>'+t("colDepartment")+': '+esc(deptLabel(u.department))+'</span>' : '') +
-      ((u.role === "merchandiser" || u.role === "supervisor" || u.role === "delivery") && u.company ? '<span>'+t("company")+': '+esc(companyName(u.company))+'</span>' : '') +
+      ((u.role === "merchandiser" || u.role === "supervisor" || u.role === "delivery" || u.role === "driver") && u.company ? '<span>'+t("company")+': '+esc(companyName(u.company))+'</span>' : '') +
       '<span>'+t("colLastLogin")+': '+lastLogin+'</span>' +
       (u.role === "viewer" ? viewerAccessHtml(u.id, u.companies || [], u.deliveryBranches || []) : '') +
       bdayEditorHtml(u) +
@@ -8207,7 +8212,7 @@ function createAccount(){
   }
   if(nf.password.length < 8){ S.accountsError = t("authErrPwShort"); renderAccounts(); return; }
   if(nf.role === "merchandiser" && !nf.department){ S.accountsError = t("authErrDeptRequired"); renderAccounts(); return; }
-  if((nf.role === "merchandiser" || nf.role === "supervisor" || nf.role === "delivery") && !nf.company){ S.accountsError = t("authErrCompanyRequired"); renderAccounts(); return; }
+  if((nf.role === "merchandiser" || nf.role === "supervisor" || nf.role === "delivery" || nf.role === "driver") && !nf.company){ S.accountsError = t("authErrCompanyRequired"); renderAccounts(); return; }
   if(nf.role === "viewer" && !(nf.companies && nf.companies.length)){ S.accountsError = t("viewerNeedBranch"); renderAccounts(); return; }
 
   // Created on a SECOND, independent Firebase App instance — otherwise the
@@ -8219,7 +8224,7 @@ function createAccount(){
     S.db.doc("users/"+uid).set({
       fullName: nf.fullName.trim(), role: nf.role,
       department: nf.role === "merchandiser" ? nf.department : "",
-      company: (nf.role === "merchandiser" || nf.role === "supervisor" || nf.role === "delivery") ? nf.company : "",
+      company: (nf.role === "merchandiser" || nf.role === "supervisor" || nf.role === "delivery" || nf.role === "driver") ? nf.company : "",
       companies: nf.role === "viewer" ? nf.companies : [],
       deliveryBranches: nf.role === "viewer" ? nf.deliveryBranches : [],
       disabled:false, createdAt: new Date().toISOString(), lastLoginAt: null

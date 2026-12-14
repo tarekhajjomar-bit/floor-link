@@ -359,6 +359,32 @@ tfoot td{font-weight:700;border-bottom:0}
   #printArea table{min-width:0;width:100%}
   #printArea .print-logo{width:110px;display:block;margin-bottom:8px}
 }
+/* call-center orders panel (Dec 2026) */
+:root{--cc-accent:var(--line);--cc-on-accent:var(--paper);--cc-border:var(--rule);--cc-err:var(--err-ink)}
+.cc-panel{margin-bottom:16px;border:2px solid var(--cc-accent)}
+.cc-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.cc-head h2{margin:0}
+.cc-head select{margin-inline-start:8px;font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--cc-border);background:var(--card)}
+.cc-count{background:var(--cc-accent);color:var(--cc-on-accent);border-radius:12px;padding:1px 10px;font-weight:700;font-variant-numeric:tabular-nums}
+.cc-hint{margin-inline-start:auto;font-size:14px}
+.cc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px}
+.cc-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--cc-border);border-radius:14px;padding:12px 14px;background:var(--card)}
+.cc-item.taken{border-style:dashed}
+.cc-n b{color:var(--cc-accent);font-variant-numeric:tabular-nums}
+.cc-n small{display:block;color:var(--muted);font-size:13px}
+.cc-who{min-width:0}
+.cc-who b{font-size:17px}
+.cc-who .muted{display:block;font-size:14px}
+.cc-new{font-size:12px;border:1px solid var(--cc-border);border-radius:8px;padding:0 7px;margin-inline-start:6px}
+.cc-end{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:end}
+.cc-end .primary,.cc-end .ghost-btn{padding:8px 16px}
+.cc-err{color:var(--cc-err);margin:0 0 8px}
+.cc-qr{text-align:center}
+.cc-qrbox{width:min(320px,70vw);margin:12px auto;background:#fff;padding:8px;border-radius:12px}
+.cc-qrbox svg{width:100%;height:auto;display:block}
+.cc-collect{font-size:19px}
+.cc-big{font-size:20px;font-weight:700}
+.cc-qr .chips{justify-content:center}
 </style>
 
 </head>
@@ -759,7 +785,7 @@ function shiftPayload(date,shift){
   os.forEach(o=>{const d=by[o.driver]||(by[o.driver]={driver:o.driver,count:0,total:0});d.count++;d.total+=+o.charge||0});
   return{branchId:db.settings.branchId,branch:db.settings.branch||'',date,month:date.slice(0,7),shift:sc(shift),
     staff:db.staff[hkey(date,shift)]||'',currency:db.settings.currency,count:os.length,total:sum(os),
-    drivers:Object.values(by),orders:os.map(o=>({time:o.time,driver:o.driver,customer:o.customer,area:o.area||'',charge:+o.charge||0})),
+    drivers:Object.values(by),orders:os.map(o=>({time:o.time,driver:o.driver,customer:o.customer,area:o.area||'',charge:+o.charge||0,invoice:+o.invoice||0,req:o.reqId||''})),
     status:db.handed[hkey(date,shift)]?'handed':'open',
     handedAt:db.handed[hkey(date,shift)]?new Date(db.handed[hkey(date,shift)].at).toISOString():null,sentAt:new Date().toISOString()};
 }
@@ -965,11 +991,11 @@ function renderSummary(){
   let h=`<div class="sum-head"><h2>${T.shiftsCalc}</h2><div class="day-total"><span>${T.dayTotal}</span><b id="dayTotal" class="m"></b><small>${T.orders(os.length)}</small></div></div>`;
   SHIFTS.forEach(s=>{
     const so=os.filter(o=>o.shift===s),staff=db.staff[`${ui.date}|${s}`];
-    const by={};so.forEach(o=>{(by[o.driver]=by[o.driver]||{c:0,t:0});by[o.driver].c++;by[o.driver].t+=+o.charge||0});
+    const by={};so.forEach(o=>{(by[o.driver]=by[o.driver]||{c:0,t:0,i:0});by[o.driver].c++;by[o.driver].t+=+o.charge||0;by[o.driver].i+=+o.invoice||0});
     const rows=Object.entries(by).sort((a,b)=>b[1].t-a[1].t);
     h+=`<div class="shift-block ${sc(s)} ${s===ui.shift?'cur':''}">
       <div class="sb-head"><span class="sb-name">${T.shiftTitle[s]}</span>${staff?`<span class="sb-staff">${esc(T.staffIs(staff))}</span>`:''}<b class="sb-total m" id="st-${sc(s)}"></b></div>
-      ${rows.length?rows.map(([n,v])=>`<div class="drow"><span class="drv">${esc(n)}</span><span class="c">${T.orders(v.c)}</span><b>${moneyH(v.t)}</b></div>`).join(''):`<div class="sb-empty">${T.noShiftOrders}</div>`}
+      ${rows.length?rows.map(([n,v])=>`<div class="drow"><span class="drv">${esc(n)}</span><span class="c">${T.orders(v.c)}${v.i?` · ${cct('invShort')} ${moneyH(v.i)}`:''}</span><b>${moneyH(v.t)}</b></div>`).join(''):`<div class="sb-empty">${T.noShiftOrders}</div>`}
       ${shiftFoot(s,rows.length>0)}
     </div>`;
   });
@@ -1025,7 +1051,7 @@ $('#entryForm').addEventListener('submit',e=>{
   if(raw===''||!(charge>=0)){$('#fCharge').focus();toast(T.needCharge,'err');return}
   if(ui.editId){
     const o=db.orders.find(x=>x.id===ui.editId);
-    if(o){Object.assign(o,{driver:ui.driver,customer,area,charge});ui.flash=o.id;touch(o.date,o.shift)}
+    if(o){Object.assign(o,{driver:ui.driver,customer,area,charge:o.reqId?o.charge:charge});ui.flash=o.id;touch(o.date,o.shift)}
     save();resetForm();toast(T.edited);
   }else{
     const p=unhandedBefore(ui.date,ui.shift)[0];
@@ -1304,6 +1330,183 @@ $$('.shift-switch button').forEach(b=>b.setAttribute('aria-checked',b.dataset.s=
 applyLang();
 setInterval(tick,20000);
 if(!reduceMotion)runCart();
+/* ================= Call-center orders → this book → driver (Dec 2026) =================
+   The call-center phone writes delivery_requests (status "new"). Here the cashier takes one,
+   types the invoice amount, and a QR shows on screen. The driver scans it with the driver app
+   (status "out"); the order is then written into this book by itself with the driver's name,
+   the zone and the locked charge. Nothing here runs without the Floor Link delivery account. */
+const CC_DEFAULT_COMPANY='omar_abrin';
+const CC_COMPANY_CHOICES=[['omar_abrin','الحاج عمر (أبرين)'],['omar_mina','الحاج عمر (الميناء)']];
+const CC_QR_PREFIX='SHPDLV:';
+const CC_EN=()=>document.documentElement.lang==='en';
+const CCT=k=>({
+  title:['جايي من الكول سنتر','From the call center'],
+  hint:['بيطلعوا لحالن خلال ثواني','They show up within seconds'],
+  take:['خود الطلبية','Take order'],
+  showQr:['ورجي الـ QR','Show QR'],
+  waiting:['ناطرين الدرايفر','Waiting for driver'],
+  newCust:['زبون جديد','New customer'],
+  water:n=>[`${n} صناديق مي`,`${n} water boxes`],
+  zone:z=>[`زون ${z}`,`Zone ${z}`],
+  invoice:['قيمة الفاتورة','Invoice amount'],
+  invoiceHint:['من فاتورة الـ POS. الدرايفر بيقبضها مع الشارج.','From the POS invoice. The driver collects it with the charge.'],
+  charge:['الشارج (مقفول)','Charge (locked)'],
+  makeQr:['طلّع الـ QR للدرايفر','Show QR for the driver'],
+  cancelReq:['إلغاء الطلبية','Cancel order'],
+  cancelQ:['أكيد بدك تلغي هالطلبية؟','Cancel this order?'],
+  cancelled:['انلغت الطلبية','Order cancelled'],
+  close:['سكّر','Close'],
+  scanNow:['خلّي الدرايفر يعمل سكان لهالـ QR من أبليكيشن الدرايفر','Ask the driver to scan this QR in the driver app'],
+  collect:['لازم يقبض من الزبون','To collect from the customer'],
+  manual:['الدرايفر ما معو التلفون؟ اختارو هون:','Driver has no phone? Pick him here:'],
+  added:(c,d)=>[`#${c} انسجلت على ${d}`,`#${c} recorded for ${d}`],
+  needInvoice:['اكتب قيمة الفاتورة','Enter the invoice amount'],
+  failed:['ما زبط، جرّب كمان مرة','Did not work, try again'],
+  company:['طلبيات','Orders of'],
+  invShort:['فواتير','invoices'],
+}[k]);
+const cct=(k,...a)=>{const v=CCT(k);const p=typeof v==='function'?v(...a):v;return p[CC_EN()?1:0]};
+
+db.cc=db.cc||{seen:{}};db.cc.seen=db.cc.seen||{};
+let ccList=[],ccTimer=null,ccBusy=false,ccOpenId=null,ccErr='';
+const ccCompany=()=>db.settings.ccCompany||CC_DEFAULT_COMPANY;
+const ccDocUrl=id=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/delivery_requests/${encodeURIComponent(id)}`;
+function ccFrom(v){
+  if(!v)return null;
+  if('stringValue' in v)return v.stringValue;if('integerValue' in v)return +v.integerValue;if('doubleValue' in v)return v.doubleValue;
+  if('booleanValue' in v)return v.booleanValue;if('nullValue' in v)return null;if('timestampValue' in v)return v.timestampValue;
+  if('arrayValue' in v)return (v.arrayValue.values||[]).map(ccFrom);
+  if('mapValue' in v){const o={},f=v.mapValue.fields||{};for(const k in f)o[k]=ccFrom(f[k]);return o}
+  return null;
+}
+const ccDoc=d=>Object.assign(ccFrom({mapValue:{fields:d.fields||{}}})||{},{id:decodeURIComponent(d.name.split('/').pop())});
+async function ccApi(url,opt){
+  const tok=await getIdToken();
+  const r=await fetch(url,Object.assign({},opt,{headers:Object.assign({'Content-Type':'application/json','Authorization':'Bearer '+tok},(opt&&opt.headers)||{})}));
+  if(r.status===401)idTok=null;
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.json();
+}
+async function ccPatch(id,fields){
+  const mask=Object.keys(fields).map(k=>'updateMask.fieldPaths='+encodeURIComponent(k)).join('&');
+  return ccApi(ccDocUrl(id)+'?'+mask+'&currentDocument.exists=true',{method:'PATCH',body:JSON.stringify({fields:toFs(fields).mapValue.fields})});
+}
+async function ccPoll(){
+  clearTimeout(ccTimer);
+  if(document.hidden){ccTimer=setTimeout(ccPoll,5000);return}
+  if(!fbReady()||!navigator.onLine||ccBusy){ccTimer=setTimeout(ccPoll,5000);return}
+  ccBusy=true;
+  try{
+    const q={structuredQuery:{from:[{collectionId:'delivery_requests'}],where:{compositeFilter:{op:'AND',filters:[
+      {fieldFilter:{field:{fieldPath:'company'},op:'EQUAL',value:{stringValue:ccCompany()}}},
+      {fieldFilter:{field:{fieldPath:'status'},op:'IN',value:{arrayValue:{values:[{stringValue:'new'},{stringValue:'taken'}]}}}}]}}}};
+    const res=await ccApi(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents:runQuery`,{method:'POST',body:JSON.stringify(q)});
+    ccList=(res||[]).filter(x=>x.document).map(x=>ccDoc(x.document)).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+    ccErr='';
+    // taken requests that left the list: the driver scanned them (or they were cancelled)
+    const open=new Set(ccList.map(r=>r.id));
+    for(const id of Object.keys(db.cc.seen)){
+      const s=db.cc.seen[id];if(s.done||open.has(id))continue;
+      try{const d=ccDoc(await ccApi(ccDocUrl(id)));
+        if(d.status==='out'||d.status==='delivered')ccRecord(d);
+        else if(d.status==='cancelled'){s.done=true;if(ccOpenId===id)closeModal()}
+      }catch(e){if(/404/.test(e.message))s.done=true}
+    }
+    // forget old finished entries
+    const cut=Date.now()-3*864e5;for(const id in db.cc.seen)if(db.cc.seen[id].done&&db.cc.seen[id].at<cut)delete db.cc.seen[id];
+    save();
+  }catch(e){ccErr=String(e.message||e)}
+  ccBusy=false;ccRender();
+  ccTimer=setTimeout(ccPoll,5000);
+}
+function ccPhone(p){p=String(p||'').replace(/\D/g,'');if(p.startsWith('961'))p=p.slice(3);if(p.length===7)p='0'+p;return p.length===8?p.replace(/^(\d{2})(\d{3})(\d{3})$/,'$1 $2 $3'):p}
+function ccArea(r){return [r.zone!=null&&r.zone!==''?cct('zone',r.zone):'',(+r.water||0)>0?cct('water',+r.water):''].filter(Boolean).join(' · ')}
+function ccCode(r){return r.code||r.id}
+function ccRecord(r){
+  const s=db.cc.seen[r.id]||(db.cc.seen[r.id]={at:Date.now()});
+  if(s.done||db.orders.some(o=>o.reqId===r.id)){s.done=true;return}
+  const w=workNow(),n=new Date(),id=uid(),driver=String(r.driverName||'').trim()||'—';
+  if(driver!=='—'&&!db.settings.drivers.includes(driver))db.settings.drivers.push(driver);
+  db.orders.push({id,date:w.date,shift:w.shift,time:`${pad(n.getHours())}:${pad(n.getMinutes())}`,driver,
+    customer:[r.name,ccPhone(r.phone)].filter(Boolean).join(' · '),area:ccArea(r),charge:+r.charge||0,
+    invoice:+r.invoiceAmount||0,reqId:r.id,reqCode:ccCode(r),ts:Date.now()});
+  touch(w.date,w.shift);s.done=true;s.at=Date.now();ui.flash=id;save();
+  if(ccOpenId===r.id)closeModal();
+  if(ui.tab==='shift')renderShift();
+  toast(cct('added',ccCode(r),driver));
+}
+function ccRender(){
+  let box=$('#ccPanel');
+  if(!box){const g=document.querySelector('#v-shift .shift-grid');if(!g)return;g.insertAdjacentHTML('beforebegin','<div id="ccPanel" class="card cc-panel" hidden></div>');box=$('#ccPanel')}
+  const show=fbReady()&&(ccList.length||ccErr||ui.unlocked);
+  box.hidden=!show;if(!show){box.innerHTML='';return}
+  const pick=ui.unlocked&&CC_COMPANY_CHOICES.length>1?`<select id="ccCompanySel" aria-label="${esc(cct('company'))}">${CC_COMPANY_CHOICES.map(([v,l])=>`<option value="${v}"${v===ccCompany()?' selected':''}>${esc(l)}</option>`).join('')}</select>`:'';
+  box.innerHTML=`<div class="cc-head"><h2>${cct('title')}</h2>${ccList.length?`<span class="cc-count">${ccList.length}</span>`:''}<span class="muted cc-hint">${cct('hint')}</span>${pick}</div>
+    ${ccErr?`<p class="cc-err">${esc(T.fbLastErr?T.fbLastErr(ccErr):ccErr)}</p>`:''}
+    <div class="cc-list">${ccList.map(r=>`<div class="cc-item ${r.status==='taken'?'taken':''}">
+      <div class="cc-n"><b dir="ltr">#${esc(ccCode(r))}</b><small>${esc(String(r.createdAt||'').slice(11,16))}</small></div>
+      <div class="cc-who"><b>${esc(r.name||'—')}</b>${r.saved===false?`<span class="cc-new">${cct('newCust')}</span>`:''}<span class="muted"><span dir="ltr">${esc(ccPhone(r.phone))}</span>${ccArea(r)?' · '+esc(ccArea(r)):''}</span></div>
+      <div class="cc-end"><b class="m">${money(+r.charge||0)}</b>
+        ${r.status==='taken'?`<button type="button" class="ghost-btn" data-ccqr="${esc(r.id)}">${cct('showQr')}</button><small class="muted">${cct('waiting')}</small>`
+          :`<button type="button" class="primary" data-cctake="${esc(r.id)}">${cct('take')}</button>`}</div>
+    </div>`).join('')}</div>`;
+  const sel=$('#ccCompanySel');if(sel)sel.onchange=()=>{db.settings.ccCompany=sel.value;save();ccList=[];ccRender();ccPoll()};
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-cctake]');if(t){ccTake(t.dataset.cctake);return}
+  const q=e.target.closest('[data-ccqr]');if(q){const r=ccList.find(x=>x.id===q.dataset.ccqr);if(r)ccQr(r)}
+});
+function ccTake(id){
+  const r=ccList.find(x=>x.id===id);if(!r)return;ccOpenId=id;
+  openModal(`<h2 dir="auto">#${esc(ccCode(r))} · ${esc(r.name||'')}</h2>
+    <p class="muted"><span dir="ltr">${esc(ccPhone(r.phone))}</span>${ccArea(r)?' · '+esc(ccArea(r)):''}</p>
+    <p>${cct('charge')}: <b class="m">${money(+r.charge||0)}</b></p>
+    <label class="field"><span class="lbl">${cct('invoice')}</span><span class="money-in"><input id="ccInv" type="text" inputmode="decimal" dir="ltr" placeholder="0"><span>${esc(curLabel())}</span></span></label>
+    <p class="muted" style="margin-top:4px">${cct('invoiceHint')}</p>
+    <div class="modal-actions"><button class="ghost-btn" type="button" id="ccCancel">${cct('cancelReq')}</button><button class="primary" type="button" id="ccGo">${cct('makeQr')}</button></div>`);
+  const inp=$('#ccInv');inp.focus();
+  inp.addEventListener('input',()=>{const v=inp.value.replace(/[^\d]/g,'');inp.value=v?Number(v).toLocaleString('en-US'):''});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')$('#ccGo').click()});
+  $('#ccGo').onclick=async()=>{
+    const v=parseFloat(inp.value.replace(/[^\d.]/g,''));if(!(v>0)){inp.focus();toast(cct('needInvoice'),'err');return}
+    const b=$('#ccGo');b.disabled=true;
+    try{await ccPatch(id,{status:'taken',invoiceAmount:v,takenAt:new Date().toISOString(),takenBook:db.settings.branch||''});
+      Object.assign(r,{status:'taken',invoiceAmount:v});db.cc.seen[id]={at:Date.now()};save();ccRender();ccQr(r)}
+    catch(e){b.disabled=false;toast(cct('failed'),'err')}
+  };
+  $('#ccCancel').onclick=()=>{
+    openModal(`<h2>${cct('cancelQ')}</h2><p class="muted" dir="auto">#${esc(ccCode(r))} · ${esc(r.name||'')}</p>
+      <div class="modal-actions"><button class="ghost-btn" data-close>${T.keep}</button><button class="primary danger" id="ccCancelYes">${cct('cancelReq')}</button></div>`);
+    $('#ccCancelYes').onclick=async()=>{try{await ccPatch(id,{status:'cancelled',cancelledAt:new Date().toISOString()});closeModal();toast(cct('cancelled'));ccPoll()}catch(e){toast(cct('failed'),'err')}};
+  };
+}
+let ccQrLib=null;
+function ccLoadQr(){
+  if(window.qrcode)return Promise.resolve();
+  return ccQrLib||(ccQrLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.onload=ok;s.onerror=()=>{ccQrLib=null;no()};document.head.appendChild(s)}));
+}
+async function ccQr(r){
+  ccOpenId=r.id;
+  const total=(+r.invoiceAmount||0)+(+r.charge||0);
+  openModal(`<div class="cc-qr"><h2 dir="auto">#${esc(ccCode(r))} · ${esc(r.name||'')}</h2>
+    <div id="ccQrBox" class="cc-qrbox" aria-label="QR"></div>
+    <p>${cct('scanNow')}</p>
+    <p class="cc-collect">${cct('collect')}: <b class="m">${money(total)}</b></p>
+    <p class="muted">${cct('invoice')} ${money(+r.invoiceAmount||0)} + ${cct('charge')} ${money(+r.charge||0)}</p>
+    ${db.settings.drivers.length?`<p class="muted" style="margin-top:14px">${cct('manual')}</p><div class="chips">${db.settings.drivers.map(n=>`<button type="button" class="chip" data-ccdrv="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
+    <div class="modal-actions"><button class="ghost-btn" data-close>${cct('close')}</button></div></div>`);
+  $('#modalBody').querySelectorAll('[data-ccdrv]').forEach(b=>b.onclick=async()=>{
+    try{await ccPatch(r.id,{status:'out',driverName:b.dataset.ccdrv,driverUid:'manual',outAt:new Date().toISOString()});
+      ccRecord(Object.assign({},r,{status:'out',driverName:b.dataset.ccdrv}));ccPoll()}catch(e){toast(cct('failed'),'err')}
+  });
+  try{await ccLoadQr();const q=qrcode(0,'M');q.addData(CC_QR_PREFIX+r.id);q.make();
+    const box=$('#ccQrBox');if(box)box.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});
+  }catch(e){const box=$('#ccQrBox');if(box)box.innerHTML=`<p class="cc-err">QR: ${cct('failed')}</p><p class="cc-big" dir="ltr">${esc(CC_QR_PREFIX+r.id)}</p>`}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ccPoll()});
+window.addEventListener('online',ccPoll);
+setTimeout(ccPoll,1200);
+
 })();
 </script>
 </body>

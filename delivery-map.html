@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>خريطة الدليفري</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* Hallmark · fonts: device system font only; manager screen: the map is the content */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, plain list beside the map, as a dispatcher reads it */
+:root{
+  --red:#E31E24;--green:#2E4A1E;--paper:#FFFFFF;--ink:#231B1B;--soft:#6E6060;--line:#EADFD8;--wash:#FAF6F2;
+  --ok:#1E7A3C;--warn:#8A5A00;--grey:#9A9090;--white:#fff;--err:#9B2C1F;--err-wash:#FBEDEA;
+  --font:system-ui,-apple-system,"Segoe UI","Roboto","Noto Sans Arabic",Tahoma,Arial,sans-serif;--r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow-x:clip}
+body{font-family:var(--font);color:var(--ink);background:var(--paper)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100dvh}
+#map{height:100%}
+aside{border-inline-start:1px solid var(--line);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:800px){.layout{grid-template-columns:minmax(0,1fr);grid-template-rows:55dvh auto;height:auto}aside{border:0}}
+h1{margin:0;font-size:20px}
+h2{margin:0 0 6px;font-size:16px}
+.sub{color:var(--soft);font-size:14px}
+.item{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;background:var(--white);width:100%;text-align:start;cursor:pointer}
+.item b{overflow-wrap:anywhere}
+.item small{color:var(--soft);font-size:13px}
+.state{font-size:13px;white-space:nowrap}
+.state.on{color:var(--ok)}.state.old{color:var(--warn)}.state.off{color:var(--grey)}
+.empty{color:var(--soft);font-size:14px}
+.note{background:var(--err-wash);color:var(--err);border-radius:var(--r);padding:10px 12px;font-size:14px}
+.login{max-width:380px;margin:12vh auto;padding:0 16px}
+.login input{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;direction:ltr;text-align:left;margin-top:6px}
+.login label{display:block;margin-top:12px}
+.primary{width:100%;height:50px;margin-top:18px;border:0;border-radius:12px;background:var(--red);color:var(--white);font-weight:700}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;font-size:14px;cursor:pointer;padding:4px}
+.pin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--white);font-weight:800;font-size:13px;border:3px solid var(--white);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.pin.on{background:var(--ok)}.pin.old{background:var(--warn)}.pin.off{background:var(--grey)}
+.dest{width:16px;height:16px;border-radius:4px;background:var(--red);border:2px solid var(--white);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+</style>
+</head>
+<body>
+<div id="loginView" class="login" hidden>
+  <h1>خريطة الدليفري</h1>
+  <p class="sub">للمدير بس. ادخل بحسابك بفلور لينك.</p>
+  <form id="loginForm" novalidate>
+    <label for="em">الإيميل</label><input id="em" type="email" autocomplete="username">
+    <label for="pw">كلمة السر</label><input id="pw" type="password" autocomplete="current-password">
+    <button class="primary" type="submit" id="loginBtn">دخول</button>
+  </form>
+  <div class="note" id="loginErr" role="alert" hidden></div>
+</div>
+<div id="mainView" class="layout" hidden>
+  <div id="map"></div>
+  <aside>
+    <div><h1>الدليفري هلق</h1><div class="sub" id="updated">عم يحمّل…</div></div>
+    <div class="note" id="err" role="alert" hidden></div>
+    <section><h2>الدرايفرية</h2><div id="drivers" style="display:grid;gap:8px"></div></section>
+    <section><h2>طلبيات بالطريق</h2><div id="outs" style="display:grid;gap:8px"></div></section>
+    <section><h2>ناطرين بالدفتر</h2><div id="waits" style="display:grid;gap:8px"></div></section>
+    <div><button type="button" class="link" id="logout">خروج</button></div>
+  </aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+'use strict';
+const FB={projectId:'floor-link',apiKey:'AIzaSyD_lwucPFiMylSs3G0lTYbbn_wcNwwhKg8'};
+const DOCS=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
+const KEY='delivery_map_v1', SHOP=[34.45083,35.81094], REFRESH=10000, FRESH_MIN=3;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>`${Math.round(+n||0).toLocaleString('en-US')} ل.ل.`;
+const COMPANY={shoppies:'شوبيز',omar_abrin:'الحاج عمر',omar_mina:'الحاج عمر الميناء'};
+let auth=null;try{auth=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+let idTok=null,idExp=0,map=null,layer=null,timer=null,fitted=false;
+
+function fromFs(v){if(!v)return null;if('stringValue' in v)return v.stringValue;if('integerValue' in v)return +v.integerValue;if('doubleValue' in v)return v.doubleValue;
+  if('booleanValue' in v)return v.booleanValue;if('nullValue' in v)return null;if('timestampValue' in v)return v.timestampValue;
+  if('arrayValue' in v)return (v.arrayValue.values||[]).map(fromFs);if('mapValue' in v){const o={},f=v.mapValue.fields||{};for(const k in f)o[k]=fromFs(f[k]);return o}return null}
+const docOf=d=>Object.assign(fromFs({mapValue:{fields:d.fields||{}}})||{},{id:decodeURIComponent(d.name.split('/').pop())});
+async function signIn(email,password){
+  const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(/INVALID|NOT_FOUND|PASSWORD/.test((j.error&&j.error.message)||'')?'الإيميل أو كلمة السر غلط.':'ما زبط الدخول. تأكد من النت.');
+  auth={uid:j.localId,email:j.email,refreshToken:j.refreshToken};idTok=j.idToken;idExp=Date.now()+3300e3;localStorage.setItem(KEY,JSON.stringify(auth));
+}
+async function token(){
+  if(idTok&&Date.now()<idExp)return idTok;
+  const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(auth.refreshToken)});
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error('auth');e.auth=true;throw e}
+  if(j.refresh_token){auth.refreshToken=j.refresh_token;localStorage.setItem(KEY,JSON.stringify(auth))}
+  idTok=j.id_token;idExp=Date.now()+3300e3;return idTok;
+}
+async function api(path,body){
+  const t=await token();
+  const r=await fetch(DOCS+path,body?{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify(body)}:{headers:{'Authorization':'Bearer '+t}});
+  if(r.status===401){idTok=null;const e=new Error('auth');e.auth=true;throw e}
+  if(r.status===403){const e=new Error('perm');e.perm=true;throw e}
+  if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
+}
+function ageMin(iso){return iso?(Date.now()-new Date(iso).getTime())/60000:1e9}
+function stateOf(d){if(!d.onShift)return 'off';return ageMin(d.at)<=FRESH_MIN?'on':'old'}
+function ago(iso){const m=Math.round(ageMin(iso));return m<1?'هلق':m<60?`من ${m} دقيقة`:`من ${Math.round(m/60)} ساعة`}
+
+function showLogin(msg){$('#mainView').hidden=true;$('#loginView').hidden=false;const e=$('#loginErr');e.hidden=!msg;e.textContent=msg||''}
+function signOut(msg){clearTimeout(timer);auth=null;idTok=null;localStorage.removeItem(KEY);showLogin(msg)}
+function initMap(){
+  if(map)return;
+  map=L.map('map',{zoomControl:true}).setView(SHOP,14);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}).addTo(map);
+  L.marker(SHOP,{icon:L.divIcon({className:'',html:'<div class="pin on" style="background:var(--red)">S</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map).bindTooltip('شوبيز');
+  layer=L.layerGroup().addTo(map);
+}
+async function refresh(){
+  clearTimeout(timer);if(document.hidden||!auth)return;
+  try{
+    const [locs,reqs]=await Promise.all([
+      api('/driver_locations?pageSize=200').then(j=>(j.documents||[]).map(docOf)),
+      api(':runQuery',{structuredQuery:{from:[{collectionId:'delivery_requests'}],where:{fieldFilter:{field:{fieldPath:'status'},op:'IN',value:{arrayValue:{values:['new','taken','out'].map(s=>({stringValue:s}))}}}}}})
+        .then(r=>(r||[]).filter(x=>x.document).map(x=>docOf(x.document)))]);
+    draw(locs,reqs);$('#err').hidden=true;
+    const t=new Date();$('#updated').textContent=`بيتحدّث لحالو · آخر مرة ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
+  }catch(e){
+    if(e.auth)return signOut('انتهى الدخول. ادخل كمان مرة.');
+    const b=$('#err');b.hidden=false;b.textContent=e.perm?'هيدا الحساب ما عندو صلاحية يشوف الخريطة. لازم يكون حساب مدير.':'ما قدر يجيب المعلومات هلق. رح يرجع يجرّب لحالو.';
+  }
+  timer=setTimeout(refresh,REFRESH);
+}
+function draw(locs,reqs){
+  layer.clearLayers();const pts=[];
+  const outs=reqs.filter(r=>r.status==='out'),waits=reqs.filter(r=>r.status!=='out');
+  const drivers=locs.filter(d=>typeof d.lat==='number').sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  drivers.forEach(d=>{
+    const s=stateOf(d);if(s==='off'&&ageMin(d.at)>12*60)return;
+    const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${s}">${esc((d.name||'?').trim().charAt(0))}</div>`,iconSize:[30,30],iconAnchor:[15,15]})});
+    m.bindTooltip(`${esc(d.name||'')} · ${ago(d.at)}`);m.addTo(layer);if(s!=='off')pts.push([d.lat,d.lng]);d._m=m;
+  });
+  outs.forEach(r=>{if(typeof r.lat!=='number')return;
+    L.marker([r.lat,r.lng],{icon:L.divIcon({className:'',html:'<div class="dest"></div>',iconSize:[16,16],iconAnchor:[8,8]})})
+      .bindTooltip(`#${esc(r.code||r.id)} ${esc(r.name||'')} · مع ${esc(r.driverName||'')}`).addTo(layer);pts.push([r.lat,r.lng])});
+  if(!fitted&&pts.length){map.fitBounds(L.latLngBounds(pts.concat([SHOP])).pad(.2));fitted=true}
+  const shown=drivers.filter(d=>stateOf(d)!=='off'||ageMin(d.at)<12*60);
+  $('#drivers').innerHTML=shown.length?shown.map((d,i)=>{const s=stateOf(d),n=outs.filter(r=>r.driverUid===d.id).length;
+    return `<button type="button" class="item" data-i="${i}"><b>${esc(d.name||'—')}</b><span class="state ${s}">${s==='on'?'شغّال':s==='old'?'وقف يبعت':'الشفت مسكّر'}</span>
+      <small>${esc(COMPANY[d.company]||'')} · ${n?`معو ${n} طلبية`:'ما معو طلبيات'}</small><small>${ago(d.at)}</small></button>`}).join(''):'<div class="empty">ما في درايفرية عالشفت هلق.</div>';
+  $('#drivers').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const d=shown[+b.dataset.i];map.setView([d.lat,d.lng],16);d._m&&d._m.openTooltip()});
+  $('#outs').innerHTML=outs.length?outs.map(r=>`<div class="item"><b>#${esc(r.code||r.id)} ${esc(r.name||'')}</b><span class="state">${esc(r.driverName||'')}</span>
+    <small>${esc(COMPANY[r.company]||'')} · زون ${esc(r.zone??'—')}</small><small>${money((+r.invoiceAmount||0)+(+r.charge||0))}</small></div>`).join(''):'<div class="empty">ما في طلبيات بالطريق.</div>';
+  $('#waits').innerHTML=waits.length?waits.map(r=>`<div class="item"><b>#${esc(r.code||r.id)} ${esc(r.name||'')}</b><span class="state">${r.status==='taken'?'ناطرين الدرايفر':'جديدة'}</span>
+    <small>${esc(COMPANY[r.company]||'')}</small><small>${ago(r.createdAt)}</small></div>`).join(''):'<div class="empty">ما في شي ناطر.</div>';
+}
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#loginBtn');b.disabled=true;
+  try{await signIn($('#em').value.trim(),$('#pw').value);start()}catch(err){showLogin(err.message)}b.disabled=false});
+$('#logout').onclick=()=>signOut('');
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auth)refresh()});
+function start(){$('#loginView').hidden=true;$('#mainView').hidden=false;initMap();setTimeout(()=>map.invalidateSize(),50);refresh()}
+if(auth&&auth.refreshToken)start();else showLogin('');
+})();
+</script>
+</body>
+</html>

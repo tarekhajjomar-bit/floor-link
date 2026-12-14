@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E31E24">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Driver">
+<title>Shoppies Driver</title>
+<style>
+/* Hallmark · fonts: device system font only; one action per screen (scan, then deliver) */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, follows the store colours on purpose so drivers of each store see their own shop */
+:root{
+  --accent:#E31E24;--accent-ink:#8E0E14;--on-accent:#FFF6EE;
+  --paper:#FFF6EE;--card:#FFFFFF;--ink:#231B1B;--soft:#6E6060;--line:#F1D9CF;--wash:#FFEDE3;
+  --ok:#1E7A3C;--ok-wash:#E6F4EA;--warn:#7A5300;--warn-wash:#FFF3D6;--err:#9B2C1F;--err-wash:#FBEDEA;
+  --black:#000;--white:#fff;
+  --font:system-ui,-apple-system,"Segoe UI","Roboto","Noto Sans Arabic","Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif;
+  --r:16px;
+}
+body.omar{--accent:#2E4A1E;--accent-ink:#2E4A1E;--on-accent:#FCFDFA;--paper:#FCFDFA;--line:#DCE5D3;--wash:#F1F6EC}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;min-height:100dvh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+header.bar{background:var(--accent);color:var(--on-accent);padding:calc(14px + env(safe-area-inset-top)) 0 14px}
+header.bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:0}
+header.bar b{font-size:19px}
+header.bar span{font-size:15px;opacity:.9}
+header.bar button{background:none;border:0;color:var(--on-accent);font-size:15px;padding:6px 0}
+main{display:flex;flex-direction:column;gap:12px;padding-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.lbl{font-size:14px;color:var(--soft)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.trk{display:flex;align-items:center;gap:10px;border-radius:var(--r);padding:12px 14px;font-size:15px}
+.trk i{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+.trk.off{background:var(--card);border:1px solid var(--line);color:var(--soft)}
+.trk.on{background:var(--ok-wash);color:var(--ok);font-weight:600}
+.trk.warn{background:var(--warn-wash);color:var(--warn)}
+.primary{min-height:54px;border:0;border-radius:var(--r);background:var(--accent);color:var(--on-accent);font-weight:800;font-size:18px;width:100%;padding:10px 16px}
+.primary:disabled{background:var(--line);color:var(--soft);cursor:default}
+.ghost{color:var(--ink);min-height:48px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);font-weight:600;width:100%;padding:8px 14px}
+.okbtn{min-height:58px;border:0;border-radius:var(--r);background:var(--ok);color:var(--white);font-weight:800;font-size:19px;width:100%}
+.scan{min-height:140px;border:0;border-radius:20px;background:var(--accent);color:var(--on-accent);font-size:22px;font-weight:800;width:100%}
+.scan small{display:block;font-size:15px;font-weight:400;opacity:.9;margin-top:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ord{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.ord .n{font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.ord b{display:block;font-size:17px}
+.ord span{font-size:14px;color:var(--soft)}
+.ord .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.name{font-size:22px;font-weight:700;overflow-wrap:anywhere}
+.big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.big small{font-size:16px;font-weight:600}
+.stat b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.note{border-radius:var(--r);padding:12px 14px;font-size:15px}
+.note.err{background:var(--err-wash);color:var(--err)}
+.note.ok{background:var(--ok-wash);color:var(--ok)}
+.video{position:relative;border-radius:var(--r);overflow:hidden;background:var(--black);aspect-ratio:3/4}
+.video video{width:100%;height:100%;object-fit:cover;display:block}
+.video .frame{position:absolute;inset:18%;border:3px solid var(--white);border-radius:18px}
+input.code{width:100%;height:52px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);direction:ltr;text-align:center;font-size:20px;letter-spacing:0;text-transform:uppercase}
+.login input{width:100%;height:50px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);direction:ltr;text-align:left;margin-top:6px}
+.login label{display:block;margin-top:12px;font-size:15px}
+.login h1{margin:24px 0 4px;font-size:24px}
+.login p{margin:0 0 8px;color:var(--soft)}
+.foot{text-align:center;margin-top:8px}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;font-size:14px;padding:8px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:488px;margin:0 auto;background:var(--ink);color:var(--white);border-radius:14px;padding:12px 16px;text-align:center;z-index:9}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><b id="barTitle">Shoppies Driver</b><span id="barRight"></span></div></header>
+<div class="wrap"><main id="app"></main></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+'use strict';
+const FB={projectId:'floor-link',apiKey:'AIzaSyD_lwucPFiMylSs3G0lTYbbn_wcNwwhKg8'};
+const DOCS=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
+const KEY='shoppies_driver_v1', QR_PREFIX='SHPDLV:';
+const SEND_EVERY_MS=20000, MOVE_M=40, POLL_MS=10000;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const money=n=>`${Math.round(+n||0).toLocaleString('en-US')} ل.ل.`;
+const phoneLocal=p=>{p=String(p||'').replace(/\D/g,'');if(p.startsWith('961'))p=p.slice(3);if(p.length===7)p='0'+p;return p};
+const phoneNice=p=>{const l=phoneLocal(p);return l.length===8?l.replace(/^(\d{2})(\d{3})(\d{3})$/,'$1 $2 $3'):l};
+const areaOf=r=>[r.zone!=null&&r.zone!==''?`زون ${r.zone}`:'',(+r.water||0)>0?`${+r.water} صناديق مي`:''].filter(Boolean).join(' · ');
+const toCollect=r=>(+r.invoiceAmount||0)+(+r.charge||0);
+const codeOf=r=>r.code||r.id;
+
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){st={}}
+const saveSt=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const ui={view:'home',orders:[],delivered:0,lastDelivered:'',current:null,scanned:null,err:'',busy:false};
+let idTok=null,idExp=0;
+
+/* ---------- Firebase REST ---------- */
+function fromFs(v){
+  if(!v)return null;
+  if('stringValue' in v)return v.stringValue;if('integerValue' in v)return +v.integerValue;if('doubleValue' in v)return v.doubleValue;
+  if('booleanValue' in v)return v.booleanValue;if('nullValue' in v)return null;if('timestampValue' in v)return v.timestampValue;
+  if('arrayValue' in v)return (v.arrayValue.values||[]).map(fromFs);
+  if('mapValue' in v){const o={},f=v.mapValue.fields||{};for(const k in f)o[k]=fromFs(f[k]);return o}
+  return null;
+}
+function toFs(v){
+  if(v===null||v===undefined)return{nullValue:null};
+  if(typeof v==='boolean')return{booleanValue:v};
+  if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};
+  if(typeof v==='string')return{stringValue:v};
+  if(Array.isArray(v))return{arrayValue:{values:v.map(toFs)}};
+  const f={};for(const k in v)f[k]=toFs(v[k]);return{mapValue:{fields:f}};
+}
+const docOf=d=>Object.assign(fromFs({mapValue:{fields:d.fields||{}}})||{},{id:decodeURIComponent(d.name.split('/').pop())});
+const AUTH_MSG={INVALID_LOGIN_CREDENTIALS:'الإيميل أو كلمة السر غلط.',INVALID_PASSWORD:'كلمة السر غلط.',EMAIL_NOT_FOUND:'ما في حساب بهيدا الإيميل.',
+  USER_DISABLED:'هيدا الحساب موقّف. احكي المدير.',TOO_MANY_ATTEMPTS_TRY_LATER:'جربت كتير. استنى شوي وجرّب كمان مرة.',INVALID_EMAIL:'الإيميل مش مكتوب صح.'};
+async function signIn(email,password){
+  const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB.apiKey}`,
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const c=((j.error&&j.error.message)||'').split(' ')[0];throw new Error(AUTH_MSG[c]||'ما زبط الدخول. تأكد من النت وجرّب كمان مرة.')}
+  st={uid:j.localId,email:j.email||email,refreshToken:j.refreshToken,onShift:false};
+  idTok=j.idToken;idExp=Date.now()+((+j.expiresIn||3600)-120)*1000;
+}
+async function token(){
+  if(idTok&&Date.now()<idExp)return idTok;
+  const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,
+    {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(st.refreshToken)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error('auth');e.auth=true;throw e}
+  if(j.refresh_token){st.refreshToken=j.refresh_token;saveSt()}
+  idTok=j.id_token;idExp=Date.now()+((+j.expires_in||3600)-120)*1000;
+  return idTok;
+}
+async function api(path,opt){
+  const t=await token();
+  const r=await fetch(DOCS+path,Object.assign({},opt,{headers:{'Content-Type':'application/json','Authorization':'Bearer '+t}}));
+  if(r.status===401){idTok=null;const e=new Error('auth');e.auth=true;throw e}
+  if(r.status===403){const e=new Error('perm');e.perm=true;throw e}
+  if(r.status===404){const e=new Error('notfound');e.notfound=true;throw e}
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.json();
+}
+const patch=(path,fields,mask)=>api(path+(mask?'?'+Object.keys(fields).map(k=>'updateMask.fieldPaths='+encodeURIComponent(k)).join('&'):''),
+  {method:'PATCH',body:JSON.stringify({fields:toFs(fields).mapValue.fields})});
+async function query(filters){
+  const f=filters.map(([p,v])=>({fieldFilter:{field:{fieldPath:p},op:'EQUAL',value:toFs(v)}}));
+  const res=await api(':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'delivery_requests'}],
+    where:f.length>1?{compositeFilter:{op:'AND',filters:f}}:f[0]}})});
+  return (res||[]).filter(x=>x.document).map(x=>docOf(x.document));
+}
+
+/* ---------- account ---------- */
+async function loadMe(){
+  const d=docOf(await api('/users/'+encodeURIComponent(st.uid)));
+  if(d.role!=='driver'||d.disabled){const e=new Error('notdriver');e.notdriver=true;throw e}
+  st.name=d.fullName||st.email;st.company=d.company||'';saveSt();
+  document.body.classList.toggle('omar',/^omar/.test(st.company));
+  $('meta[name=theme-color]').content=/^omar/.test(st.company)?'#2E4A1E':'#E31E24';
+}
+function signOut(msg){
+  stopTracking(false);st={};idTok=null;saveSt();ui.err=msg||'';ui.view='login';render();
+}
+
+/* ---------- orders ---------- */
+let pollTimer=null;
+async function refresh(){
+  clearTimeout(pollTimer);
+  if(!st.refreshToken||document.hidden)return;
+  try{
+    ui.orders=(await query([['driverUid',st.uid],['status','out']])).sort((a,b)=>String(a.outAt).localeCompare(String(b.outAt)));
+    const done=await query([['driverUid',st.uid],['status','delivered']]);
+    const today=new Date();const day=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+    const mine=done.filter(r=>{const t=new Date(r.deliveredAt||0);return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`===day});
+    ui.delivered=mine.length;
+    const last=mine.map(r=>r.deliveredAt).sort().pop();ui.lastDelivered=last?(d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`)(new Date(last)):'';
+    ui.err='';
+  }catch(e){if(e.auth)return signOut('انتهى الدخول. ادخل كمان مرة.');if(e.notdriver)return signOut('هيدا الحساب مش حساب درايفر.');
+    ui.err=navigator.onLine?'ما قدر يجيب الطلبيات هلق. رح يرجع يجرّب لحالو.':'ما في نت.'}
+  if(ui.view==='home')render();
+  pollTimer=setTimeout(refresh,POLL_MS);
+}
+
+/* ---------- tracking ---------- */
+let watchId=null,lastSent=null,lastPos=null,wake=null,trackState='off';
+function dist(a,b){const R=6371e3,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng);
+  const h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+async function sendPos(force){
+  if(!lastPos||!st.onShift)return;
+  const now=Date.now();
+  if(!force&&lastSent&&now-lastSent.at<SEND_EVERY_MS&&dist(lastSent,lastPos)<MOVE_M)return;
+  lastSent={at:now,lat:lastPos.lat,lng:lastPos.lng};
+  try{await patch('/driver_locations/'+encodeURIComponent(st.uid),{lat:lastPos.lat,lng:lastPos.lng,acc:Math.round(lastPos.acc||0),
+    at:new Date().toISOString(),name:st.name||'',company:st.company||'',onShift:true,active:ui.orders.length});trackState='on'}
+  catch(e){trackState='warn'}
+  if(ui.view==='home')renderTrack();
+}
+function startTracking(){
+  if(!('geolocation' in navigator)){trackState='nogps';renderTrack();return}
+  if(watchId===null)watchId=navigator.geolocation.watchPosition(p=>{
+      lastPos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};sendPos(false)},
+    e=>{trackState=e.code===1?'denied':'warn';renderTrack()},{enableHighAccuracy:true,maximumAge:10000,timeout:30000});
+  keepAwake();
+}
+async function stopTracking(sendOff){
+  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}
+  if(wake){try{await wake.release()}catch(e){}wake=null}
+  trackState='off';
+  if(sendOff&&st.uid){try{await patch('/driver_locations/'+encodeURIComponent(st.uid),{onShift:false,at:new Date().toISOString()},true)}catch(e){}}
+}
+async function keepAwake(){
+  if(wake||!('wakeLock' in navigator)||document.hidden)return;
+  try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}catch(e){}
+}
+function trackHtml(){
+  if(!st.onShift)return `<div class="trk off"><i></i>الشفت مسكّر، التتبع مطفى</div>`;
+  const m={on:['on','التتبع شغّال، لوكيشنك عم ينبعت للمحل'],off:['warn','عم يبلّش التتبع…'],warn:['warn','التتبع واقف شوي، عم يرجع يجرّب'],
+    denied:['warn','التلفون مانع اللوكيشن. افتح الإعدادات واسمح بالموقع لهالأبليكيشن'],nogps:['warn','هالتلفون ما بيعطي لوكيشن']}[trackState]||['warn',''];
+  return `<div class="trk ${m[0]}"><i></i>${m[1]}</div>`+(trackState==='on'?`<div class="lbl" style="text-align:center">خلّي الأبليكيشن مفتوح والشاشة ضاوية، وإلا بيوقف التتبع</div>`:'');
+}
+function renderTrack(){const el=$('#trk');if(el)el.innerHTML=trackHtml()}
+
+/* ---------- scanning ---------- */
+let stream=null,scanLoop=null,jsqrP=null;
+function loadJsQR(){
+  if(window.jsQR)return Promise.resolve();
+  return jsqrP||(jsqrP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';s.onload=ok;s.onerror=()=>{jsqrP=null;no()};document.head.appendChild(s)}));
+}
+async function startScan(){
+  ui.view='scan';ui.err='';render();
+  const v=$('#cam');
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    v.srcObject=stream;v.setAttribute('playsinline','');await v.play();
+  }catch(e){ui.err='ما قدرت إفتح الكاميرا. اسمح للكاميرا من إعدادات التلفون، أو اكتب رقم الطلبية تحت.';render();return}
+  let detector=null;
+  if('BarcodeDetector' in window){try{detector=new BarcodeDetector({formats:['qr_code']})}catch(e){}}
+  if(!detector){try{await loadJsQR()}catch(e){}}
+  const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
+  const tick=async()=>{
+    if(ui.view!=='scan'||!stream)return;
+    if(v.readyState>=2){
+      let txt=null;
+      try{
+        if(detector){const r=await detector.detect(v);if(r&&r[0])txt=r[0].rawValue}
+        else if(window.jsQR){const w=640,h=Math.round(640*v.videoHeight/v.videoWidth)||480;c.width=w;c.height=h;ctx.drawImage(v,0,0,w,h);
+          const r=jsQR(ctx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(r)txt=r.data}
+      }catch(e){}
+      if(txt){const id=parseCode(txt);if(id){stopScan();openScanned(id);return}}
+    }
+    scanLoop=setTimeout(tick,180);
+  };
+  tick();
+}
+function stopScan(){clearTimeout(scanLoop);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function parseCode(t){t=String(t||'').trim();if(t.startsWith(QR_PREFIX))t=t.slice(QR_PREFIX.length);t=t.replace(/^#/,'').trim();return /^[A-Za-z0-9_-]{3,40}$/.test(t)?t:null}
+async function openScanned(id){
+  ui.view='confirm';ui.scanned=null;ui.err='';render();
+  try{
+    const r=docOf(await api('/delivery_requests/'+encodeURIComponent(id)));
+    ui.scanned=r;
+  }catch(e){
+    if(e.auth)return signOut('انتهى الدخول. ادخل كمان مرة.');
+    ui.err=(e.perm||e.notfound)?'هالطلبية مش جاهزة إلك. يا إمّا الكاشير لسّا ما طلّع الـ QR، يا إمّا درايفر تاني أخدها، أو الرقم غلط.':'ما قدر يجيب الطلبية. تأكد من النت وجرّب كمان مرة.';
+  }
+  render();
+}
+async function takeIt(){
+  const r=ui.scanned;if(!r||ui.busy)return;ui.busy=true;render();
+  try{
+    await patch('/delivery_requests/'+encodeURIComponent(r.id),{status:'out',driverUid:st.uid,driverName:st.name||'',outAt:new Date().toISOString()},true);
+    toast(`#${codeOf(r)} صارت معك`);
+    if(!st.onShift){st.onShift=true;saveSt()}
+    startTracking();
+    ui.busy=false;ui.view='home';await refresh();sendPos(true);
+  }catch(e){ui.busy=false;ui.err=e.perm?'ما فيك تاخدها: يا إمّا انسجلت على درايفر تاني، يا إمّا الكاشير لغاها.':'ما زبط. جرّب كمان مرة.';render()}
+}
+async function deliver(){
+  const r=ui.current;if(!r||ui.busy)return;ui.busy=true;render();
+  const f={status:'delivered',deliveredAt:new Date().toISOString()};
+  if(lastPos){f.deliveredLat=lastPos.lat;f.deliveredLng=lastPos.lng}
+  try{await patch('/delivery_requests/'+encodeURIComponent(r.id),f,true);toast(`#${codeOf(r)} توصّلت`);ui.busy=false;ui.view='home';ui.current=null;await refresh();sendPos(true)}
+  catch(e){ui.busy=false;ui.err='ما زبط. جرّب كمان مرة.';render()}
+}
+
+/* ---------- screens ---------- */
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600)}
+function render(){
+  const app=$('#app');
+  $('#barTitle').textContent=ui.view==='order'&&ui.current?`#${codeOf(ui.current)}`:(/^omar/.test(st.company||'')?'الحاج عمر · درايفر':'Shoppies Driver');
+  $('#barTitle').dir=ui.view==='order'?'ltr':'auto';
+  $('#barRight').innerHTML=ui.view==='login'?'':(ui.view==='home'?esc(st.name||''):`<button type="button" id="back">رجوع</button>`);
+  const back=$('#back');if(back)back.onclick=()=>{stopScan();ui.view='home';ui.err='';render();refresh()};
+  if(ui.view==='login'){
+    app.innerHTML=`<form class="login" id="loginForm" novalidate><h1>أبليكيشن الدرايفر</h1><p>ادخل بالحساب اللي عطاك ياه المدير.</p>
+      <label for="em">الإيميل</label><input id="em" type="email" autocomplete="username" inputmode="email" value="${esc(st.email||'')}">
+      <label for="pw">كلمة السر</label><input id="pw" type="password" autocomplete="current-password">
+      <button class="primary" style="margin-top:20px" type="submit" id="loginBtn">دخول</button></form>
+      ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}`;
+    $('#loginForm').onsubmit=async e=>{e.preventDefault();const em=$('#em').value.trim(),pw=$('#pw').value;if(!em||!pw){ui.err='اكتب الإيميل وكلمة السر.';render();return}
+      const b=$('#loginBtn');b.disabled=true;b.textContent='عم يدخل…';
+      try{await signIn(em,pw);await loadMe();ui.err='';ui.view='home';render();refresh()}
+      catch(err){if(err.notdriver){st={};idTok=null;saveSt();ui.err='هيدا الحساب مش حساب درايفر. خلّي المدير يعملك حساب "درايفر دليفري" بفلور لينك.'}else ui.err=err.message;render()}};
+    return;
+  }
+  if(ui.view==='home'){
+    app.innerHTML=`<div id="trk">${trackHtml()}</div>
+      <button class="scan" type="button" id="scanBtn">سكان طلبية<small>وجّه الكاميرا عالـ QR على شاشة الكاش دليفري</small></button>
+      ${ui.orders.length?`<div class="lbl">معك هلق (${ui.orders.length})</div>`+ui.orders.map(r=>`<button type="button" class="ord" data-id="${esc(r.id)}">
+        <span class="n" dir="ltr">#${esc(codeOf(r))}</span><span><b>${esc(r.name||'—')}</b><span>${esc(areaOf(r))}</span></span><span class="amt">${esc(money(toCollect(r)))}</span></button>`).join(''):''}
+      <div class="two"><div class="card stat"><span class="lbl">وصّلت اليوم</span><b>${ui.delivered}</b></div><div class="card stat"><span class="lbl">آخر توصيلة</span><b dir="ltr" style="text-align:right">${esc(ui.lastDelivered||'—')}</b></div></div>
+      ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
+      <button class="ghost" type="button" id="shiftBtn">${st.onShift?'خلّصت الشفت (وقّف التتبع)':'بلّشت الشفت (شغّل التتبع)'}</button>
+      <div class="foot"><button type="button" class="link" id="outBtn">خروج من الحساب</button></div>`;
+    $('#scanBtn').onclick=startScan;
+    app.querySelectorAll('.ord').forEach(b=>b.onclick=()=>{ui.current=ui.orders.find(r=>r.id===b.dataset.id);ui.view='order';ui.err='';render()});
+    $('#shiftBtn').onclick=async()=>{
+      if(st.onShift){if(ui.orders.length&&!confirm('بعد في طلبيات معك. أكيد خلّصت؟'))return;st.onShift=false;saveSt();await stopTracking(true)}
+      else{st.onShift=true;saveSt();startTracking()}
+      render()};
+    $('#outBtn').onclick=()=>signOut('');
+    return;
+  }
+  if(ui.view==='scan'){
+    app.innerHTML=`<div class="video"><video id="cam" muted playsinline></video><div class="frame"></div></div>
+      ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:`<div class="lbl" style="text-align:center">وجّه الكاميرا عالـ QR</div>`}
+      <form id="codeForm" class="card"><label class="lbl" for="code">أو اكتب رقم الطلبية</label><input class="code" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" style="margin-top:6px"><button class="ghost" style="margin-top:10px" type="submit">افتح الطلبية</button></form>`;
+    $('#codeForm').onsubmit=e=>{e.preventDefault();const id=parseCode($('#code').value);if(!id){toast('اكتب الرقم متل ما هو على الشاشة');return}stopScan();openScanned(id)};
+    return;
+  }
+  if(ui.view==='confirm'){
+    const r=ui.scanned;
+    if(!r){app.innerHTML=ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div><button class="primary" type="button" id="again">جرّب سكان كمان مرة</button>`:`<div class="card lbl">عم يجيب الطلبية…</div>`;
+      const a=$('#again');if(a)a.onclick=startScan;return}
+    const ready=r.status==='taken';
+    app.innerHTML=`<div class="card"><div class="lbl" dir="ltr" style="text-align:right">#${esc(codeOf(r))}</div><div class="name">${esc(r.name||'—')}</div><div class="lbl">${esc(areaOf(r))}</div></div>
+      <div class="card"><div class="lbl">لازم تقبض من الزبون</div><div class="big">${Math.round(toCollect(r)).toLocaleString('en-US')} <small>ل.ل.</small></div>
+        <div class="lbl">الفاتورة ${esc(money(r.invoiceAmount))} + الشارج ${esc(money(r.charge))}</div></div>
+      ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
+      ${ready?`<button class="primary" type="button" id="takeBtn" ${ui.busy?'disabled':''}>أخدتها، سجّلها عليّ</button>`:`<div class="note err">هالطلبية مش جاهزة إلك.</div>`}`;
+    const tb=$('#takeBtn');if(tb)tb.onclick=takeIt;
+    return;
+  }
+  if(ui.view==='order'){
+    const r=ui.current;if(!r){ui.view='home';return render()}
+    const hasLoc=typeof r.lat==='number'&&typeof r.lng==='number';
+    app.innerHTML=`<div class="card"><div class="name">${esc(r.name||'—')}</div><div class="lbl" dir="ltr" style="text-align:right">${esc(phoneNice(r.phone))}</div><div class="lbl" style="margin-top:4px">${esc(areaOf(r))}</div></div>
+      <div class="card"><div class="lbl">لازم تقبض من الزبون</div><div class="big">${Math.round(toCollect(r)).toLocaleString('en-US')} <small>ل.ل.</small></div>
+        <div class="lbl">الفاتورة ${esc(money(r.invoiceAmount))} + الشارج ${esc(money(r.charge))}</div></div>
+      <div class="two">
+        ${hasLoc?`<a class="ghost" style="display:grid;place-items:center;text-decoration:none" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}" target="_blank" rel="noopener">افتح الطريق</a>`:`<button class="ghost" type="button" disabled>ما في لوكيشن</button>`}
+        ${r.phone?`<a class="ghost" style="display:grid;place-items:center;text-decoration:none" href="tel:${esc(phoneLocal(r.phone))}">اتصل بالزبون</a>`:`<button class="ghost" type="button" disabled>ما في رقم</button>`}
+      </div>
+      ${hasLoc?`<div class="lbl" style="text-align:center">الخريطة بتوقّف التتبع. ارجع عالأبليكيشن بس تعرف الطريق.</div>`:''}
+      ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
+      <button class="okbtn" type="button" id="doneBtn" ${ui.busy?'disabled':''}>توصّلت وقبضت</button>`;
+    $('#doneBtn').onclick=()=>{if(confirm(`أكيد وصّلت #${codeOf(r)} وقبضت ${money(toCollect(r))}؟`))deliver()};
+  }
+}
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){stopScan();return}
+  if(st.refreshToken){refresh();if(st.onShift){startTracking();sendPos(true)}}
+});
+window.addEventListener('online',()=>{if(st.refreshToken)refresh()});
+
+(async function boot(){
+  if(!st.refreshToken){ui.view='login';render();return}
+  document.body.classList.toggle('omar',/^omar/.test(st.company||''));
+  ui.view='home';render();
+  try{await loadMe()}catch(e){if(e.auth)return signOut('انتهى الدخول. ادخل كمان مرة.');if(e.notdriver)return signOut('هيدا الحساب مش حساب درايفر.')}
+  render();refresh();
+  if(st.onShift)startTracking();
+})();
+})();
+</script>
+</body>
+</html>

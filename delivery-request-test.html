@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>تجربة: ابعت طلبية للدفتر</title>
+<style>
+/* Hallmark · fonts: device system font only; test tool, labelled as a test on purpose */
+:root{--red:#E31E24;--paper:#FFF6EE;--card:#fff;--ink:#231B1B;--soft:#6E6060;--line:#F1D9CF;--warn:#FFF3D6;--warn-ink:#7A5300;--ok:#E6F4EA;--ok-ink:#1E7A3C;--err:#FBEDEA;--err-ink:#9B2C1F;--white:#fff;
+  --font:system-ui,-apple-system,"Segoe UI","Roboto","Noto Sans Arabic",Tahoma,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--paper);color:var(--ink);font-family:var(--font)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0}
+.banner{background:var(--warn);color:var(--warn-ink);border-radius:12px;padding:10px 12px;font-size:14px}
+label{display:block;margin-top:12px;font-size:15px}
+input,select{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);margin-top:6px}
+.ltr{direction:ltr;text-align:left}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.total{margin-top:14px;font-size:20px;font-weight:800}
+.primary{width:100%;height:52px;margin-top:16px;border:0;border-radius:12px;background:var(--red);color:var(--white);font-weight:800;font-size:17px}
+.note{border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px}
+.note.ok{background:var(--ok);color:var(--ok-ink)}.note.err{background:var(--err);color:var(--err-ink)}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;font-size:14px;padding:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ابعت طلبية للدفتر (تجربة)</h1>
+  <div class="banner">صفحة تجربة، لحد ما يجهز زر "ابعت للدفتر" بأبليكيشن Shoppies. بتعمل نفس الشي بالزبط.</div>
+  <form id="loginForm" novalidate hidden>
+    <label>الإيميل (حساب الدليفري أو المدير)<input id="em" type="email" class="ltr" autocomplete="username"></label>
+    <label>كلمة السر<input id="pw" type="password" class="ltr" autocomplete="current-password"></label>
+    <button class="primary" type="submit">دخول</button>
+  </form>
+  <form id="reqForm" novalidate hidden>
+    <label>المحل<select id="company"><option value="shoppies">شوبيز</option><option value="omar_abrin">الحاج عمر</option><option value="omar_mina">الحاج عمر الميناء</option></select></label>
+    <label>اسم الزبون<input id="name" autocomplete="off"></label>
+    <label>رقم التلفون<input id="phone" class="ltr" inputmode="tel" placeholder="03 123 456" autocomplete="off"></label>
+    <label>لينك اللوكيشن من الواتساب، أو lat,lng<input id="loc" class="ltr" placeholder="https://maps.google.com/?q=34.45,35.81" autocomplete="off"></label>
+    <div class="two"><label>الزون<input id="zone" inputmode="numeric" value="1"></label><label>سعر الزون<input id="zprice" class="ltr" inputmode="numeric" value="140,000"></label></div>
+    <label>صناديق المي<input id="water" inputmode="numeric" value="0"></label>
+    <div class="total" id="total"></div>
+    <button class="primary" type="submit" id="send">ابعت للدفتر</button>
+    <div id="msg"></div>
+    <button type="button" class="link" id="logout">خروج</button>
+  </form>
+</div>
+<script>
+(function(){
+'use strict';
+const FB={projectId:'floor-link',apiKey:'AIzaSyD_lwucPFiMylSs3G0lTYbbn_wcNwwhKg8'};
+const DOCS=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
+const KEY='delivery_req_test_v1';
+const $=s=>document.querySelector(s);
+const num=s=>+String(s||'').replace(/[^\d]/g,'')||0;
+let auth=null;try{auth=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+let idTok=null,idExp=0;
+function toFs(v){if(v===null||v===undefined)return{nullValue:null};if(typeof v==='boolean')return{booleanValue:v};
+  if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};if(typeof v==='string')return{stringValue:v};
+  const f={};for(const k in v)f[k]=toFs(v[k]);return{mapValue:{fields:f}}}
+async function token(){
+  if(idTok&&Date.now()<idExp)return idTok;
+  const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(auth.refreshToken)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error('auth');idTok=j.id_token;idExp=Date.now()+3300e3;return idTok}
+// The water rule: the first 4 boxes are in the zone price; every 4 more (or fewer) add 50,000.
+const waterExtra=w=>w>4?Math.ceil((w-4)/4)*50000:0;
+function calc(){const z=num($('#zprice').value),w=num($('#water').value);$('#total').textContent=`الشارج: ${(z+waterExtra(w)).toLocaleString('en-US')} ل.ل.`;return{z,w}}
+function parseLoc(t){t=String(t||'');const m=t.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);return m?{lat:+m[1],lng:+m[2]}:null}
+function phone961(p){p=String(p||'').replace(/\D/g,'');if(p.startsWith('961'))return p;if(p.startsWith('0'))p=p.slice(1);return p?'961'+p:''}
+function code(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint8Array(5));r.forEach(x=>s+=a[x%a.length]);return s}
+function show(){ $('#loginForm').hidden=!!auth; $('#reqForm').hidden=!auth; calc() }
+['zprice','water'].forEach(id=>$('#'+id).addEventListener('input',calc));
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();
+  const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('#em').value.trim(),password:$('#pw').value,returnSecureToken:true})});
+  const j=await r.json().catch(()=>({}));if(!r.ok){alert('الإيميل أو كلمة السر غلط');return}
+  auth={uid:j.localId,refreshToken:j.refreshToken};idTok=j.idToken;idExp=Date.now()+3300e3;localStorage.setItem(KEY,JSON.stringify(auth));show()});
+$('#logout').onclick=()=>{auth=null;localStorage.removeItem(KEY);show()};
+$('#reqForm').addEventListener('submit',async e=>{e.preventDefault();
+  const {z,w}=calc(),loc=parseLoc($('#loc').value),name=$('#name').value.trim(),ph=phone961($('#phone').value),msg=$('#msg');
+  if(!name||!ph){msg.innerHTML='<div class="note err">اكتب الاسم والرقم.</div>';return}
+  const id=code(),doc={code:id,company:$('#company').value,status:'new',name,phone:ph,saved:false,
+    zone:num($('#zone').value),zonePrice:z,water:w,waterExtra:waterExtra(w),charge:z+waterExtra(w),currency:'LBP',
+    createdAt:new Date().toISOString(),createdBy:auth.uid,source:'test-page',driverUid:''};
+  if(loc){doc.lat=loc.lat;doc.lng=loc.lng}
+  try{const t=await token();
+    const r=await fetch(`${DOCS}/delivery_requests/${id}?currentDocument.exists=false`,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({fields:toFs(doc).mapValue.fields})});
+    if(r.status===403){msg.innerHTML='<div class="note err">هيدا الحساب ما بيقدر يبعت طلبيات. لازم حساب الدليفري أو المدير.</div>';return}
+    if(!r.ok)throw new Error(r.status);
+    msg.innerHTML=`<div class="note ok">انبعتت: #${id}. لازم تطلع بالدفتر خلال ثواني.</div>`;$('#name').value='';$('#phone').value='';$('#loc').value='';
+  }catch(err){msg.innerHTML='<div class="note err">ما زبط. تأكد من النت وجرّب كمان مرة.</div>'}});
+show();
+})();
+</script>
+</body>
+</html>
