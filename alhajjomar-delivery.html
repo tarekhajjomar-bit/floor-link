@@ -526,7 +526,7 @@ ar:{
   unsent:n=>`${n} شفت مسلّم لسّا ما انبعت.`,allSent:'كل الشفتات المسلّمة انبعتت.',
   fbAccount:'حساب الدليفري بفلور لينك',fbAccountText:'الإيميل وكلمة السر تبع حساب "دفتر الدليفري" يلي عملتو بفلور لينك. كلمة السر ما بتنحفظ عالكمبيوتر.',
   fbEmail:'الإيميل',fbPass:'كلمة السر',fbConnect:'اربط',fbConnected:e=>`مربوط بـ ${e}`,fbDisconnect:'فك الربط',
-  fbConnectedToast:'انربط مع فلور لينك',fbBadLogin:'الإيميل أو كلمة السر غلط، أو الحساب موقّف',fbNoNet:'ما في إنترنت هلّق. جرّب لمّا يرجع النت.',
+  fbConnectedToast:'انربط مع فلور لينك',fbLost:'انقطع الربط مع فلور لينك (تغيّرت كلمة السر). الطلبيات محفوظة هون، وبتنبعت كلها لحالها بس ترجع تربط: لوحة المدير ← الإعدادات ← اربط بكلمة السر الجديدة.',fbBadLogin:'الإيميل أو كلمة السر غلط، أو الحساب موقّف',fbNoNet:'ما في إنترنت هلّق. جرّب لمّا يرجع النت.',
   fbPerm:'فلور لينك لسّا ما عطى هالحساب صلاحية الدليفري. بتاخد دقايق بعد ما تعمل الحساب، وبعدين بيبعت لحالو.',fbLastErr:e=>`آخر محاولة فشلت: ${e}`,lbp:'\u2067ل.ل.\u2069',
   days:['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],
   daysShort:['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'],
@@ -600,7 +600,7 @@ en:{
   unsent:n=>`${n} handed-over ${n===1?'shift has':'shifts have'} not been sent yet.`,allSent:'All handed-over shifts have been sent.',
   fbAccount:'Floor Link delivery account',fbAccountText:'Email and password of the "Delivery book" account you created in Floor Link. The password is not stored on this computer.',
   fbEmail:'Email',fbPass:'Password',fbConnect:'Connect',fbConnected:e=>`Connected as ${e}`,fbDisconnect:'Disconnect',
-  fbConnectedToast:'Connected to Floor Link',fbBadLogin:'Wrong email or password, or the account is disabled',fbNoNet:'No internet right now. Try again when it is back.',
+  fbConnectedToast:'Connected to Floor Link',fbLost:'The link to Floor Link was cut (password changed). Orders are kept here and all go out once you reconnect: Admin › Settings › Connect with the new password.',fbBadLogin:'Wrong email or password, or the account is disabled',fbNoNet:'No internet right now. Try again when it is back.',
   fbPerm:'Floor Link has not given this account delivery access yet. It takes a few minutes after creating the account, then sending resumes on its own.',fbLastErr:e=>`Last attempt failed: ${e}`,lbp:'LBP',
   days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
   daysShort:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
@@ -773,13 +773,24 @@ async function fbSignIn(email,password){
   idTok=j.idToken;idTokExp=Date.now()+((+j.expiresIn||3600)-120)*1000;
   save();
 }
+function showLost(){
+  const a=db.settings.fbAuth,el=document.getElementById('lostBanner');
+  if(!(a&&a.lost&&!a.refreshToken)){if(el)el.remove();return}
+  if(el)return;
+  const d=document.createElement('div');d.id='lostBanner';d.className='banner err';
+  d.innerHTML=`<span>${esc(T.fbLost)}</span>`;
+  $('#globalBanner').prepend(d);
+}
 async function getIdToken(){
   if(idTok&&Date.now()<idTokExp)return idTok;
   const a=db.settings.fbAuth;
   const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,
     {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refreshToken)});
   const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+  if(!r.ok){const m=(j.error&&j.error.message)||('HTTP '+r.status);
+    // The sign-in was cancelled on Floor Link's side (password changed, account stopped): stop retrying and tell the staff.
+    if(/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_DISABLED|USER_NOT_FOUND|INVALID_GRANT_TYPE|MISSING_REFRESH_TOKEN/.test(m)){a.lost=true;a.refreshToken=null;idTok=null;save();showLost()}
+    throw new Error(m)}
   if(j.refresh_token&&j.refresh_token!==a.refreshToken){a.refreshToken=j.refresh_token}
   if(j.user_id)a.uid=j.user_id;
   idTok=j.id_token;idTokExp=Date.now()+((+j.expires_in||3600)-120)*1000;
@@ -867,6 +878,7 @@ function applyLang(){
   $('#dow').innerHTML=T.dowOrder.map(i=>`<span>${T.days[i]}</span>`).join('');
   const[a,b]=arrows();$('#prevDay').textContent=a;$('#nextDay').textContent=b;$('#hPrev').textContent=a;$('#hNext').textContent=b;
   if(!storageOK)$('#globalBanner').innerHTML=`<div class="banner err"><span>${T.storageBlocked}</span></div>`;
+  showLost();
   if(!ui.editId){$('#formTitle').textContent=T.newOrder;$('#submitBtn').textContent=T.addOrder}
   else{$('#formTitle').textContent=T.editOrder;$('#submitBtn').textContent=T.saveEdit}
   tick(true);
@@ -1210,7 +1222,7 @@ function renderSettings(){
       ${(()=>{const e=Object.values(db.handed).map(h=>h.err).filter(Boolean)[0];return e?`<p style="margin:8px 0 0;color:var(--err-ink)">${e==='perm'?T.fbPerm:esc(T.fbLastErr(e))}</p>`:''})()}
       <h3 style="margin-top:18px">${T.fbAccount}</h3>
       ${st.fbAuth&&st.fbAuth.refreshToken?`<p style="margin:6px 0 10px">${esc(T.fbConnected(st.fbAuth.email))}</p><button class="ghost-btn" type="button" id="fbOut">${T.fbDisconnect}</button>`:
-      `<p>${T.fbAccountText}</p><form id="fbForm" class="btn-col"><input id="fbEmail" type="email" placeholder="${T.fbEmail}" autocomplete="off" dir="ltr"><input id="fbPass" type="password" placeholder="${T.fbPass}" autocomplete="new-password" dir="ltr"><button class="primary" type="submit">${T.fbConnect}</button></form>`}
+      `<p>${T.fbAccountText}</p><form id="fbForm" class="btn-col"><input id="fbEmail" type="email" placeholder="${T.fbEmail}" autocomplete="off" dir="ltr" value="${esc((st.fbAuth&&st.fbAuth.email)||'')}"><input id="fbPass" type="password" placeholder="${T.fbPass}" autocomplete="new-password" dir="ltr"><button class="primary" type="submit">${T.fbConnect}</button></form>`}
     </div>
     <div class="card"><h3>${T.setDrivers}</h3><p>${T.setDriversText}</p>
       <div class="taglist">${st.drivers.map((d,i)=>`<span class="tag">${esc(d)}<button type="button" data-rmd="${i}" aria-label="${esc(T.remove(d))}">×</button></span>`).join('')||`<span class="muted">${T.noDriversYet}</span>`}</div>
@@ -1238,7 +1250,7 @@ function renderSettings(){
   if(fbF)fbF.addEventListener('submit',async e=>{e.preventDefault();
     const em=$('#fbEmail').value.trim(),pw=$('#fbPass').value;if(!em||!pw)return;
     if(!navigator.onLine){toast(T.fbNoNet,'err');return}
-    try{await fbSignIn(em,pw);toast(T.fbConnectedToast);Object.values(db.handed).forEach(h=>{if(h.err)delete h.err});save();renderSettings()}
+    try{await fbSignIn(em,pw);toast(T.fbConnectedToast);Object.values(db.handed).forEach(h=>{if(h.err)delete h.err});Object.values(db.live||{}).forEach(h=>{if(h.err)delete h.err});save();showLost();renderSettings();setTimeout(syncPending,300)}
     catch(err){toast(/fetch|network/i.test(String(err))?T.fbNoNet:T.fbBadLogin,'err')}});
   const fbO=$('#fbOut');if(fbO)fbO.addEventListener('click',()=>{delete st.fbAuth;idTok=null;save();renderSettings()});
   $('#addDriver').addEventListener('submit',e=>{e.preventDefault();const v=$('#newDriver').value.trim();if(!v)return;if(st.drivers.includes(v)){toast(T.exists,'err');return}st.drivers.push(v);save();renderSettings();$('#newDriver').focus();toast(T.addedName(v))});
