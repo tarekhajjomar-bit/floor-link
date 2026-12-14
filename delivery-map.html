@@ -76,7 +76,7 @@ const KEY='delivery_map_v1', SHOP=[34.45083,35.81094], REFRESH=10000, FRESH_MIN=
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>`${Math.round(+n||0).toLocaleString('en-US')} ل.ل.`;
-const COMPANY={shoppies:'شوبيز',omar_abrin:'الحاج عمر',omar_mina:'الحاج عمر الميناء'};
+const COMPANY={shoppies:'شوبيز',omar_abrin:'الحاج عمر عبرين',omar_mina:'الحاج عمر الميناء'};
 let auth=null;try{auth=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 let idTok=null,idExp=0,map=null,layer=null,timer=null,fitted=false;
 
