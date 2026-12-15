@@ -305,7 +305,8 @@ function renderList(keepFocus){
         <span class="meta">${i+1}</span></div>
       ${sel===z.id&&palOpen===z.id?`<div class="palette">${COLORS.map(c=>`<button type="button" style="background:${c}" data-color="${c}" data-for="${z.id}" aria-label="لون"></button>`).join('')}</div>`:''}
       <div class="two"><div><label>السعر (ل.ل.)</label><input inputmode="numeric" dir="ltr" value="${z.price?fmt(z.price):''}" placeholder="140,000" data-price="${z.id}"></div>
-        <div><label>ملاحظة</label><input type="text" value="${esc(z.notes||'')}" placeholder="مثلاً: ما في طلوع بعد 10" data-notes="${z.id}"></div></div>
+        <div><label>للدرايفر (ل.ل.)</label><input inputmode="numeric" dir="ltr" value="${z.driverPay!=null?fmt(z.driverPay):''}" placeholder="${z.price?fmt(z.price):'كل الشارج'}" data-pay="${z.id}"></div></div>
+      <div style="margin-top:8px"><label>ملاحظة</label><input type="text" value="${esc(z.notes||'')}" placeholder="مثلاً: ما في طلوع بعد 10" data-notes="${z.id}"></div>
       <div class="acts">
         <button type="button" data-zoom="${z.id}">ورجيني ياه</button>
         <button type="button" data-up="${z.id}" ${i===0?'disabled':''}>لفوق</button>
@@ -333,10 +334,11 @@ $('#zones').addEventListener('click',e=>{
 });
 $('#zones').addEventListener('input',e=>{
   const t=e.target,zs=B().zones;
-  const id=t.dataset.name||t.dataset.price||t.dataset.notes;if(!id)return;const z=zs.find(x=>x.id===id);if(!z)return;
+  const id=t.dataset.name||t.dataset.price||t.dataset.notes||t.dataset.pay;if(!id)return;const z=zs.find(x=>x.id===id);if(!z)return;
   if(t.dataset.name)z.name=t.value;
   if(t.dataset.notes)z.notes=t.value;
   if(t.dataset.price){const v=num(t.value);z.price=v;t.value=v?fmt(v):''}
+  if(t.dataset.pay){const raw=String(t.value).replace(/[^\d]/g,'');if(raw===''){delete z.driverPay;t.value=''}else{z.driverPay=+raw;t.value=fmt(+raw)}}
   persist();drawAll();
 });
 $('#zones').addEventListener('focusin',e=>{if(e.target.matches('input'))snapshot()});

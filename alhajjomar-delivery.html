@@ -387,7 +387,9 @@ tfoot td{font-weight:700;border-bottom:0}
 .cc-qr .chips{justify-content:center}
 .cc-chg{display:block;font-weight:700;color:var(--cc-err);font-size:15px}
 .cc-zones{display:grid;gap:8px}
-.cc-zrow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,190px);gap:10px;align-items:center}
+.cc-zrow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,170px) minmax(0,170px);gap:10px;align-items:end}
+.cc-zin small{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+@media (max-width:700px){.cc-zrow{grid-template-columns:auto minmax(0,1fr)}.cc-zin{grid-column:1/-1}}
 .cc-zsw{width:18px;height:18px;border-radius:5px;border:1px solid var(--cc-border)}
 .cc-zname{font-weight:600;overflow-wrap:anywhere}
 </style>
@@ -787,10 +789,10 @@ function toFs(v){
 }
 function shiftPayload(date,shift){
   const os=dayOrders(date).filter(o=>o.shift===shift),by={};
-  os.forEach(o=>{const d=by[o.driver]||(by[o.driver]={driver:o.driver,count:0,total:0});d.count++;d.total+=+o.charge||0});
+  os.forEach(o=>{const d=by[o.driver]||(by[o.driver]={driver:o.driver,count:0,total:0,pay:0});d.count++;d.total+=+o.charge||0;d.pay+=ccPay(o)});
   return{branchId:db.settings.branchId,branch:db.settings.branch||'',date,month:date.slice(0,7),shift:sc(shift),
     staff:db.staff[hkey(date,shift)]||'',currency:db.settings.currency,count:os.length,total:sum(os),
-    drivers:Object.values(by),orders:os.map(o=>({time:o.time,driver:o.driver,customer:o.customer,area:o.area||'',charge:+o.charge||0,invoice:+o.invoice||0,req:o.reqId||''})),
+    drivers:Object.values(by),orders:os.map(o=>({time:o.time,driver:o.driver,customer:o.customer,area:o.area||'',charge:+o.charge||0,driverPay:ccPay(o),invoice:+o.invoice||0,req:o.reqId||''})),
     status:db.handed[hkey(date,shift)]?'handed':'open',
     handedAt:db.handed[hkey(date,shift)]?new Date(db.handed[hkey(date,shift)].at).toISOString():null,sentAt:new Date().toISOString()};
 }
@@ -996,11 +998,11 @@ function renderSummary(){
   let h=`<div class="sum-head"><h2>${T.shiftsCalc}</h2><div class="day-total"><span>${T.dayTotal}</span><b id="dayTotal" class="m"></b><small>${T.orders(os.length)}</small></div></div>`;
   SHIFTS.forEach(s=>{
     const so=os.filter(o=>o.shift===s),staff=db.staff[`${ui.date}|${s}`];
-    const by={};so.forEach(o=>{(by[o.driver]=by[o.driver]||{c:0,t:0,i:0});by[o.driver].c++;by[o.driver].t+=+o.charge||0;by[o.driver].i+=+o.invoice||0});
+    const by={};so.forEach(o=>{(by[o.driver]=by[o.driver]||{c:0,t:0,i:0,p:0});by[o.driver].c++;by[o.driver].t+=+o.charge||0;by[o.driver].i+=+o.invoice||0;by[o.driver].p+=ccPay(o)});
     const rows=Object.entries(by).sort((a,b)=>b[1].t-a[1].t);
     h+=`<div class="shift-block ${sc(s)} ${s===ui.shift?'cur':''}">
       <div class="sb-head"><span class="sb-name">${T.shiftTitle[s]}</span>${staff?`<span class="sb-staff">${esc(T.staffIs(staff))}</span>`:''}<b class="sb-total m" id="st-${sc(s)}"></b></div>
-      ${rows.length?rows.map(([n,v])=>`<div class="drow"><span class="drv">${esc(n)}</span><span class="c">${T.orders(v.c)}${v.i?` · ${cct('invShort')} ${moneyH(v.i)}`:''}</span><b>${moneyH(v.t)}</b></div>`).join(''):`<div class="sb-empty">${T.noShiftOrders}</div>`}
+      ${rows.length?rows.map(([n,v])=>`<div class="drow"><span class="drv">${esc(n)}</span><span class="c">${T.orders(v.c)}${v.p!==v.t?` · ${ccZT('pay')} ${moneyH(v.p)}`:''}${v.i?` · ${cct('invShort')} ${moneyH(v.i)}`:''}</span><b>${moneyH(v.t)}</b></div>`).join(''):`<div class="sb-empty">${T.noShiftOrders}</div>`}
       ${shiftFoot(s,rows.length>0)}
     </div>`;
   });
@@ -1056,13 +1058,13 @@ $('#entryForm').addEventListener('submit',e=>{
   if(raw===''||!(charge>=0)){$('#fCharge').focus();toast(T.needCharge,'err');return}
   if(ui.editId){
     const o=db.orders.find(x=>x.id===ui.editId);
-    if(o){Object.assign(o,{driver:ui.driver,customer,area,charge:o.reqId?o.charge:charge});ui.flash=o.id;touch(o.date,o.shift)}
+    if(o){Object.assign(o,{driver:ui.driver,customer,area,charge:o.reqId?o.charge:charge});if(!o.reqId)o.driverPay=ccPayFor(o.charge,null);ui.flash=o.id;touch(o.date,o.shift)}
     save();resetForm();toast(T.edited);
   }else{
     const p=unhandedBefore(ui.date,ui.shift)[0];
     if(p){toast(T.blockedToast,'err');handOver(p.shift,p.date);return}
     const n=new Date(),id=uid();
-    db.orders.push({id,date:ui.date,shift:ui.shift,time:`${pad(n.getHours())}:${pad(n.getMinutes())}`,driver:ui.driver,customer,area,charge,ts:Date.now()});
+    db.orders.push({id,date:ui.date,shift:ui.shift,time:`${pad(n.getHours())}:${pad(n.getMinutes())}`,driver:ui.driver,customer,area,charge,driverPay:ccPayFor(charge,null),ts:Date.now()});
     ui.flash=id;touch(ui.date,ui.shift);
     if(save()){toast(T.added(customer,ui.driver));runCart()}
     resetForm();
@@ -1089,12 +1091,12 @@ document.addEventListener('keydown',e=>{
 
 function showReport(s){
   const os=dayOrders(ui.date).filter(o=>o.shift===s),staff=db.staff[`${ui.date}|${s}`]||'';
-  const by={};os.forEach(o=>{(by[o.driver]=by[o.driver]||{c:0,t:0});by[o.driver].c++;by[o.driver].t+=+o.charge||0});
-  const rows=Object.entries(by).sort((a,b)=>b[1].t-a[1].t);
+  const by={};os.forEach(o=>{(by[o.driver]=by[o.driver]||{c:0,t:0,p:0});by[o.driver].c++;by[o.driver].t+=+o.charge||0;by[o.driver].p+=ccPay(o)});
+  const rows=Object.entries(by).sort((a,b)=>b[1].t-a[1].t),payT=os.reduce((a,o)=>a+ccPay(o),0);
   const body=`<h2>${T.reportTitle(SN(s))}</h2><p class="muted" style="margin:0">${esc(dayLong(ui.date))}${staff?`، ${esc(T.staffIs(staff))}`.replace('،',T.dir==='rtl'?'،':','):''}</p>
-    <table class="rep-table"><thead><tr><th>${T.driver}</th><th>${T.ordersCount}</th><th>${T.amount}</th></tr></thead>
-    <tbody>${rows.map(([n,v])=>`<tr><td><b>${esc(n)}</b></td><td>${v.c}</td><td>${moneyH(v.t)}</td></tr>`).join('')}</tbody>
-    <tfoot><tr><td>${T.total}</td><td>${os.length}</td><td>${moneyH(sum(os))}</td></tr></tfoot></table>`;
+    <table class="rep-table"><thead><tr><th>${T.driver}</th><th>${T.ordersCount}</th><th>${T.amount}</th><th>${ccZT('pay')}</th></tr></thead>
+    <tbody>${rows.map(([n,v])=>`<tr><td><b>${esc(n)}</b></td><td>${v.c}</td><td>${moneyH(v.t)}</td><td><b>${moneyH(v.p)}</b></td></tr>`).join('')}</tbody>
+    <tfoot><tr><td>${T.total}</td><td>${os.length}</td><td>${moneyH(sum(os))}</td><td>${moneyH(payT)}</td></tr></tfoot></table>`;
   openModal(body+`<div class="modal-actions"><button class="ghost-btn" data-close>${T.close}</button><button class="primary" id="printRep">${T.print}</button></div>`);
   $('#printRep').onclick=()=>{$('#printArea').innerHTML=logoSVG()+body;$('#printArea').dir=T.dir;window.print()};
 }
@@ -1442,7 +1444,7 @@ function ccRecord(r){
   if(driver!=='—'&&!db.settings.drivers.includes(driver))db.settings.drivers.push(driver);
   db.orders.push({id,date:w.date,shift:w.shift,time:`${pad(n.getHours())}:${pad(n.getMinutes())}`,driver,
     customer:[r.name,ccPhone(r.phone)].filter(Boolean).join(' · '),area:[ccArea(r),ccChange(r)].filter(Boolean).join(' · '),charge:+r.charge||0,
-    invoice:+r.invoiceAmount||0,reqId:r.id,reqCode:ccCode(r),ts:Date.now()});
+    invoice:+r.invoiceAmount||0,reqId:r.id,reqCode:ccCode(r),zoneId:r.zoneId||'',driverPay:ccPayFor(+r.charge||0,r.zoneId),ts:Date.now()});
   touch(w.date,w.shift);s.done=true;s.at=Date.now();ui.flash=id;save();
   if(ccOpenId===r.id)closeModal();
   if(ui.tab==='shift')renderShift();
@@ -1554,8 +1556,10 @@ const CC_ZONE_PAGE='https://tarekhajjomar-bit.github.io/floor-link/zone-editor.h
 let ccZones=null,ccZonesErr='',ccMgr=null;
 const ccZT=k=>({
   title:['الزونات والأسعار','Zones and prices'],
-  text:['هيدي الأسعار يلي بيحسب فيها تلفون الكول سنتر. غيّر السعر واحفظ.','The call-center phone prices from these. Change a price and save.'],
+  text:['الشارج هو يلي بيحسبو تلفون الكول سنتر عالزبون. غيّر واحفظ.','The charge is what the call-center phone asks the customer. Change and save.'],
   draw:['ارسم أو غيّر شكل الزونات','Draw or reshape the zones'],
+  price:['الشارج','Charge'],pay:['للدرايفر','To driver'],
+  payHint:['"للدرايفر" هو يلي بيطلع للدرايفر من الشارج. إذا تركتو فاضي، بياخد الشارج كلو.','"To driver" is the driver\'s part of the charge. Left empty, he gets the whole charge.'],
   none:['لسّا ما في زونات مرسومة لهالمحل.','No zones drawn for this store yet.'],
   off:['مطفى','Off'],
   save:['احفظ الأسعار','Save prices'],
@@ -1582,10 +1586,12 @@ function ccZonesRender(){
     ${ccZonesErr?`<p class="cc-err">${esc(ccZonesErr)}</p>`:!ccZones?`<p class="muted">${ccZT('loading')}</p>`:!zs.length?`<p class="muted">${ccZT('none')}</p>`:
       `<div class="cc-zones">${zs.map(z=>`<label class="cc-zrow"><span class="cc-zsw" style="background:${esc(z.color||'#999')}"></span>
         <span class="cc-zname">${esc(z.name||'')}${z.visible===false?` <small class="muted">(${ccZT('off')})</small>`:''}</span>
-        <span class="money-in"><input type="text" inputmode="numeric" dir="ltr" data-zid="${esc(z.id)}" value="${(+z.price||0).toLocaleString('en-US')}"><span>${esc(curLabel())}</span></span></label>`).join('')}</div>
+        <span class="cc-zin"><small>${ccZT('price')}</small><span class="money-in"><input type="text" inputmode="numeric" dir="ltr" data-zid="${esc(z.id)}" value="${(+z.price||0).toLocaleString('en-US')}"><span>${esc(curLabel())}</span></span></span>
+        <span class="cc-zin"><small>${ccZT('pay')}</small><span class="money-in"><input type="text" inputmode="numeric" dir="ltr" data-zpay="${esc(z.id)}" value="${z.driverPay!=null&&z.driverPay!==''?(+z.driverPay).toLocaleString('en-US'):''}" placeholder="${(+z.price||0).toLocaleString('en-US')}"><span>${esc(curLabel())}</span></span></span></label>`).join('')}</div>
+      <p class="muted" style="margin:8px 0 0">${ccZT('payHint')}</p>
       <button class="primary" type="button" id="ccZSave" style="margin-top:12px">${ccZT('save')}</button>`}
     <p style="margin:12px 0 0"><a href="${CC_ZONE_PAGE}" target="_blank" rel="noopener">${ccZT('draw')}</a></p>`;
-  box.querySelectorAll('[data-zid]').forEach(i=>i.addEventListener('input',()=>{const v=i.value.replace(/[^\d]/g,'');i.value=v?Number(v).toLocaleString('en-US'):''}));
+  box.querySelectorAll('[data-zid],[data-zpay]').forEach(i=>i.addEventListener('input',()=>{const v=i.value.replace(/[^\d]/g,'');i.value=v?Number(v).toLocaleString('en-US'):''}));
   const sv=$('#ccZSave');if(sv)sv.onclick=()=>ccZonesSave();
 }
 async function ccMgrToken(){
@@ -1606,7 +1612,8 @@ async function ccMgrToken(){
   });
 }
 async function ccZonesSave(){
-  const prices={};document.querySelectorAll('#ccZonesCard [data-zid]').forEach(i=>prices[i.dataset.zid]=+i.value.replace(/[^\d]/g,'')||0);
+  const prices={},pays={};document.querySelectorAll('#ccZonesCard [data-zid]').forEach(i=>prices[i.dataset.zid]=+i.value.replace(/[^\d]/g,'')||0);
+  document.querySelectorAll('#ccZonesCard [data-zpay]').forEach(i=>{const v=i.value.replace(/[^\d]/g,'');pays[i.dataset.zpay]=v===''?null:+v});
   const tok=await ccMgrToken();if(!tok)return;
   const url=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/settings/delivery_zones`;
   try{
@@ -1614,7 +1621,7 @@ async function ccZonesSave(){
     const cur=await (await fetch(url,{headers:{'Authorization':'Bearer '+tok}})).json();
     const all=JSON.parse((cur.fields&&cur.fields.json&&cur.fields.json.stringValue)||'null');
     const b=all&&all.branches&&all.branches[ccCompany()];if(!b)throw new Error('nozones');
-    b.zones.forEach(z=>{if(z.id in prices)z.price=prices[z.id]});
+    b.zones.forEach(z=>{if(z.id in prices)z.price=prices[z.id];if(z.id in pays){if(pays[z.id]==null)delete z.driverPay;else z.driverPay=pays[z.id]}});
     const now=new Date().toISOString();all.updatedAt=now;
     const r=await fetch(url,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},
       body:JSON.stringify({fields:{json:{stringValue:JSON.stringify(all)},updatedAt:{stringValue:now},updatedBy:{stringValue:ccMgr.email||''}}})});
@@ -1623,6 +1630,16 @@ async function ccZonesSave(){
     ccZones=all;ccZonesRender();toast(ccZT('saved'));
   }catch(e){toast(cct('failed'),'err')}
 }
+// The driver's part of a charge: the zone's "to driver" (by the order's zone, or a zone with the same charge);
+// with nothing set, the whole charge, as before.
+function ccPayFor(charge,zoneId){
+  const b=ccZones&&ccZones.branches&&ccZones.branches[ccCompany()],zs=(b&&b.zones)||[];
+  let z=zoneId?zs.find(x=>x.id===zoneId):null;
+  if(!z)z=zs.find(x=>+x.price===+charge&&x.driverPay!=null);
+  return z&&z.driverPay!=null&&z.driverPay!==''?Math.min(+z.driverPay,+charge||0):(+charge||0);
+}
+function ccPay(o){return o.driverPay!=null?+o.driverPay:ccPayFor(o.charge,o.zoneId)}
+setTimeout(()=>{if(fbReady())ccZonesLoad()},2000);setInterval(()=>{if(fbReady()&&!document.hidden)ccZonesLoad()},10*60000);
 {const _rs=renderSettings;renderSettings=function(){_rs.apply(this,arguments);ccZonesRender();if(!ccZones&&!ccZonesErr)ccZonesLoad()}}
 
 })();
