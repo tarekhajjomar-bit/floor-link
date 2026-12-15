@@ -150,7 +150,7 @@ function draw(locs,reqs){
       <small>${esc(COMPANY[d.company]||'')} · ${n?`معو ${n} طلبية`:'ما معو طلبيات'}</small><small>${ago(d.at)}</small></button>`}).join(''):'<div class="empty">ما في درايفرية عالشفت هلق.</div>';
   $('#drivers').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const d=shown[+b.dataset.i];map.setView([d.lat,d.lng],16);d._m&&d._m.openTooltip()});
   $('#outs').innerHTML=outs.length?outs.map(r=>`<div class="item"><b>#${esc(r.code||r.id)} ${esc(r.name||'')}</b><span class="state">${esc(r.driverName||'')}</span>
-    <small>${esc(COMPANY[r.company]||'')} · زون ${esc(r.zone??'—')}</small><small>${money((+r.invoiceAmount||0)+(+r.charge||0))}</small></div>`).join(''):'<div class="empty">ما في طلبيات بالطريق.</div>';
+    <small>${esc(COMPANY[r.company]||'')} · ${esc(/^\d+$/.test(String(r.zone??''))?'زون '+r.zone:(r.zone||'—'))}</small><small>${money((+r.invoiceAmount||0)+(+r.charge||0))}</small></div>`).join(''):'<div class="empty">ما في طلبيات بالطريق.</div>';
   $('#waits').innerHTML=waits.length?waits.map(r=>`<div class="item"><b>#${esc(r.code||r.id)} ${esc(r.name||'')}</b><span class="state">${r.status==='taken'?'ناطرين الدرايفر':'جديدة'}</span>
     <small>${esc(COMPANY[r.company]||'')}</small><small>${ago(r.createdAt)}</small></div>`).join(''):'<div class="empty">ما في شي ناطر.</div>';
 }

@@ -124,7 +124,7 @@ const pad=n=>String(n).padStart(2,'0');
 const money=n=>`${Math.round(+n||0).toLocaleString('en-US')} ل.ل.`;
 const phoneLocal=p=>{p=String(p||'').replace(/\D/g,'');if(p.startsWith('961'))p=p.slice(3);if(p.length===7)p='0'+p;return p};
 const phoneNice=p=>{const l=phoneLocal(p);return l.length===8?l.replace(/^(\d{2})(\d{3})(\d{3})$/,'$1 $2 $3'):l};
-const areaOf=r=>[r.zone!=null&&r.zone!==''?`زون ${r.zone}`:'',(+r.water||0)>0?`${+r.water} صناديق مي`:''].filter(Boolean).join(' · ');
+const areaOf=r=>[r.zone!=null&&r.zone!==''?(/^\d+$/.test(String(r.zone))?`زون ${r.zone}`:String(r.zone)):'',(+r.water||0)>0?`${+r.water} صناديق مي`:''].filter(Boolean).join(' · ');
 const toCollect=r=>(+r.invoiceAmount||0)+(+r.charge||0);
 const codeOf=r=>r.code||r.id;
 // "the customer needs change for…": written by the call-center phone (changeFor + changeCurrency)

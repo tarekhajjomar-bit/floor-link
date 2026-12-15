@@ -1421,7 +1421,7 @@ async function ccPoll(){
   ccTimer=setTimeout(ccPoll,5000);
 }
 function ccPhone(p){p=String(p||'').replace(/\D/g,'');if(p.startsWith('961'))p=p.slice(3);if(p.length===7)p='0'+p;return p.length===8?p.replace(/^(\d{2})(\d{3})(\d{3})$/,'$1 $2 $3'):p}
-function ccArea(r){return [r.zone!=null&&r.zone!==''?cct('zone',r.zone):'',(+r.water||0)>0?cct('water',+r.water):''].filter(Boolean).join(' · ')}
+function ccArea(r){return [r.zone!=null&&r.zone!==''?(/^\d+$/.test(String(r.zone))?cct('zone',r.zone):String(r.zone)):'',(+r.water||0)>0?cct('water',+r.water):''].filter(Boolean).join(' · ')}
 // "the customer needs change for…", set by the call-center phone
 function ccChange(r){const a=+r.changeFor||0;if(!a)return '';const v=r.changeCurrency==='LBP'?money(a):`${a}$`;return CC_EN()?`Needs change for ${v}`:`بدو فراطة لـ ${v}`}
 function ccCode(r){return r.code||r.id}
