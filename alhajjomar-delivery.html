@@ -386,6 +386,10 @@ tfoot td{font-weight:700;border-bottom:0}
 .cc-big{font-size:20px;font-weight:700}
 .cc-qr .chips{justify-content:center}
 .cc-chg{display:block;font-weight:700;color:var(--cc-err);font-size:15px}
+.cc-zones{display:grid;gap:8px}
+.cc-zrow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,190px);gap:10px;align-items:center}
+.cc-zsw{width:18px;height:18px;border-radius:5px;border:1px solid var(--cc-border)}
+.cc-zname{font-weight:600;overflow-wrap:anywhere}
 </style>
 
 </head>
@@ -1254,6 +1258,7 @@ function renderSettings(){
     <div class="card"><h3>${T.setDrivers}</h3><p>${T.setDriversText}</p>
       <div class="taglist">${st.drivers.map((d,i)=>`<span class="tag">${esc(d)}<button type="button" data-rmd="${i}" aria-label="${esc(T.remove(d))}">×</button></span>`).join('')||`<span class="muted">${T.noDriversYet}</span>`}</div>
       <form class="inline" id="addDriver"><input id="newDriver" placeholder="${T.driverPh}"><button class="primary" type="submit">${T.add}</button></form></div>
+    <div class="card" id="ccZonesCard"></div>
     <div class="card"><h3>${T.setAreas}</h3><p>${T.setAreasText}</p>
       <div class="taglist">${st.areas.map((a,i)=>`<span class="tag">${esc(a)}<button type="button" data-rma="${i}" aria-label="${esc(T.remove(a))}">×</button></span>`).join('')}</div>
       <form class="inline" id="addArea"><input id="newArea" placeholder="${T.areaNamePh}"><button class="primary" type="submit">${T.add}</button></form></div>
@@ -1540,6 +1545,85 @@ async function ccQr(r){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)ccPoll()});
 window.addEventListener('online',ccPoll);
 setTimeout(ccPoll,1200);
+
+/* ---------- Zones and their prices on the manager page (Dec 2026) ----------
+   The zones are drawn on floor-link/zone-editor.html and saved in Floor Link settings/delivery_zones; the
+   call-center phone prices from them. Here the manager sees each zone with its price and can change prices.
+   Saving needs the manager's own Floor Link sign-in (the delivery account can only read); it is kept in memory only. */
+const CC_ZONE_PAGE='https://tarekhajjomar-bit.github.io/floor-link/zone-editor.html';
+let ccZones=null,ccZonesErr='',ccMgr=null;
+const ccZT=k=>({
+  title:['الزونات والأسعار','Zones and prices'],
+  text:['هيدي الأسعار يلي بيحسب فيها تلفون الكول سنتر. غيّر السعر واحفظ.','The call-center phone prices from these. Change a price and save.'],
+  draw:['ارسم أو غيّر شكل الزونات','Draw or reshape the zones'],
+  none:['لسّا ما في زونات مرسومة لهالمحل.','No zones drawn for this store yet.'],
+  off:['مطفى','Off'],
+  save:['احفظ الأسعار','Save prices'],
+  saved:['انحفظت الأسعار. التلفون بياخدها خلال دقايق.','Prices saved. The phone picks them up within minutes.'],
+  login:['دخول المدير','Manager sign-in'],
+  loginText:['بس حساب المدير بفلور لينك بيقدر يغيّر الأسعار.','Only the manager Floor Link account can change prices.'],
+  email:['الإيميل','Email'],pass:['كلمة السر','Password'],go:['دخول واحفظ','Sign in and save'],
+  bad:['الإيميل أو كلمة السر غلط.','Wrong email or password.'],
+  notMgr:['هيدا الحساب مش حساب مدير، ما فيه يحفظ.','This account is not a manager account.'],
+  loading:['عم يجيب الزونات…','Loading zones…'],
+  needLink:['لازم الدفتر يكون مربوط بفلور لينك لتبيّن الزونات.','Connect the book to Floor Link to see the zones.'],
+}[k][CC_EN()?1:0]);
+async function ccZonesLoad(){
+  if(!fbReady()){ccZonesErr=ccZT('needLink');ccZonesRender();return}
+  try{const d=await ccApi(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/settings/delivery_zones`);
+    ccZones=JSON.parse((d.fields&&d.fields.json&&d.fields.json.stringValue)||'null');ccZonesErr=''}
+  catch(e){ccZones=null;ccZonesErr=/404/.test(e.message)?ccZT('none'):cct('failed')}
+  ccZonesRender();
+}
+function ccZonesRender(){
+  const box=$('#ccZonesCard');if(!box)return;
+  const b=ccZones&&ccZones.branches&&ccZones.branches[ccCompany()],zs=(b&&b.zones)||[];
+  box.innerHTML=`<h3>${ccZT('title')}</h3><p>${ccZT('text')}</p>
+    ${ccZonesErr?`<p class="cc-err">${esc(ccZonesErr)}</p>`:!ccZones?`<p class="muted">${ccZT('loading')}</p>`:!zs.length?`<p class="muted">${ccZT('none')}</p>`:
+      `<div class="cc-zones">${zs.map(z=>`<label class="cc-zrow"><span class="cc-zsw" style="background:${esc(z.color||'#999')}"></span>
+        <span class="cc-zname">${esc(z.name||'')}${z.visible===false?` <small class="muted">(${ccZT('off')})</small>`:''}</span>
+        <span class="money-in"><input type="text" inputmode="numeric" dir="ltr" data-zid="${esc(z.id)}" value="${(+z.price||0).toLocaleString('en-US')}"><span>${esc(curLabel())}</span></span></label>`).join('')}</div>
+      <button class="primary" type="button" id="ccZSave" style="margin-top:12px">${ccZT('save')}</button>`}
+    <p style="margin:12px 0 0"><a href="${CC_ZONE_PAGE}" target="_blank" rel="noopener">${ccZT('draw')}</a></p>`;
+  box.querySelectorAll('[data-zid]').forEach(i=>i.addEventListener('input',()=>{const v=i.value.replace(/[^\d]/g,'');i.value=v?Number(v).toLocaleString('en-US'):''}));
+  const sv=$('#ccZSave');if(sv)sv.onclick=()=>ccZonesSave();
+}
+async function ccMgrToken(){
+  if(ccMgr&&Date.now()<ccMgr.exp)return ccMgr.tok;
+  return new Promise(res=>{
+    openModal(`<h2>${ccZT('login')}</h2><p class="muted">${ccZT('loginText')}</p>
+      <label class="field"><span class="lbl">${ccZT('email')}</span><input id="ccMEm" type="email" dir="ltr" autocomplete="username"></label>
+      <label class="field"><span class="lbl">${ccZT('pass')}</span><input id="ccMPw" type="password" dir="ltr" autocomplete="current-password"></label>
+      <p class="cc-err" id="ccMErr"></p>
+      <div class="modal-actions"><button class="ghost-btn" data-close>${cct('close')}</button><button class="primary" id="ccMGo">${ccZT('go')}</button></div>`);
+    $('#ccMEm').focus();
+    $('#ccMGo').onclick=async()=>{
+      const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({email:$('#ccMEm').value.trim(),password:$('#ccMPw').value,returnSecureToken:true})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok){$('#ccMErr').textContent=ccZT('bad');return}
+      ccMgr={tok:j.idToken,email:j.email,exp:Date.now()+50*60000};closeModal();res(ccMgr.tok)};
+  });
+}
+async function ccZonesSave(){
+  const prices={};document.querySelectorAll('#ccZonesCard [data-zid]').forEach(i=>prices[i.dataset.zid]=+i.value.replace(/[^\d]/g,'')||0);
+  const tok=await ccMgrToken();if(!tok)return;
+  const url=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/settings/delivery_zones`;
+  try{
+    // start from the latest saved zones, so a reshape done meanwhile on the zone page is kept
+    const cur=await (await fetch(url,{headers:{'Authorization':'Bearer '+tok}})).json();
+    const all=JSON.parse((cur.fields&&cur.fields.json&&cur.fields.json.stringValue)||'null');
+    const b=all&&all.branches&&all.branches[ccCompany()];if(!b)throw new Error('nozones');
+    b.zones.forEach(z=>{if(z.id in prices)z.price=prices[z.id]});
+    const now=new Date().toISOString();all.updatedAt=now;
+    const r=await fetch(url,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},
+      body:JSON.stringify({fields:{json:{stringValue:JSON.stringify(all)},updatedAt:{stringValue:now},updatedBy:{stringValue:ccMgr.email||''}}})});
+    if(r.status===403){ccMgr=null;toast(ccZT('notMgr'),'err');return}
+    if(!r.ok)throw new Error(r.status);
+    ccZones=all;ccZonesRender();toast(ccZT('saved'));
+  }catch(e){toast(cct('failed'),'err')}
+}
+{const _rs=renderSettings;renderSettings=function(){_rs.apply(this,arguments);ccZonesRender();if(!ccZones&&!ccZonesErr)ccZonesLoad()}}
 
 })();
 </script>
