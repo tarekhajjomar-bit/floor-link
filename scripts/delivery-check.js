@@ -8,7 +8,14 @@ const db = admin.firestore();
   q.docs.forEach((d) => { const x = d.data(), b = x.branch || "?", t = (d.updateTime && d.updateTime.toDate().toISOString()) || "";
     if (!last[b] || t > last[b].t) last[b] = { t, id: d.id, orders: Array.isArray(x.orders) ? x.orders.length : (x.count || "") , status: x.status || "" }; });
   console.log("LAST WRITE PER BRANCH:"); Object.keys(last).forEach((b) => console.log(" ", b, JSON.stringify(last[b])));
+  // Orders sent from the call-center phones (no names or numbers printed)
+  const rq = await db.collection("delivery_requests").get();
+  const reqs = rq.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  console.log("DELIVERY REQUESTS:", reqs.length);
+  reqs.slice(0, 15).forEach((r) => console.log(" ", r.id, "| company:", r.company, "| status:", r.status, "| source:", r.source, "| created:", r.createdAt, "| by:", r.createdBy, "| driver:", r.driverName || ""));
   const users = await admin.auth().listUsers(1000);
   users.users.filter((u) => /deliver|دليفري/i.test((u.email || "") + (u.displayName || ""))).forEach((u) =>
-    console.log("USER", u.email, "| tokens valid after:", u.tokensValidAfterTime, "| last sign-in:", u.metadata.lastSignInTime, "| last refresh:", u.metadata.lastRefreshTime, "| disabled:", u.disabled));
+    console.log("USER", u.email, "| uid:", u.uid, "| tokens valid after:", u.tokensValidAfterTime, "| last sign-in:", u.metadata.lastSignInTime, "| last refresh:", u.metadata.lastRefreshTime, "| disabled:", u.disabled));
+  const ud = await db.collection("users").get();
+  ud.docs.filter((d) => ["delivery", "driver"].includes(d.data().role)).forEach((d) => console.log("ROLE", d.id, d.data().role, d.data().company || "", d.data().disabled ? "disabled" : ""));
 })().catch((e) => { console.error(e); process.exit(1); });
