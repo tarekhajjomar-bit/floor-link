@@ -1446,7 +1446,8 @@ function ccRecord(r){
   const w=workNow(),n=new Date(),id=uid(),driver=String(r.driverName||'').trim()||'—';
   if(driver!=='—'&&!db.settings.drivers.includes(driver))db.settings.drivers.push(driver);
   db.orders.push({id,date:w.date,shift:w.shift,time:`${pad(n.getHours())}:${pad(n.getMinutes())}`,driver,
-    customer:[r.name,ccPhone(r.phone)].filter(Boolean).join(' · '),area:[ccArea(r),ccChange(r)].filter(Boolean).join(' · '),charge:+r.charge||0,
+    customer:[r.name,r.phone?'\u2066'+ccPhone(r.phone)+'\u2069':''].filter(Boolean).join(' · '),   // the number kept left-to-right inside Arabic text
+    area:[ccArea(r),ccChange(r)].filter(Boolean).join(' · '),charge:+r.charge||0,
     invoice:+r.invoiceAmount||0,reqId:r.id,reqCode:ccCode(r),zoneId:r.zoneId||'',driverPay:ccPayFor(r.zonePrice!=null?+r.zonePrice:(+r.charge||0)-(+r.waterExtra||0),r.zoneId)+(+r.waterExtra||0),ts:Date.now()});
   touch(w.date,w.shift);s.done=true;s.at=Date.now();ui.flash=id;save();
   if(ccOpenId===r.id)closeModal();
