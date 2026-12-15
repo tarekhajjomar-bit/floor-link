@@ -392,6 +392,9 @@ tfoot td{font-weight:700;border-bottom:0}
 @media (max-width:700px){.cc-zrow{grid-template-columns:auto minmax(0,1fr)}.cc-zin{grid-column:1/-1}}
 .cc-zsw{width:18px;height:18px;border-radius:5px;border:1px solid var(--cc-border)}
 .cc-zname{font-weight:600;overflow-wrap:anywhere}
+.cc-water{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--cc-border)}
+.cc-water #ccWFree{width:60px;text-align:center}
+.cc-water .money-in{max-width:190px}
 </style>
 
 </head>
@@ -1444,7 +1447,7 @@ function ccRecord(r){
   if(driver!=='—'&&!db.settings.drivers.includes(driver))db.settings.drivers.push(driver);
   db.orders.push({id,date:w.date,shift:w.shift,time:`${pad(n.getHours())}:${pad(n.getMinutes())}`,driver,
     customer:[r.name,ccPhone(r.phone)].filter(Boolean).join(' · '),area:[ccArea(r),ccChange(r)].filter(Boolean).join(' · '),charge:+r.charge||0,
-    invoice:+r.invoiceAmount||0,reqId:r.id,reqCode:ccCode(r),zoneId:r.zoneId||'',driverPay:ccPayFor(+r.charge||0,r.zoneId),ts:Date.now()});
+    invoice:+r.invoiceAmount||0,reqId:r.id,reqCode:ccCode(r),zoneId:r.zoneId||'',driverPay:ccPayFor(r.zonePrice!=null?+r.zonePrice:(+r.charge||0)-(+r.waterExtra||0),r.zoneId)+(+r.waterExtra||0),ts:Date.now()});
   touch(w.date,w.shift);s.done=true;s.at=Date.now();ui.flash=id;save();
   if(ccOpenId===r.id)closeModal();
   if(ui.tab==='shift')renderShift();
@@ -1559,6 +1562,8 @@ const ccZT=k=>({
   text:['الشارج هو يلي بيحسبو تلفون الكول سنتر عالزبون. غيّر واحفظ.','The charge is what the call-center phone asks the customer. Change and save.'],
   draw:['ارسم أو غيّر شكل الزونات','Draw or reshape the zones'],
   price:['الشارج','Charge'],pay:['للدرايفر','To driver'],
+  water1:['المي: أول','Water: the first'],water2:['صناديق من ضمن الشارج، وكل','boxes are in the charge; every'],water3:['صناديق بعدن بيزيدوا','boxes more add'],
+  waterHint:['زيادة المي بتروح كلها للدرايفر، فوق حصتو من الشارج.','The water extra all goes to the driver, on top of his part of the charge.'],
   payHint:['"للدرايفر" هو يلي بيطلع للدرايفر من الشارج. إذا تركتو فاضي، بياخد الشارج كلو.','"To driver" is the driver\'s part of the charge. Left empty, he gets the whole charge.'],
   none:['لسّا ما في زونات مرسومة لهالمحل.','No zones drawn for this store yet.'],
   off:['مطفى','Off'],
@@ -1589,9 +1594,12 @@ function ccZonesRender(){
         <span class="cc-zin"><small>${ccZT('price')}</small><span class="money-in"><input type="text" inputmode="numeric" dir="ltr" data-zid="${esc(z.id)}" value="${(+z.price||0).toLocaleString('en-US')}"><span>${esc(curLabel())}</span></span></span>
         <span class="cc-zin"><small>${ccZT('pay')}</small><span class="money-in"><input type="text" inputmode="numeric" dir="ltr" data-zpay="${esc(z.id)}" value="${z.driverPay!=null&&z.driverPay!==''?(+z.driverPay).toLocaleString('en-US'):''}" placeholder="${(+z.price||0).toLocaleString('en-US')}"><span>${esc(curLabel())}</span></span></span></label>`).join('')}</div>
       <p class="muted" style="margin:8px 0 0">${ccZT('payHint')}</p>
+      <div class="cc-water"><span>${ccZT('water1')}</span><input type="text" inputmode="numeric" dir="ltr" id="ccWFree" value="${ccWater().free}"><span>${ccZT('water2')} ${ccWater().free} ${ccZT('water3')}</span>
+        <span class="money-in"><input type="text" inputmode="numeric" dir="ltr" id="ccWFee" value="${ccWater().fee.toLocaleString('en-US')}"><span>${esc(curLabel())}</span></span></div>
+      <p class="muted" style="margin:6px 0 0">${ccZT('waterHint')}</p>
       <button class="primary" type="button" id="ccZSave" style="margin-top:12px">${ccZT('save')}</button>`}
     <p style="margin:12px 0 0"><a href="${CC_ZONE_PAGE}" target="_blank" rel="noopener">${ccZT('draw')}</a></p>`;
-  box.querySelectorAll('[data-zid],[data-zpay]').forEach(i=>i.addEventListener('input',()=>{const v=i.value.replace(/[^\d]/g,'');i.value=v?Number(v).toLocaleString('en-US'):''}));
+  box.querySelectorAll('[data-zid],[data-zpay],#ccWFee').forEach(i=>i.addEventListener('input',()=>{const v=i.value.replace(/[^\d]/g,'');i.value=v?Number(v).toLocaleString('en-US'):''}));
   const sv=$('#ccZSave');if(sv)sv.onclick=()=>ccZonesSave();
 }
 async function ccMgrToken(){
@@ -1621,6 +1629,8 @@ async function ccZonesSave(){
     const cur=await (await fetch(url,{headers:{'Authorization':'Bearer '+tok}})).json();
     const all=JSON.parse((cur.fields&&cur.fields.json&&cur.fields.json.stringValue)||'null');
     const b=all&&all.branches&&all.branches[ccCompany()];if(!b)throw new Error('nozones');
+    const wf=$('#ccWFree'),we=$('#ccWFee');
+    if(wf&&we)all.water={free:Math.max(1,+wf.value.replace(/[^\d]/g,'')||4),fee:+we.value.replace(/[^\d]/g,'')||0};
     b.zones.forEach(z=>{if(z.id in prices)z.price=prices[z.id];if(z.id in pays){if(pays[z.id]==null)delete z.driverPay;else z.driverPay=pays[z.id]}});
     const now=new Date().toISOString();all.updatedAt=now;
     const r=await fetch(url,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},
@@ -1638,6 +1648,8 @@ function ccPayFor(charge,zoneId){
   if(!z)z=zs.find(x=>+x.price===+charge&&x.driverPay!=null);
   return z&&z.driverPay!=null&&z.driverPay!==''?Math.min(+z.driverPay,+charge||0):(+charge||0);
 }
+// The water rule (first N boxes in the charge, every N more add the fee), kept with the zones. Default 4 and 60,000.
+function ccWater(){const w=ccZones&&ccZones.water;return{free:w&&+w.free>0?+w.free:4,fee:w&&w.fee!=null?+w.fee:60000}}
 function ccPay(o){return o.driverPay!=null?+o.driverPay:ccPayFor(o.charge,o.zoneId)}
 setTimeout(()=>{if(fbReady())ccZonesLoad()},2000);setInterval(()=>{if(fbReady()&&!document.hidden)ccZonesLoad()},10*60000);
 {const _rs=renderSettings;renderSettings=function(){_rs.apply(this,arguments);ccZonesRender();if(!ccZones&&!ccZonesErr)ccZonesLoad()}}

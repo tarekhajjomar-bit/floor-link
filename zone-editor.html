@@ -392,7 +392,9 @@ async function saveRemote(){
   if(!auth){login(saveRemote);return}
   const b=$('#saveBtn');b.disabled=true;
   try{const t=await token();const now=new Date().toISOString();
-    const payload={v:2,updatedAt:now,branches:data.branches};
+    // keep what the cash book saves alongside the zones (the water rule)
+    let keep={};try{const c=await (await fetch(`${DOCS}/settings/delivery_zones`,{headers:{'Authorization':'Bearer '+t}})).json();const o=JSON.parse((c.fields&&c.fields.json&&c.fields.json.stringValue)||'null');if(o&&o.water)keep.water=o.water}catch(e){}
+    const payload=Object.assign({v:2,updatedAt:now,branches:data.branches},keep);
     const r=await fetch(`${DOCS}/settings/delivery_zones`,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},
       body:JSON.stringify({fields:{json:{stringValue:JSON.stringify(payload)},updatedAt:{stringValue:now},updatedBy:{stringValue:auth.email||''}}})});
     if(r.status===403){toastStatus('هيدا الحساب مش حساب مدير، ما فيه يحفظ.','err');b.disabled=false;return}
