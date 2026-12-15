@@ -373,7 +373,7 @@ async function token(){
   idTok=j.id_token;idExp=Date.now()+3300e3;return idTok;
 }
 function login(after){
-  modal(`<h2 style="margin:0">دخول بحساب المدير</h2><p class="empty">بس المدير بيقدر يحفظ الزونات بفلور لينك.</p>
+  modal(`<h2 style="margin:0">دخول بحساب المدير</h2><p class="empty">ادخل بحسابك بفلور لينك تا تفتح الزونات المحفوظة وتحفظ تعديلاتك. نفس الزونات بتطلع على أي كمبيوتر أو تلفون.</p>
     <label>الإيميل<input id="lgEm" type="email" autocomplete="username"></label><label>كلمة السر<input id="lgPw" type="password" autocomplete="current-password"></label>
     <p class="status err" id="lgErr"></p><div class="row"><button type="button" class="ghost" data-x>إلغاء</button><button type="button" class="primary" id="lgOk">دخول</button></div>`,()=>{
     $('#lgOk').onclick=async()=>{
@@ -427,6 +427,7 @@ function renderStatus(){
   const s=$('#status');
   if(stMsg){s.textContent=stMsg.m;s.className='status '+(stMsg.k||'');return}
   s.className='status';
+  if(!auth){s.className='status err';s.textContent='مش داخل بحساب المدير: الزونات المحفوظة بفلور لينك ما عم تبيّن. كبوس "دخول".';$('#loginBtn').textContent='دخول';return}
   s.textContent=(data.dirty?'في تغييرات محفوظة عهالجهاز بس، ما انحفظت بفلور لينك.':data.updatedAt?`محفوظة بفلور لينك (${data.updatedAt.slice(0,16).replace('T',' ')})`:'محفوظة عهالجهاز.')+(auth?` · ${auth.email}`:'');
   $('#loginBtn').textContent=auth?'خروج':'دخول';
 }
@@ -435,7 +436,10 @@ function modal(html,wire){closeModal();const m=document.createElement('div');m.c
 function closeModal(){const m=$('#modal');if(m)m.remove()}
 window.addEventListener('beforeunload',e=>{if(data.dirty&&auth){e.preventDefault();e.returnValue=''}});
 
-renderTabs();drawAll();renderList();renderStatus();loadRemote(true);
+renderTabs();drawAll();renderList();renderStatus();
+// The saved zones live in Floor Link, so any computer or phone shows the same ones once signed in.
+if(auth)loadRemote(true);
+else login();
 })();
 </script>
 </body>
