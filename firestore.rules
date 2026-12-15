@@ -151,7 +151,17 @@ service cloud.firestore {
       allow read: if canReadCompany(resource.data.company);
       // Staff add handovers; only the manager reviews (edits) or deletes them.
       allow create: if canWrite();
-      allow update, delete: if isManager();
+      // The two people on a handover may tick "I saw the manager's note" / "followed up" — those fields only.
+      allow update: if isManager()
+                    || (canWrite()
+                        && resource.data.get('managerNote', '') != ''
+                        && (resource.data.get('outgoingUserId', '') == request.auth.uid
+                            || resource.data.get('incomingUserId', '') == request.auth.uid)
+                        && request.resource.data.diff(resource.data).affectedKeys()
+                             .hasOnly(['mnSeenAt', 'mnSeenBy', 'mnSeenName', 'mnDoneAt', 'mnDoneName'])
+                        && (!('mnSeenBy' in request.resource.data) || request.resource.data.mnSeenBy == null
+                            || request.resource.data.mnSeenBy == request.auth.uid));
+      allow delete: if isManager();
     }
     match /merch_visits/{docId} {
       allow read: if canReadCompany(resource.data.company);

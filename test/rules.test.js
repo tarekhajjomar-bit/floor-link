@@ -48,6 +48,7 @@ async function main() {
       createdBy: { userId: "employee-1" }, qty: "5", expiryDate: "2026-12-01", category: "food",
     });
     await db.doc("handovers/h1").set({ company: "shoppies", managerNote: "" });
+    await db.doc("handovers/hn1").set({ company: "shoppies", managerNote: "fix the chiller", outgoingUserId: "employee-1", incomingUserId: "x-9" });
     await db.doc("catalog/c1").set({ name: "Rice" });
     await db.doc("settings/expiry").set({ days: [7, 3, 1] });
     await db.doc("delivery_shifts/d1").set({ branch: "B", month: "2026-11" });
@@ -179,6 +180,15 @@ async function main() {
   });
 
   console.log("\nhandovers");
+  await check("a person on the handover can tick seen / followed-up on the manager's note — nothing else", async () => {
+    await assertSucceeds(employee.doc("handovers/hn1").update({ mnSeenAt: "2026-12-15T10:00:00Z", mnSeenBy: "employee-1", mnSeenName: "E" }));
+    await assertSucceeds(employee.doc("handovers/hn1").update({ mnDoneAt: "2026-12-16T10:00:00Z", mnDoneName: "E" }));
+    await assertFails(employee.doc("handovers/hn1").update({ managerNote: "rewritten" }));
+    await assertFails(employee.doc("handovers/hn1").update({ managerReviewed: true }));
+    await assertFails(employee.doc("handovers/hn1").update({ mnSeenAt: "x", mnSeenBy: "someone-else" }));
+    await assertFails(otherEmployee.doc("handovers/hn1").update({ mnSeenAt: "x", mnSeenBy: "employee-2" }));
+    await assertFails(employee.doc("handovers/h1").update({ mnSeenAt: "x", mnSeenBy: "employee-1" }));
+  });
   await check("staff can add a handover", async () => { await assertSucceeds(employee.doc("handovers/h2").set({ company: "shoppies" })); });
   await check("staff CANNOT edit or delete a handover", async () => {
     await assertFails(employee.doc("handovers/h1").update({ managerNote: "x" }));
