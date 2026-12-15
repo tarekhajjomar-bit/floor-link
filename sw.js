@@ -61,7 +61,7 @@ self.addEventListener("notificationclick", (event) => {
   );
 });
 
-const CACHE_NAME = "floorlink-shell-v121";
+const CACHE_NAME = "floorlink-shell-v122";
 const SHELL_FILES = [
   "./",
   "./index.html",
@@ -110,7 +110,8 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           return res;
         })
-        .catch(() => caches.match("./index.html"))
+        // offline: the page itself if it was opened before (the delivery books), else the Floor Link shell
+        .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match("./index.html")))
     );
     return;
   }

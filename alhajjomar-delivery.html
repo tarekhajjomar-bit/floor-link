@@ -1326,6 +1326,9 @@ $('#importFile').addEventListener('change',e=>{
   const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{
     const d=JSON.parse(r.result);if(!d||!Array.isArray(d.orders))throw 0;
+    if(!db.orders.length&&d.settings){ // the whole book moves
+      db=Object.assign(defaults(),d);db.settings=Object.assign(defaults().settings,d.settings);db.handed=d.handed||{};db.staff=d.staff||{};db.live=d.live||{};db.cc=d.cc||{seen:{}};
+      save();toast(T.imported(d.orders.length));setTimeout(()=>location.reload(),900);return}
     const ids=new Set(db.orders.map(o=>o.id));let added=0;
     d.orders.forEach(o=>{if(o&&o.id&&o.date&&!ids.has(o.id)){db.orders.push(o);added++}});
     if(d.staff)Object.keys(d.staff).forEach(k=>{if(!db.staff[k])db.staff[k]=d.staff[k]});
@@ -1660,6 +1663,8 @@ setTimeout(()=>{if(fbReady())ccZonesLoad()},2000);setInterval(()=>{if(fbReady()&
 {const _rs=renderSettings;renderSettings=function(){_rs.apply(this,arguments);ccZonesRender();if(!ccZones&&!ccZonesErr)ccZonesLoad()}}
 
 })();
+
+if(location.protocol==='https:'&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 </body>
 </html>
