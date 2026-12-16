@@ -394,6 +394,7 @@ function login(after){
 }
 $('#loginBtn').onclick=()=>{if(auth){auth=null;idTok=null;localStorage.removeItem(AUTH_KEY);renderStatus();return}login()};
 // Firestore can't hold lists inside lists (polygon points), so the zones go in as one JSON text.
+function alert0(m){toastStatus(m,'err');clearTimeout(stTimer);stTimer=setTimeout(()=>{stMsg=null;renderStatus()},15000)}
 async function saveRemote(){
   if(!auth){login(saveRemote);return}
   const b=$('#saveBtn');b.disabled=true;
@@ -406,7 +407,11 @@ async function saveRemote(){
     if(r.status===403){toastStatus('هيدا الحساب مش حساب مدير، ما فيه يحفظ.','err');b.disabled=false;return}
     if(!r.ok)throw new Error(r.status);
     data.updatedAt=now;data.dirty=false;persist(false);toastStatus('انحفظت الزونات بفلور لينك','ok');
-  }catch(e){toastStatus('ما انحفظت. تأكد من النت وجرّب كمان مرة.','err')}
+  }catch(e){
+    b.disabled=false;
+    // The sign-in from an earlier day ran out: ask for it again, then save straight after.
+    if(e&&e.message==='auth'){alert0('دخولك لفلور لينك خلص. فوت كمان مرة وبتنحفظ دغري.');login(saveRemote);return}
+    alert0('ما انحفظت بفلور لينك ('+(e&&e.message||'نت')+'). تأكد من النت وجرّب كمان مرة.');return}
   b.disabled=false;
 }
 async function loadRemote(ask){
