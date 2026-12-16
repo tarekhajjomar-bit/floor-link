@@ -125,6 +125,7 @@ input.search{width:100%;height:42px;border:1px solid var(--line);border-radius:v
     <div class="foot">
       <button type="button" class="primary" id="saveBtn">احفظ بفلور لينك</button>
       <div class="row"><button type="button" class="ghost" id="exportBtn" style="flex:1">نزّل ملف</button><button type="button" class="ghost" id="importBtn" style="flex:1">فتح ملف</button><button type="button" class="ghost" id="loginBtn" style="flex:1">دخول</button></div>
+      <button type="button" class="ghost" id="histBtn">النسخ القديمة عهالجهاز</button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
       <div class="status" id="status" role="status"></div>
     </div>
@@ -159,6 +160,11 @@ let sel=null,history=[],tool=null,palOpen=null,stMsg=null,stTimer=null;
 let auth=null;try{auth=JSON.parse(localStorage.getItem(AUTH_KEY)||'null')}catch(e){}
 let idTok=null,idExp=0;
 const B=()=>data.branches[branch];
+// Every version this device had before it was replaced or saved, so a version overwritten by mistake can come back.
+const HIST_KEY=KEY+'_hist';
+function saveVersion(label){try{const h=JSON.parse(localStorage.getItem(HIST_KEY)||'[]');const b=JSON.stringify(data.branches||{});
+  if(b==='{}'||(h[0]&&h[0].b===b))return;h.unshift({at:new Date().toISOString(),label,b});localStorage.setItem(HIST_KEY,JSON.stringify(h.slice(0,15)))}catch(e){}}
+saveVersion('لما فتحت الصفحة');
 function persist(dirty=true){if(dirty)data.dirty=true;data.current=branch;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}renderStatus()}
 function snapshot(){const cur=JSON.stringify(data.branches);if(history[history.length-1]===cur)return;history.push(cur);if(history.length>40)history.shift()}
 function undo(){const cur=JSON.stringify(data.branches);while(history.length&&history[history.length-1]===cur)history.pop();
@@ -409,13 +415,17 @@ async function loadRemote(ask){
     if(r.status===404)return;if(!r.ok)return;const d=await r.json();const f=d.fields||{};
     const remote=JSON.parse((f.json&&f.json.stringValue)||'null');if(!remote||!remote.branches)return;
     if(data.updatedAt===remote.updatedAt)return;
-    const take=()=>{data.branches=Object.assign(data.branches,remote.branches);data.updatedAt=remote.updatedAt;data.dirty=false;persist(false);drawAll();renderList();toastStatus('فتحت الزونات المحفوظة بفلور لينك','ok')};
+    const take=()=>{saveVersion('قبل ما تنفتح نسخة فلور لينك');data.branches=Object.assign(data.branches,remote.branches);data.updatedAt=remote.updatedAt;data.dirty=false;persist(false);drawAll();renderList();toastStatus('فتحت الزونات المحفوظة بفلور لينك','ok')};
     if(!data.dirty)take();
     else if(ask)modal(`<h2 style="margin:0">في نسخة محفوظة بفلور لينك</h2><p class="empty">انحفظت ${esc((remote.updatedAt||'').slice(0,16).replace('T',' '))}. عندك هون تغييرات ما انحفظت. شو بدك؟</p>
       <div class="row"><button type="button" class="ghost" data-x>خلّي يلي هون</button><button type="button" class="primary" id="takeRemote">افتح المحفوظة</button></div>`,()=>{$('#takeRemote').onclick=()=>{closeModal();take()}});
   }catch(e){}
 }
 $('#saveBtn').onclick=saveRemote;
+$('#histBtn').onclick=()=>{let h=[];try{h=JSON.parse(localStorage.getItem(HIST_KEY)||'[]')}catch(e){}
+  const cnt=b=>{try{const o=JSON.parse(b);return Object.keys(o).map(k=>`${{shoppies:'شوبيز',omar_abrin:'عبرين',omar_mina:'الميناء'}[k]||k}: ${(o[k].zones||[]).length}`).join('، ')}catch(e){return''}};
+  modal(`<h2 style="margin:0">النسخ القديمة عهالجهاز</h2>`+(h.length?`<p class="empty">اختار نسخة بترجع عالخريطة. بعدين بتكبس «احفظ بفلور لينك» إذا بدك ياها.</p>`+h.map((x,i)=>`<button type="button" class="ghost" data-h="${i}" style="display:block;width:100%;text-align:start;margin:6px 0">${esc(x.at.slice(0,16).replace('T',' '))} · ${esc(x.label)}<br><small>${esc(cnt(x.b))}</small></button>`).join(''):`<p class="empty">ما في نسخ قديمة عهالجهاز.</p>`)+`<div class="row"><button type="button" class="ghost" data-x>سكّر</button></div>`,
+  ()=>{document.querySelectorAll('[data-h]').forEach(btn=>btn.onclick=()=>{const x=h[+btn.dataset.h];saveVersion('قبل ما ترجع نسخة قديمة');data.branches=JSON.parse(x.b);persist(true);drawAll();renderList();closeModal();toastStatus('رجعت النسخة. كبس «احفظ بفلور لينك» تا تنحفظ','ok')})})};
 $('#exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({v:2,exportedAt:new Date().toISOString(),branches:data.branches},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`delivery-zones-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $('#importBtn').onclick=()=>$('#importFile').click();
