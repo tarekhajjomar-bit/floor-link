@@ -1483,6 +1483,7 @@ const ccZT=k=>({
   title:['الزونات والأسعار','Zones and prices'],
   text:['الشارج هو يلي بيحسبو تلفون الكول سنتر عالزبون. غيّر واحفظ.','The charge is what the call-center phone asks the customer. Change and save.'],
   draw:['ارسم أو غيّر شكل الزونات','Draw or reshape the zones'],
+  dots:['خريطة الطلبيات: وين بيطلبوا الزباين','Orders map: where customers order from'],
   price:['الشارج','Charge'],pay:['للدرايفر','To driver'],
   water1:['المي: أول','Water: the first'],water2:['صناديق من ضمن الشارج، وكل','boxes are in the charge; every'],water3:['صناديق بعدن بيزيدوا','boxes more add'],
   waterHint:['زيادة المي بتروح كلها للدرايفر، فوق حصتو من الشارج.','The water extra all goes to the driver, on top of his part of the charge.'],
@@ -1521,7 +1522,8 @@ function ccZonesRender(){
         <span class="money-in"><input type="text" inputmode="numeric" dir="ltr" id="ccWFee" value="${ccWater().fee.toLocaleString('en-US')}"><span>${esc(curLabel())}</span></span></div>
       <p class="muted" style="margin:6px 0 0">${ccZT('waterHint')}</p>
       <button class="primary" type="button" id="ccZSave" style="margin-top:12px">${ccZT('save')}</button>`}
-    <p style="margin:12px 0 0"><a href="${CC_ZONE_PAGE}" target="_blank" rel="noopener">${ccZT('draw')}</a></p>`;
+    <p style="margin:12px 0 0"><a href="${CC_ZONE_PAGE}" target="_blank" rel="noopener">${ccZT('draw')}</a></p>
+    <p style="margin:8px 0 0"><a href="${CC_ZONE_PAGE.replace('zone-editor.html','orders-map.html')}" target="_blank" rel="noopener">${ccZT('dots')}</a></p>`;
   box.querySelectorAll('[data-zid],[data-zpay],#ccWFee').forEach(i=>i.addEventListener('input',()=>{const v=i.value.replace(/[^\d]/g,'');i.value=v?Number(v).toLocaleString('en-US'):''}));
   const sv=$('#ccZSave');if(sv)sv.onclick=()=>ccZonesSave();
 }
