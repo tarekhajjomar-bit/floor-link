@@ -13,6 +13,13 @@ const db = admin.firestore();
   const reqs = rq.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   console.log("DELIVERY REQUESTS:", reqs.length);
   reqs.slice(0, 15).forEach((r) => console.log(" ", r.id, "| company:", r.company, "| status:", r.status, "| source:", r.source, "| created:", r.createdAt, "| by:", r.createdBy, "| driver:", r.driverName || ""));
+  // Drawn delivery zones: when last saved and how many per branch (read-only)
+  const zd = await db.doc("settings/delivery_zones").get();
+  if (!zd.exists) console.log("ZONES: none saved");
+  else { const z = zd.data(), j = JSON.parse(z.json || "{}");
+    console.log("ZONES saved:", z.updatedAt, "| by:", z.updatedBy, "| doc write:", zd.updateTime && zd.updateTime.toDate().toISOString());
+    Object.keys(j.branches || {}).forEach((b) => { const zs = (j.branches[b].zones || []);
+      console.log("  ", b, "zones:", zs.length, "|", zs.map((x) => `${x.name}:${x.shape && x.shape.type}${x.shape && x.shape.coords ? "/" + x.shape.coords.length + "pts" : ""}:${x.price || ""}`).join(", ")); }); }
   const users = await admin.auth().listUsers(1000);
   users.users.filter((u) => /deliver|دليفري/i.test((u.email || "") + (u.displayName || ""))).forEach((u) =>
     console.log("USER", u.email, "| uid:", u.uid, "| tokens valid after:", u.tokensValidAfterTime, "| last sign-in:", u.metadata.lastSignInTime, "| last refresh:", u.metadata.lastRefreshTime, "| disabled:", u.disabled));
