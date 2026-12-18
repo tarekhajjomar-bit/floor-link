@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#E31E24">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -99,16 +99,121 @@ input.code{width:100%;height:52px;border:1px solid var(--line);border-radius:12p
 .looksw{position:absolute;inset-inline-start:12px;top:56px;z-index:500;border:0;border-radius:20px;background:var(--white);color:var(--ink);font-weight:700;font-size:14px;padding:8px 14px;box-shadow:0 1px 6px rgba(0,0,0,.3)}
 .navwrap.nav .looksw{top:calc(100px + env(safe-area-inset-top));inset-inline-start:auto;inset-inline-end:12px}
 .recenter{position:absolute;inset-inline-start:12px;bottom:12px;z-index:500;border:0;border-radius:24px;background:var(--white);color:var(--ink);font-weight:700;padding:10px 16px;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+.toast{pointer-events:none}
 .demo{border-radius:var(--r);padding:10px 14px;background:var(--wash);color:var(--accent-ink);font-weight:600;text-align:center}
 .pin{width:26px;height:26px;border-radius:50%;border:3px solid var(--white);box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .pin.me{background:var(--ok)}.pin.cu{background:var(--accent)}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:488px;margin:0 auto;background:var(--ink);color:var(--white);border-radius:14px;padding:12px 16px;text-align:center;z-index:9}
+/* Redesign (Dec 2026): online switch, tabs, steps, swipe to confirm */
+.online{display:flex;align-items:center;gap:14px;width:100%;text-align:start;border-radius:20px;padding:16px;border:0}
+.online.on{background:var(--ok);color:var(--white)}
+.online.off{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.online .sw{flex:none;width:58px;height:34px;border-radius:17px;position:relative;background:rgba(0,0,0,.18)}
+.online .sw::after{content:"";position:absolute;top:4px;width:26px;height:26px;border-radius:50%;background:var(--white);inset-inline-start:4px;transition:transform .2s}
+.online.on .sw::after{transform:translateX(-24px)}
+[dir=ltr] .online.on .sw::after{transform:translateX(24px)}
+.online b{display:block;font-size:21px}
+.online small{display:block;font-size:14px;opacity:.85}
+.online:disabled{opacity:1;cursor:default}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats .card{padding:10px 12px}
+.stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--soft)}
+.step{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:700}
+.step.wait{background:var(--warn-wash);color:var(--warn)}
+.step.go{background:var(--ok-wash);color:var(--ok)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.steps div{text-align:center;font-size:13px;color:var(--soft);padding-top:8px;border-top:4px solid var(--line)}
+.steps div.done{color:var(--ok);border-color:var(--ok);font-weight:700}
+.steps div.now{color:var(--accent-ink);border-color:var(--accent);font-weight:800}
+.empty{text-align:center;color:var(--soft);padding:28px 12px}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 8px}
+.tabs button{border:0;background:none;padding:12px 4px 10px;font-size:15px;font-weight:700;color:var(--soft);border-top:3px solid transparent}
+.tabs button[aria-current=page]{color:var(--accent-ink);border-top-color:var(--accent)}
+body.withtabs .wrap main{padding-bottom:76px}
+.swipe{position:relative;height:62px;border-radius:31px;background:var(--ok-wash);overflow:hidden;user-select:none;touch-action:none}
+.swipe span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:var(--ok);font-size:17px;padding:0 70px}
+.swipe i{position:absolute;top:5px;inset-inline-start:5px;width:52px;height:52px;border-radius:50%;background:var(--ok);display:grid;place-items:center;color:var(--white);font-style:normal;font-size:26px;font-weight:800;cursor:grab}
+.day{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.day .bar{height:8px;border-radius:4px;background:var(--accent);margin-top:4px}
+/* ---- unslop pass (Dec 2026) ----
+   Direction: an app the shop's own drivers keep on the handlebar. Character: steady, plain, readable in sun.
+   World: the street and the receipt. Moment: the route map and today's charge. Signature: the route line
+   (pickup → road → customer) used for the order steps. Chrome is neutral graphite; the store colour is the accent only. */
+:root{--paper:#F4F4F3;--card:#FFFFFF;--ink:#1B1B1C;--soft:#5E5F63;--muted:#8B8C90;--line:rgba(27,27,28,.09);--wash:#EEEEEC;
+  --ok:#1C7A3E;--ok-wash:#E7F3EB;--accent:#D71920;--accent-ink:#B0141A;--on-accent:#FFFFFF;--r:16px;--ease:cubic-bezier(.2,.7,.2,1)}
+body.omar{--accent:#2E4A1E;--accent-ink:#2E4A1E;--on-accent:#FFFFFF;--paper:#F4F5F2;--line:rgba(27,27,28,.09);--wash:#EEF0EB}
+body{line-height:1.6;letter-spacing:0}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header.bar{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 0 12px}
+header.bar b{font-size:18px;font-weight:600}
+header.bar span{color:var(--soft);font-size:15px;opacity:1}
+header.bar button{color:var(--accent-ink);font-weight:600}
+main{gap:12px;padding-top:16px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.lbl{color:var(--soft)}
+.name{font-size:20px;font-weight:600}
+.big{font-size:32px;font-weight:600}
+.big small{font-weight:500;color:var(--soft)}
+.primary,.okbtn{font-weight:600;border-radius:12px;min-height:56px}
+.ghost{border-radius:12px;font-weight:500}
+/* online switch: a quiet card, the switch and the dot carry the state */
+.online{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:var(--r);padding:16px;gap:12px;justify-content:space-between}
+.online b{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:600}
+.online small{color:var(--soft);opacity:1}
+.online .dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.online.on .dot{background:var(--ok);box-shadow:0 0 0 4px var(--ok-wash)}
+.online .sw{background:var(--wash)}
+.online.on .sw{background:var(--ok)}
+.online .sw::after{box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s var(--ease)}
+.trk{border-radius:12px;font-size:14px;padding:10px 12px}
+.trk.on{font-weight:500}
+/* today: three figures in one card, figure first */
+.stats.card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:12px 0}
+.stats>div{padding:4px 16px;border-inline-start:1px solid var(--line)}
+.stats>div:first-child{border-inline-start:0}
+.stats b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.stats span{display:block;font-size:13px;color:var(--soft)}
+/* order rows */
+.ord{border-radius:var(--r);padding:16px;gap:12px}
+.ord .n{color:var(--ink);font-weight:600;font-size:15px}
+.ord b{font-weight:600}
+.ord .amt{font-weight:600}
+.step{font-weight:500;border-radius:8px}
+.step.wait{background:#FFF4DC;color:#7A5300}
+.empty b{font-weight:600}
+/* route line: the signature */
+.route{list-style:none;margin:0;padding:4px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative}
+.route::before{content:"";position:absolute;top:11px;inset-inline:16.6%;height:2px;background:var(--line)}
+.route li{position:relative;text-align:center;font-size:13px;color:var(--muted);padding-top:22px}
+.route li::before{content:"";position:absolute;top:5px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--card);border:2px solid var(--line);box-sizing:border-box}
+.route li.done{color:var(--ok)}.route li.done::before{background:var(--ok);border-color:var(--ok)}
+.route li.now{color:var(--ink);font-weight:600}.route li.now::before{border-color:var(--accent);background:var(--card);box-shadow:0 0 0 4px rgba(215,25,32,.12)}
+body.omar .route li.now::before{box-shadow:0 0 0 4px rgba(46,74,30,.14)}
+/* swipe */
+.swipe{background:var(--card);border:1px solid var(--line);border-radius:32px;height:64px}
+.swipe span{color:var(--soft);font-weight:500;font-size:16px}
+.swipe i{background:var(--ok);top:5px;width:52px;height:52px}
+.swipe i .ic{color:var(--white);width:24px;height:24px}
+/* tabs */
+.tabs{border-top:1px solid var(--line)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:500;color:var(--muted);border-top:0;padding:10px 4px 8px}
+.tabs button[aria-current=page]{color:var(--accent-ink)}
+.tabs button[aria-current=page] .ic{stroke-width:2}
+.day .bar{background:var(--accent);opacity:.85;height:6px}
+.note{border-radius:12px}
+.routebar{background:var(--ink);font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header class="bar"><div class="wrap"><b id="barTitle">Shoppies Driver</b><span id="barRight"></span></div></header>
 <div class="wrap"><main id="app"></main></div>
+<nav class="tabs" id="tabs" hidden aria-label="أقسام"><div class="wrap">
+  <button type="button" data-tab="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>الطلبيات</span></button><button type="button" data-tab="earn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><span>الشارج</span></button><button type="button" data-tab="me"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg><span>حسابي</span></button>
+</div></nav>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -200,7 +305,7 @@ async function loadMe(){
   st.name=d.fullName||st.email;st.company=d.company||'';saveSt();
   if(APP)try{DriverApp.signIn(JSON.stringify({uid:st.uid,refreshToken:st.refreshToken,name:st.name,company:st.company}))}catch(e){}
   document.body.classList.toggle('omar',/^omar/.test(st.company));
-  $('meta[name=theme-color]').content=/^omar/.test(st.company)?'#2E4A1E':'#E31E24';
+  $('meta[name=theme-color]').content='#FFFFFF';
 }
 function signOut(msg){
   if(APP)try{DriverApp.signOut()}catch(e){}
@@ -274,6 +379,28 @@ function gotOrders(){
     if(ui.view!=='order'||!ui.current||ui.current.demo){stopScan();ui.current=r;ui.view='order';ui.err='';render()}
   }else if(ui.view==='order'&&ui.current&&!ui.current.demo&&!ui.orders.some(r=>r.id===ui.current.id)&&!ui.busy){ui.current=null;ui.view='home'}
 }
+/* ---------- swipe to confirm: a deliberate slide, never a stray tap ---------- */
+function swipeTo(el,done){
+  if(!el)return;const k=el.querySelector('i');let x0=null,dx=0;
+  const rtl=getComputedStyle(el).direction==='rtl';
+  const max=()=>el.clientWidth-k.offsetWidth-10;
+  const move=e=>{if(x0===null)return;const x=(e.touches?e.touches[0].clientX:e.clientX);dx=Math.max(0,Math.min(max(),(rtl?x0-x:x-x0)));k.style.transform=`translateX(${rtl?-dx:dx}px)`};
+  const end=()=>{if(x0===null)return;x0=null;if(dx>=max()-6){k.style.transform=`translateX(${rtl?-max():max()}px)`;done()}else{k.style.transition='transform .2s';k.style.transform='';setTimeout(()=>k.style.transition='',220)}dx=0};
+  k.addEventListener('pointerdown',e=>{x0=e.clientX;k.setPointerCapture&&k.setPointerCapture(e.pointerId)});
+  k.addEventListener('pointermove',move);k.addEventListener('pointerup',end);k.addEventListener('pointercancel',end);
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&confirm('أكيد سلّمت وقبضت؟'))done()});
+}
+/* ---------- the last 7 days: deliveries and his part of the charge, per day ---------- */
+async function loadWeek(){
+  try{
+    const rows=await query([['driverUid',st.uid],['status','delivered']]);
+    const days=[];for(let i=0;i<7;i++){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);days.push({t:d.getTime(),n:0,pay:0,
+      label:i===0?'اليوم':i===1?'مبارح':d.toLocaleDateString('ar-LB',{weekday:'long',day:'numeric',month:'numeric'})})}
+    rows.forEach(r=>{const t=new Date(r.deliveredAt||0).getTime();const d=days.find(x=>t>=x.t&&t<x.t+864e5);if(d){d.n++;d.pay+=+r.driverPay||0}});
+    ui.week=days;ui.weekErr='';
+  }catch(e){if(e.auth)return signOut('انتهى الدخول. ادخل كمان مرة.');ui.weekErr='ما قدر يجيب الأيام هلّق.'}
+  if(ui.view==='earn')render();
+}
 /* ---------- inside the Android app: it tracks with the phone locked (the page only shows the map) ---------- */
 const APP=!!window.DriverApp;
 const appTracking=()=>{try{return APP&&DriverApp.tracking()}catch(e){return false}};
@@ -329,7 +456,9 @@ function trackHtml(){
   return `<div class="trk ${m[0]}"><i></i>${m[1]}</div>`+(trackState==='on'?`<div class="lbl" style="text-align:center">خلّي الأبليكيشن مفتوح والشاشة ضاوية، وإلا بيوقف التتبع</div>`:'')
     +(android?`<a class="ghost" style="display:grid;place-items:center;text-decoration:none;margin-top:8px" href="driver-app/ShoppiesDriver.apk">نزّل تطبيق الأندرويد: التتبع بيضل شغّال والتلفون مقفول</a>`:'');
 }
-function renderTrack(){const el=$('#trk');if(el)el.innerHTML=trackHtml()}
+// On the orders tab the online card already says it is tracking: show only problems (and, in the browser, the keep-open hint).
+function homeTrk(){if(trackState!=='on')return trackHtml();return APP?'':`<div class="lbl" style="text-align:center">خلّي الأبليكيشن مفتوح والشاشة ضاوية، وإلا بيوقف التتبع</div>`}
+function renderTrack(){const el=$('#trk');if(el)el.innerHTML=ui.view==='home'?((st.onShift||ui.orders.length)?homeTrk():''):trackHtml()}
 
 /* ---------- scanning ---------- */
 let stream=null,scanLoop=null,jsqrP=null;
@@ -549,10 +678,33 @@ function render(){
   const app=$('#app');
   if(ui.view!=='order'&&navOn){navOn=false;if(window.speechSynthesis)speechSynthesis.cancel()}
   if(mini&&ui.view!=='order'){try{mini.remove()}catch(e){}mini=null;miniMe=null}
-  $('#barTitle').textContent=ui.view==='order'&&ui.current?`#${codeOf(ui.current)}`:(/^omar/.test(st.company||'')?'الحاج عمر · درايفر':'Shoppies Driver');
+  $('#barTitle').textContent=ui.view==='order'&&ui.current?`#${codeOf(ui.current)}`:(/^omar/.test(st.company||'')?'الحاج عمر · دليفري':'شوبيز · دليفري');
   $('#barTitle').dir=ui.view==='order'?'ltr':'auto';
-  $('#barRight').innerHTML=ui.view==='login'?'':(ui.view==='home'?esc(st.name||''):`<button type="button" id="back">رجوع</button>`);
+  $('#barRight').innerHTML=ui.view==='login'?'':(['home','earn','me'].includes(ui.view)?esc(st.name||''):`<button type="button" id="back">رجوع</button>`);
   const back=$('#back');if(back)back.onclick=()=>{stopScan();ui.view='home';ui.err='';render();refresh()};
+  const tabbed=['home','earn','me'].includes(ui.view);
+  $('#tabs').hidden=!tabbed;document.body.classList.toggle('withtabs',tabbed);
+  $('#tabs').querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab===ui.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    b.onclick=()=>{ui.view=b.dataset.tab;ui.err='';render();if(ui.view==='earn')loadWeek()}});
+  if(ui.view==='earn'){
+    const w=ui.week||[];const max=Math.max(1,...w.map(d=>d.pay));
+    app.innerHTML=`<div class="card"><span class="lbl">شارجك اليوم</span><div class="big">${Math.round(ui.payToday||0).toLocaleString('en-US')} <small>ل.ل.</small></div>
+        <div class="lbl">${ui.delivered} توصيلة${ui.payMissing?' · في طلبية حصّتها بعد ما انحسبت بالدفتر':''}</div>
+        ${(ui.today||[]).map(r=>`<div class="day"><span><b dir="ltr">#${esc(codeOf(r))}</b> ${esc(r.name||'')}<span class="lbl" style="display:block">${esc(String(r.deliveredAt||'').slice(11,16)?new Date(r.deliveredAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'')}</span></span><b>${r.driverPay!=null?Math.round(+r.driverPay).toLocaleString('en-US'):'—'}</b></div>`).join('')}</div>
+      <div class="card"><span class="lbl">آخر 7 أيام</span>
+        <div class="big" style="font-size:24px">${Math.round(w.reduce((a,d)=>a+d.pay,0)).toLocaleString('en-US')} <small>ل.ل. · ${w.reduce((a,d)=>a+d.n,0)} توصيلة</small></div>
+        ${ui.weekErr?`<div class="note err">${esc(ui.weekErr)}</div>`:w.length?w.map(d=>`<div class="day"><span>${esc(d.label)} <span class="lbl">· ${d.n} توصيلة</span>${d.pay?`<div class="bar" style="width:${Math.max(3,Math.round(d.pay/max*100))}%"></div>`:''}</span><b>${Math.round(d.pay).toLocaleString('en-US')}</b></div>`).join(''):'<div class="lbl" style="margin-top:6px">عم يحمّل…</div>'}</div>`;
+    return;
+  }
+  if(ui.view==='me'){
+    app.innerHTML=`<div class="card"><div class="name">${esc(st.name||'')}</div><div class="lbl">${esc(st.email||'')} · ${/^omar/.test(st.company||'')?'الحاج عمر':'شوبيز'}</div></div>
+      <div id="trk">${trackHtml()}</div>
+      ${appUpdate?`<a class="okbtn" style="display:grid;place-items:center;text-decoration:none" href="driver-app/ShoppiesDriver.apk">في نسخة جديدة من التطبيق، نزّلها</a>`:''}
+      <button class="ghost" type="button" id="codeBtn">عندك كود طلبية؟ (أو جرّب طلبية تجربة)</button>
+      <div class="foot"><button type="button" class="link" id="outBtn">خروج من الحساب</button></div>`;
+    $('#codeBtn').onclick=startScan;$('#outBtn').onclick=()=>signOut('');
+    return;
+  }
   if(ui.view==='login'){
     app.innerHTML=`<form class="login" id="loginForm" novalidate><h1>أبليكيشن الدرايفر</h1><p>ادخل بالحساب اللي عطاك ياه المدير.</p>
       <label for="em">الإيميل</label><input id="em" type="email" autocomplete="username" inputmode="email" value="${esc(st.email||'')}">
@@ -566,23 +718,25 @@ function render(){
     return;
   }
   if(ui.view==='home'){
-    app.innerHTML=`${appUpdate?`<a class="okbtn" style="display:grid;place-items:center;text-decoration:none;margin-bottom:10px" href="driver-app/ShoppiesDriver.apk">في نسخة جديدة من التطبيق، اكبس هون ونزّلها</a>`:''}<div id="trk">${trackHtml()}</div>
-      <button class="scan" type="button" id="scanBtn">سكان طلبية<small>وجّه الكاميرا عالـ QR على شاشة الكاش دليفري</small></button>
-      ${myOrders().length?`<div class="lbl">معك هلق (${myOrders().length})</div>`+myOrders().map(r=>`<button type="button" class="ord" data-id="${esc(r.id)}">
-        <span class="n" dir="ltr">#${esc(codeOf(r))}</span><span><b>${esc(r.name||'—')}</b><span>${esc(areaOf(r))}</span>${changeTxt(r)?`<span class="chgs">${esc(changeTxt(r))}</span>`:''}</span><span class="amt">${+r.invoiceTotal>0?esc(money(r.invoiceTotal)):(r.invoiceNo?'فاتورة '+esc(r.invoiceNo):'')}</span></button>`).join(''):''}
-      <div class="card"><span class="lbl">شارجك اليوم</span><div class="big">${Math.round(ui.payToday||0).toLocaleString('en-US')} <small>ل.ل.</small></div>
-        <div class="lbl">${ui.delivered} توصيلة${ui.lastDelivered?' · آخر وحدة '+esc(ui.lastDelivered):''}${ui.payMissing?' · في طلبية حصّتها بعد ما انحسبت بالدفتر':''}</div>
-        ${(ui.today||[]).length?`<div style="margin-top:8px">${ui.today.map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span><b dir="ltr">#${esc(codeOf(r))}</b> ${esc(r.name||'')}</span><b>${r.driverPay!=null?Math.round(+r.driverPay).toLocaleString('en-US'):'—'}</b></div>`).join('')}</div>`:''}</div>
-      ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
-      ${ui.orders.length?`<button class="ghost" type="button" disabled>التتبع بيضل شغّال طول ما معك طلبية</button>`:`<button class="ghost" type="button" id="shiftBtn">${st.onShift?'خلّصت الشفت (وقّف التتبع)':'بلّشت الشفت (شغّل التتبع)'}</button>`}
-      <div class="foot"><button type="button" class="link" id="outBtn">خروج من الحساب</button></div>`;
-    $('#scanBtn').onclick=startScan;
+    const mine=myOrders(),busy=ui.orders.length>0,online=st.onShift||busy;
+    app.innerHTML=`${appUpdate?`<a class="okbtn" style="display:grid;place-items:center;text-decoration:none" href="driver-app/ShoppiesDriver.apk">في نسخة جديدة من التطبيق، اكبس هون ونزّلها</a>`:''}
+      <button type="button" class="online ${online?'on':'off'}" id="shiftBtn" ${busy?'disabled':''} aria-pressed="${online}">
+        <span><b><i class="dot" aria-hidden="true"></i>${online?'أونلاين':'أوفلاين'}</b>
+        <small>${busy?'معك طلبية، التتبع بيضل شغّال لحتى توصّلها':online?'لوكيشنك عم يوصل للمحل. اكبس لتخلّص الشفت':(APP?'بس تجيك طلبية بتنفتح لحالها والتتبع بيشتغل':'اكبس لتبلّش الشفت')}</small></span><span class="sw" aria-hidden="true"></span></button>
+      <div id="trk">${online?homeTrk():''}</div>
+      <div class="stats card"><div><b>${Math.round(ui.payToday||0).toLocaleString('en-US')}</b><span>شارج اليوم</span></div>
+        <div><b>${ui.delivered}</b><span>توصيلات اليوم</span></div><div><b><bdi>${esc(ui.lastDelivered||'—')}</bdi></b><span>آخر توصيلة</span></div></div>
+      ${mine.length?`<div class="lbl">معك هلّق (${mine.length})</div>`+mine.map(r=>`<button type="button" class="ord" data-id="${esc(r.id)}">
+        <span class="n" dir="ltr">#${esc(codeOf(r))}</span><span><b>${esc(r.name||'—')}</b><span>${esc(areaOf(r))}</span>
+        <span class="step ${hasPhoto(r)?'go':'wait'}">${hasPhoto(r)?'بالطريق':'صوّر الفاتورة'}</span>${changeTxt(r)?`<span class="chgs">${esc(changeTxt(r))}</span>`:''}</span>
+        <span class="amt">${+r.invoiceTotal>0?esc(money(r.invoiceTotal)):(r.invoiceNo?'فاتورة '+esc(r.invoiceNo):'')}</span></button>`).join('')
+        :`<div class="card empty"><b>ما معك طلبيات هلّق</b>${online?'بس المحل يعطيك طلبية، التلفون بيرنّ وبتنفتح لحالها.':'إذا بدك تشتغل، شغّل أونلاين.'}</div>`}
+      ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}`;
     app.querySelectorAll('.ord').forEach(b=>b.onclick=()=>{ui.current=myOrders().find(r=>r.id===b.dataset.id);ui.view='order';ui.err='';render()});
-    const sb=$('#shiftBtn');if(sb)sb.onclick=async()=>{
-      if(st.onShift){if(ui.orders.length)return;st.onShift=false;saveSt();await stopTracking(true)}
+    const sb=$('#shiftBtn');if(sb&&!busy)sb.onclick=async()=>{
+      if(st.onShift){st.onShift=false;saveSt();await stopTracking(true)}
       else{st.onShift=true;saveSt();startTracking()}
       render()};
-    $('#outBtn').onclick=()=>signOut('');
     return;
   }
   if(ui.view==='scan'){
@@ -617,6 +771,7 @@ function render(){
       return;
     }
     app.innerHTML=`${r.demo?'<div class="demo">طلبية تجربة: جرّب كل الأزرار، ما في شي بينبعت</div>':''}
+      <ol class="route" aria-label="مراحل الطلبية"><li class="done">صوّرت الفاتورة</li><li class="now" aria-current="step">بالطريق</li><li>سلّمت وقبضت</li></ol>
       <div class="card"><div class="name">${esc(r.name||'—')}</div><div class="lbl" style="margin-top:4px">${esc(areaOf(r))}</div>${r.invoiceNo?`<div class="lbl" style="margin-top:4px">فاتورة رقم <b dir="ltr">${esc(r.invoiceNo)}</b></div>`:''}${r.arrivedAt?'<div class="lbl" style="color:var(--ok);font-weight:700;margin-top:4px">وصلت عند الزبون</div>':''}</div>
       ${changeTxt(r)?`<div class="chg">${esc(changeTxt(r))}</div>`:''}
       ${hasLoc?'<div class="navwrap"><div class="routebar" id="routeBar"><span id="routeTxt">عم يحسب الطريق…</span><small>الطريق للزبون</small></div><div class="navtop" role="status" aria-live="polite"><span class="arrow" id="navArrow">↑</span><div><b id="navDist">…</b><span id="navText">عم يحسب الطريق</span></div></div><div class="minimap" id="minimap" aria-label="خريطة الطريق"></div><button type="button" class="recenter" id="recenter" hidden>رجّع عليّ</button><button type="button" class="looksw" id="mapLook">خريطة</button><button type="button" class="startnav" id="startNav">ابدأ الطريق</button><div class="navbot"><div><b id="navLeft">…</b></div><button type="button" class="mute" id="navMute">صوت: شغّال</button><button type="button" class="x" id="navExit">وقّف</button></div></div>':''}
@@ -625,10 +780,12 @@ function render(){
       <div class="lbl" style="text-align:center">Google Maps بيوقّف التتبع. الأحسن تمشي عالخريطة هون.</div>`:''}
       ${r.demo?`<div class="two"><button class="ghost" type="button" id="callShop">خلّوا المحل يتصل بالزبون</button>${r.arrivedAt?'<button class="ghost" type="button" disabled>خبّرنا الزبون إنك تحت</button>':'<button class="primary" type="button" id="arrived" style="min-height:48px;font-size:16px">وصلت، خبّروا الزبون</button>'}</div>`:''}
       ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
-      <button class="okbtn" type="button" id="doneBtn" ${ui.busy?'disabled':''}>توصّلت وقبضت</button>`;
+      <div class="swipe" id="doneSwipe" role="button" tabindex="0" aria-label="سلّمت وقبضت"><span>اسحب تا تأكّد إنك سلّمت وقبضت</span><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></i></div>
+      <button class="okbtn" type="button" id="doneBtn" hidden></button>`;
     const cs=$('#callShop');if(cs)cs.onclick=()=>askShop(r,'call');
     const ar=$('#arrived');if(ar)ar.onclick=()=>askShop(r,'arrived');
-    $('#doneBtn').onclick=()=>{if(confirm(`أكيد وصّلت #${codeOf(r)} وقبضت ${+r.invoiceTotal>0?money(r.invoiceTotal):'المبلغ يلي عالفاتورة'}؟`))deliver()};
+    $('#doneBtn').onclick=()=>deliver();
+    swipeTo($('#doneSwipe'),()=>{if(!ui.busy)deliver()});
     if(hasLoc)drawMiniMap(r);
   }
 }

@@ -1276,7 +1276,7 @@ const CC_QR_PREFIX='SHPDLV:';
 // Step by step (Dec 2026): for now the cashier only picks the driver; the charge goes on his name like before.
 // The invoice amount and the driver's QR scan come later: set to true then.
 const CC_USE_QR=false;
-const CC_BUILD='20261218k'; /* ccBuild:20261218k */
+const CC_BUILD='20261218l'; /* ccBuild:20261218l */
 const CC_EN=()=>document.documentElement.lang==='en';
 const CCT=k=>({
   title:['جايي من الكول سنتر','From the call center'],
@@ -1451,7 +1451,14 @@ async function ccLoadAppDrivers(){
   const mine=list.filter(x=>x.name&&(!x.company||x.company===ccCompany()));
   if(mine.length)ccAppDrv=mine;
 }
-function ccDrvUid(name){const a=ccAppDrv.find(x=>ccNorm(x.name)===ccNorm(name));return a?a.uid:'manual'}
+// Each book driver is tied to his app account by its fixed id the first time the names match; after that the
+// tie holds even if a name is spelled differently later.
+function ccDrvUid(name){
+  const links=db.settings.drvLinks||(db.settings.drvLinks={});
+  if(links[name]&&(!ccAppDrv.length||ccAppDrv.some(x=>x.uid===links[name])))return links[name];
+  const a=ccAppDrv.find(x=>ccNorm(x.name)===ccNorm(name));
+  if(a){links[name]=a.uid;save()}
+  return a?a.uid:'manual'}
 // An order typed by hand (no location) still goes to the driver's app when he has an account there:
 // he photographs the invoice and the shop follows it like the others. Written as 'new' + hidden (the
 // only way the book may create one), then sent out to the driver straight away.
