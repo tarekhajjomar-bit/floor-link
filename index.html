@@ -1780,7 +1780,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v123</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v124</span>
         <script>/* Shown as v1.2.0 style: 120 -> 1.2.0, 121 -> 1.2.1, 200 -> 2.0.0. The "build vNNN" text stays the source. */
         (function(){ var e=document.getElementById("appBuild"); var m=e && e.textContent.match(/build v(\d+)/); if(!m) return; var n=+m[1];
           e.textContent="v"+Math.floor(n/100)+"."+(Math.floor(n/10)%10)+"."+(n%10); e.title="build "+n; })();</script>
@@ -7437,6 +7437,7 @@ function doSignup(){
 }
 
 var KITCHEN_OS_URL = "https://shoppies-kitchen.web.app/";
+var KC_OPEN_SECTIONS = ["chicken"];   // gradual launch (Dec 2026): only these kitchen sections count in the summary; add "cooking" to open it
 var DRIVER_APP_URL = "driver.html";   // delivery drivers (role "driver") use the driver app only (Dec 2026)
 // ---- Kitchen section (Nov 2026): a read-only summary of Kitchen OS. Every read is allowed by the
 // Kitchen OS rules for the person's kitchen role; anything refused is simply left out. Nothing here
@@ -7465,7 +7466,8 @@ function loadKitchenSummary(force){
   ]).then(function(r){
     var D = { alerts: [] };
     var docs = function(x){ return x && x.docs ? x.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); }) : null; };
-    var plans = docs(r[0]), plan = plans && plans.length ? { lines: [].concat.apply([], plans.map(function(x){ return x.lines || []; })) } : null, prods = docs(r[1]);
+    var kcSec = function(x){ return !x.section || KC_OPEN_SECTIONS.indexOf(x.section) >= 0; };
+    var plans = (docs(r[0]) || []).filter(kcSec); if(!r[0]) plans = null; var plan = plans && plans.length ? { lines: [].concat.apply([], plans.map(function(x){ return x.lines || []; })) } : null, prods = docs(r[1]); if(prods) prods = prods.filter(kcSec);
     if(prods){
       var made = {}; prods.forEach(function(p){ made[p.recipeId] = (made[p.recipeId]||0) + (+p.qty||0); });
       var lines = (plan && plan.lines) || [];
