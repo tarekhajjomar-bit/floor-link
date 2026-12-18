@@ -78,6 +78,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>`${Math.round(+n||0).toLocaleString('en-US')} ل.ل.`;
 const COMPANY={shoppies:'شوبيز',omar_abrin:'الحاج عمر عبرين',omar_mina:'الحاج عمر الميناء'};
 let auth=null;try{auth=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+// Opened from a delivery book on this computer: use the book's own Floor Link connection, no second sign-in.
+if(!auth){try{const bk=new URLSearchParams(location.search).get('book');
+  for(const k of [bk,'shoppies_delivery_v1','alhajjomar_delivery_v1'].filter(Boolean)){const d=JSON.parse(localStorage.getItem(k)||'null'),fa=d&&d.settings&&d.settings.fbAuth;
+    if(fa&&fa.refreshToken){auth={uid:fa.uid,email:fa.email,refreshToken:fa.refreshToken};break}}}catch(e){}}
 let idTok=null,idExp=0,map=null,layer=null,timer=null,fitted=false;
 
 function fromFs(v){if(!v)return null;if('stringValue' in v)return v.stringValue;if('integerValue' in v)return +v.integerValue;if('doubleValue' in v)return v.doubleValue;
