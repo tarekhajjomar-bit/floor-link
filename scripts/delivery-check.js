@@ -29,5 +29,7 @@ const db = admin.firestore();
   users.users.filter((u) => /deliver|دليفري/i.test((u.email || "") + (u.displayName || ""))).forEach((u) =>
     console.log("USER", u.email, "| uid:", u.uid, "| tokens valid after:", u.tokensValidAfterTime, "| last sign-in:", u.metadata.lastSignInTime, "| last refresh:", u.metadata.lastRefreshTime, "| disabled:", u.disabled));
   const ud = await db.collection("users").get();
-  ud.docs.filter((d) => ["delivery", "driver"].includes(d.data().role)).forEach((d) => console.log("ROLE", d.id, d.data().role, d.data().company || "", d.data().disabled ? "disabled" : ""));
+  ud.docs.filter((d) => ["delivery", "driver"].includes(d.data().role)).forEach((d) => console.log("ROLE", d.id, d.data().role, d.data().company || "", d.data().disabled ? "disabled" : "", "| name:", d.data().role === "driver" ? (d.data().fullName || "") : "", "| approved:", d.data().approved));
+  const dl = await db.collection("driver_locations").get();
+  dl.docs.forEach((d) => console.log("DRIVERLOC", d.id, "| name:", d.data().name, "| company:", d.data().company, "| onShift:", d.data().onShift, "| at:", d.data().at, "| bg:", d.data().bg || false));
 })().catch((e) => { console.error(e); process.exit(1); });
