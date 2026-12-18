@@ -1356,7 +1356,7 @@ const CC_QR_PREFIX='SHPDLV:';
 // Step by step (Dec 2026): for now the cashier only picks the driver; the charge goes on his name like before.
 // The invoice amount and the driver's QR scan come later: set to true then.
 const CC_USE_QR=false;
-const CC_BUILD='20261218h'; /* ccBuild:20261218h */
+const CC_BUILD='20261218i'; /* ccBuild:20261218i */
 const CC_EN=()=>document.documentElement.lang==='en';
 const CCT=k=>({
   title:['جايي من الكول سنتر','From the call center'],
@@ -1513,9 +1513,19 @@ function ccTake(id){
 let ccAppDrv=[];
 const ccNorm=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');
 async function ccLoadAppDrivers(){
-  try{const d=await ccApi(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/driver_locations?pageSize=200`);
-    ccAppDrv=(d.documents||[]).map(x=>{const f=x.fields||{};return{uid:decodeURIComponent(x.name.split('/').pop()),name:(f.name&&f.name.stringValue)||'',company:(f.company&&f.company.stringValue)||''}})
-      .filter(x=>x.name&&(!x.company||x.company===ccCompany()))}catch(e){}
+  const base=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`,list=[];
+  // Every driver account in Floor Link (role driver), whether or not he has opened the app yet…
+  try{const res=await ccApi(`${base}:runQuery`,{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'users'}],
+      where:{fieldFilter:{field:{fieldPath:'role'},op:'EQUAL',value:{stringValue:'driver'}}}}})});
+    (res||[]).filter(x=>x.document).forEach(x=>{const f=x.document.fields||{};
+      if(f.disabled&&f.disabled.booleanValue)return;
+      list.push({uid:decodeURIComponent(x.document.name.split('/').pop()),name:(f.fullName&&f.fullName.stringValue)||'',company:(f.company&&f.company.stringValue)||''})})}catch(e){}
+  // …and, as before, those seen on the map.
+  try{const d=await ccApi(`${base}/driver_locations?pageSize=200`);
+    (d.documents||[]).forEach(x=>{const f=x.fields||{},uid=decodeURIComponent(x.name.split('/').pop());
+      if(!list.some(a=>a.uid===uid))list.push({uid,name:(f.name&&f.name.stringValue)||'',company:(f.company&&f.company.stringValue)||''})})}catch(e){}
+  const mine=list.filter(x=>x.name&&(!x.company||x.company===ccCompany()));
+  if(mine.length)ccAppDrv=mine;
 }
 function ccDrvUid(name){const a=ccAppDrv.find(x=>ccNorm(x.name)===ccNorm(name));return a?a.uid:'manual'}
 // An order typed by hand (no location) still goes to the driver's app when he has an account there:
