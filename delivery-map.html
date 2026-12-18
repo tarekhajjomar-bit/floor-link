@@ -123,11 +123,14 @@ function initMap(){
 async function refresh(){
   clearTimeout(timer);if(document.hidden||!auth)return;
   try{
-    const [locs,reqs]=await Promise.all([
+    const [locs,reqs,accts]=await Promise.all([
       api('/driver_locations?pageSize=200').then(j=>(j.documents||[]).map(docOf)),
       api(':runQuery',{structuredQuery:{from:[{collectionId:'delivery_requests'}],where:{fieldFilter:{field:{fieldPath:'status'},op:'IN',value:{arrayValue:{values:['new','taken','out'].map(s=>({stringValue:s}))}}}}}})
-        .then(r=>(r||[]).filter(x=>x.document).map(x=>docOf(x.document)))]);
-    draw(locs,reqs);$('#err').hidden=true;
+        .then(r=>(r||[]).filter(x=>x.document).map(x=>docOf(x.document))),
+      // every driver account, so a new driver shows in the list before he first opens the app
+      api(':runQuery',{structuredQuery:{from:[{collectionId:'users'}],where:{fieldFilter:{field:{fieldPath:'role'},op:'EQUAL',value:{stringValue:'driver'}}}}})
+        .then(r=>(r||[]).filter(x=>x.document).map(x=>docOf(x.document)).filter(u=>!u.disabled)).catch(()=>[])]);
+    draw(locs,reqs,accts);$('#err').hidden=true;
     const t=new Date();$('#updated').textContent=`بيتحدّث لحالو · آخر مرة ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
   }catch(e){
     if(e.auth)return signOut('انتهى الدخول. ادخل كمان مرة.');
@@ -135,7 +138,7 @@ async function refresh(){
   }
   timer=setTimeout(refresh,REFRESH);
 }
-function draw(locs,reqs){
+function draw(locs,reqs,accts){
   layer.clearLayers();const pts=[];
   const outs=reqs.filter(r=>r.status==='out'),waits=reqs.filter(r=>r.status!=='out');
   const drivers=locs.filter(d=>typeof d.lat==='number').sort((a,b)=>String(b.at).localeCompare(String(a.at)));
@@ -149,9 +152,14 @@ function draw(locs,reqs){
       .bindTooltip(`#${esc(r.code||r.id)} ${esc(r.name||'')} · مع ${esc(r.driverName||'')}`).addTo(layer);pts.push([r.lat,r.lng])});
   if(!fitted&&pts.length){map.fitBounds(L.latLngBounds(pts.concat([SHOP])).pad(.2));fitted=true}
   const shown=drivers.filter(d=>stateOf(d)!=='off'||ageMin(d.at)<12*60);
-  $('#drivers').innerHTML=shown.length?shown.map((d,i)=>{const s=stateOf(d),n=outs.filter(r=>r.driverUid===d.id).length;
+  // Driver accounts not tracking now (never opened the app, or off for a long time): listed at the end.
+  const quiet=(accts||[]).filter(u=>!shown.some(d=>d.id===u.id)).map(u=>({id:u.id,name:u.fullName||'',company:u.company||'',quiet:true,
+    n:outs.filter(r=>r.driverUid===u.id).length,seen:(locs.find(l=>l.id===u.id)||{}).at}));
+  $('#drivers').innerHTML=(shown.length?shown.map((d,i)=>{const s=stateOf(d),n=outs.filter(r=>r.driverUid===d.id).length;
     return `<button type="button" class="item" data-i="${i}"><b>${esc(d.name||'—')}</b><span class="state ${s}">${s==='on'?'شغّال':s==='old'?'وقف يبعت':'الشفت مسكّر'}</span>
-      <small>${esc(COMPANY[d.company]||'')} · ${n?`معو ${n} طلبية`:'ما معو طلبيات'}</small><small>${ago(d.at)}</small></button>`}).join(''):'<div class="empty">ما في درايفرية عالشفت هلق.</div>';
+      <small>${esc(COMPANY[d.company]||'')} · ${n?`معو ${n} طلبية`:'ما معو طلبيات'}</small><small>${ago(d.at)}</small></button>`}).join(''):'<div class="empty">ما في درايفرية عالشفت هلق.</div>')
+    +quiet.map(u=>`<div class="item"><b>${esc(u.name||'—')}</b><span class="state off">${u.n?'معو طلبية والتتبع مش شغّال':(u.seen?'الشفت مسكّر':'بعدو ما فتح الأبليكيشن')}</span>
+      <small>${esc(COMPANY[u.company]||'')} · ${u.n?`معو ${u.n} طلبية`:'ما معو طلبيات'}</small><small>${u.seen?ago(u.seen):''}</small></div>`).join('');
   $('#drivers').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const d=shown[+b.dataset.i];map.setView([d.lat,d.lng],16);d._m&&d._m.openTooltip()});
   $('#outs').innerHTML=outs.length?outs.map(r=>`<div class="item"><b>#${esc(r.code||r.id)} ${esc(r.name||'')}</b><span class="state">${esc(r.driverName||'')}</span>
     <small>${esc(COMPANY[r.company]||'')} · ${esc(/^\d+$/.test(String(r.zone??''))?'زون '+r.zone:(r.zone||'—'))}</small><small>${money((+r.invoiceAmount||0)+(+r.charge||0))}</small></div>`).join(''):'<div class="empty">ما في طلبيات بالطريق.</div>';
