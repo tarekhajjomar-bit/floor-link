@@ -198,10 +198,12 @@ async function loadMe(){
   const d=docOf(await api('/users/'+encodeURIComponent(st.uid)));
   if(d.role!=='driver'||d.disabled){const e=new Error('notdriver');e.notdriver=true;throw e}
   st.name=d.fullName||st.email;st.company=d.company||'';saveSt();
+  if(APP)try{DriverApp.signIn(JSON.stringify({uid:st.uid,refreshToken:st.refreshToken,name:st.name,company:st.company}))}catch(e){}
   document.body.classList.toggle('omar',/^omar/.test(st.company));
   $('meta[name=theme-color]').content=/^omar/.test(st.company)?'#2E4A1E':'#E31E24';
 }
 function signOut(msg){
+  if(APP)try{DriverApp.signOut()}catch(e){}
   stopTracking(false);st={};idTok=null;saveSt();ui.err=msg||'';ui.view='login';render();
 }
 
@@ -257,6 +259,7 @@ async function takePhoto(r,file){
 /* An order the cashier gave this driver: open it straight away with its map, and keep tracking on while it is carried. */
 function seenIds(){try{return JSON.parse(localStorage.getItem('drv_seen_'+st.uid)||'[]')}catch(e){return[]}}
 function gotOrders(){
+  if(APP)try{DriverApp.orders(ui.orders.length)}catch(e){}
   const seen=seenIds(),fresh=ui.orders.filter(r=>!seen.includes(r.id));
   if(ui.orders.length&&!st.onShift){st.onShift=true;saveSt()}
   if(ui.orders.length){startTracking();sendPos(true)}
@@ -268,12 +271,18 @@ function gotOrders(){
     if(ui.view!=='order'||!ui.current||ui.current.demo){stopScan();ui.current=r;ui.view='order';ui.err='';render()}
   }else if(ui.view==='order'&&ui.current&&!ui.current.demo&&!ui.orders.some(r=>r.id===ui.current.id)&&!ui.busy){ui.current=null;ui.view='home'}
 }
+/* ---------- inside the Android app: it tracks with the phone locked (the page only shows the map) ---------- */
+const APP=!!window.DriverApp;
+const appTracking=()=>{try{return APP&&DriverApp.tracking()}catch(e){return false}};
+window.appNotice=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,9000)};
+window.appResume=()=>{if(st.refreshToken)refresh()};
 /* ---------- tracking ---------- */
 let watchId=null,lastSent=null,lastPos=null,wake=null,trackState='off';
 function dist(a,b){const R=6371e3,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng);
   const h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 async function sendPos(force){
   if(!lastPos||!st.onShift)return;
+  if(appTracking()){trackState='on';if(ui.view==='home')renderTrack();return}   // the app sends it
   const now=Date.now();
   if(!force&&lastSent&&now-lastSent.at<SEND_EVERY_MS&&dist(lastSent,lastPos)<MOVE_M)return;
   lastSent={at:now,lat:lastPos.lat,lng:lastPos.lng};
@@ -283,6 +292,7 @@ async function sendPos(force){
   if(ui.view==='home')renderTrack();
 }
 function startTracking(){
+  if(APP)try{DriverApp.start()}catch(e){}
   if(!('geolocation' in navigator)){trackState='nogps';renderTrack();return}
   if(watchId===null)watchId=navigator.geolocation.watchPosition(p=>{
       lastPos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};sendPos(false);moveMe(false)},
@@ -290,6 +300,7 @@ function startTracking(){
   keepAwake();
 }
 async function stopTracking(sendOff){
+  if(APP){try{if(!DriverApp.stop())return}catch(e){}}
   if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}
   if(wake){try{await wake.release()}catch(e){}wake=null}
   trackState='off';
@@ -305,7 +316,11 @@ function trackHtml(){
   if(ui.orders.length&&trackState==='denied')return `<div class="note err" role="alert" style="font-size:17px;font-weight:700">معك طلبية واللوكيشن مسكّر. افتح إعدادات التلفون واسمح بالموقع لهالأبليكيشن، والمحل عم يشوف إنو التتبع واقف.</div>`;
   const m={on:['on','التتبع شغّال، لوكيشنك عم ينبعت للمحل'],off:['warn','عم يبلّش التتبع…'],warn:['warn','التتبع واقف شوي، عم يرجع يجرّب'],
     denied:['warn','التلفون مانع اللوكيشن. افتح الإعدادات واسمح بالموقع لهالأبليكيشن'],nogps:['warn','هالتلفون ما بيعطي لوكيشن']}[trackState]||['warn',''];
-  return `<div class="trk ${m[0]}"><i></i>${m[1]}</div>`+(trackState==='on'?`<div class="lbl" style="text-align:center">خلّي الأبليكيشن مفتوح والشاشة ضاوية، وإلا بيوقف التتبع</div>`:'');
+  if(APP){let bgOk=true;try{bgOk=DriverApp.lockedOk()}catch(e){}
+    return `<div class="trk ${trackState==='on'?'on':'warn'}"><i></i>${trackState==='on'?'التتبع شغّال، حتى والتلفون مقفول':m[1]}</div>`+(bgOk?'':`<div class="note err" role="alert">اسمح بالموقع «طول الوقت» (Allow all the time) لتطبيق الدليفري، وإلا بيوقف التتبع لما تقفل التلفون.</div>`)}
+  const android=/Android/i.test(navigator.userAgent);
+  return `<div class="trk ${m[0]}"><i></i>${m[1]}</div>`+(trackState==='on'?`<div class="lbl" style="text-align:center">خلّي الأبليكيشن مفتوح والشاشة ضاوية، وإلا بيوقف التتبع</div>`:'')
+    +(android?`<a class="ghost" style="display:grid;place-items:center;text-decoration:none;margin-top:8px" href="driver-app/ShoppiesDriver.apk">نزّل تطبيق الأندرويد: التتبع بيضل شغّال والتلفون مقفول</a>`:'');
 }
 function renderTrack(){const el=$('#trk');if(el)el.innerHTML=trackHtml()}
 
