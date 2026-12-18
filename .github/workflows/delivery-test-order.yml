@@ -1,0 +1,24 @@
+name: Delivery — give a driver a test order
+on:
+  workflow_dispatch:
+    inputs:
+      driver_uid:
+        description: "Driver account id"
+        required: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies
+        working-directory: scripts
+        run: npm install
+      - name: Test order
+        working-directory: scripts
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          DRIVER_UID: ${{ github.event.inputs.driver_uid }}
+        run: node delivery-test-order.js "$DRIVER_UID"
