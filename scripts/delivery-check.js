@@ -18,6 +18,12 @@ const db = admin.firestore();
   const reqs = rq.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   console.log("DELIVERY REQUESTS:", reqs.length);
   reqs.slice(0, 40).forEach((r) => console.log(" ", r.id, "| company:", r.company, "| status:", r.status, "| source:", r.source, "| created:", r.createdAt, "| driver:", r.driverName || "", "| zone:", r.zone || "-", "| zoneId:", r.zoneId || "-", "| zonePrice:", r.zonePrice, "| charge:", r.charge, "| water:", r.water, "| hasLoc:", typeof r.lat === "number", "| takenBook:", r.takenBook || "-", "| takenAt:", r.takenAt || "-"));
+  // Saved delivery customers (no names or numbers): how many have a location, and the newest ones
+  const dc = await db.collection("delivery_customers").get();
+  const cs = dc.docs.map((d) => d.data()).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  console.log("CUSTOMERS:", cs.length, "| with location:", cs.filter((c) => typeof c.lat === "number").length,
+    "| lat as text:", cs.filter((c) => typeof c.lat === "string").length);
+  cs.slice(0, 8).forEach((c) => console.log("  CUST", c.updatedAt, "| company:", c.company, "| lat:", typeof c.lat, c.lat != null ? Number(c.lat).toFixed(5) : "-", "| lng:", c.lng != null ? Number(c.lng).toFixed(5) : "-", "| source:", c.source, "| by:", c.by ? "yes" : "no"));
   // Drawn delivery zones: when last saved and how many per branch (read-only)
   const zd = await db.doc("settings/delivery_zones").get();
   if (!zd.exists) console.log("ZONES: none saved");
