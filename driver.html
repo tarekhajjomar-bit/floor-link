@@ -219,6 +219,9 @@ async function refresh(){
     const today=new Date();const day=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
     const mine=done.filter(r=>{const t=new Date(r.deliveredAt||0);return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`===day});
     ui.delivered=mine.length;
+    // His part of the charge for each order he delivered today (written by the cash book), added up.
+    ui.today=mine.slice().sort((a,b)=>String(b.deliveredAt).localeCompare(String(a.deliveredAt)));
+    ui.payToday=mine.reduce((a,r)=>a+(+r.driverPay||0),0);ui.payMissing=mine.some(r=>r.driverPay==null);
     const last=mine.map(r=>r.deliveredAt).sort().pop();ui.lastDelivered=last?(d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`)(new Date(last)):'';
     ui.err='';
   }catch(e){if(e.auth)return signOut('انتهى الدخول. ادخل كمان مرة.');if(e.notdriver)return signOut('هيدا الحساب مش حساب درايفر.');
@@ -563,7 +566,9 @@ function render(){
       <button class="scan" type="button" id="scanBtn">سكان طلبية<small>وجّه الكاميرا عالـ QR على شاشة الكاش دليفري</small></button>
       ${myOrders().length?`<div class="lbl">معك هلق (${myOrders().length})</div>`+myOrders().map(r=>`<button type="button" class="ord" data-id="${esc(r.id)}">
         <span class="n" dir="ltr">#${esc(codeOf(r))}</span><span><b>${esc(r.name||'—')}</b><span>${esc(areaOf(r))}</span>${changeTxt(r)?`<span class="chgs">${esc(changeTxt(r))}</span>`:''}</span><span class="amt">${r.invoiceNo?'فاتورة '+esc(r.invoiceNo):''}</span></button>`).join(''):''}
-      <div class="two"><div class="card stat"><span class="lbl">وصّلت اليوم</span><b>${ui.delivered}</b></div><div class="card stat"><span class="lbl">آخر توصيلة</span><b dir="ltr" style="text-align:right">${esc(ui.lastDelivered||'—')}</b></div></div>
+      <div class="card"><span class="lbl">شارجك اليوم</span><div class="big">${Math.round(ui.payToday||0).toLocaleString('en-US')} <small>ل.ل.</small></div>
+        <div class="lbl">${ui.delivered} توصيلة${ui.lastDelivered?' · آخر وحدة '+esc(ui.lastDelivered):''}${ui.payMissing?' · في طلبية حصّتها بعد ما انحسبت بالدفتر':''}</div>
+        ${(ui.today||[]).length?`<div style="margin-top:8px">${ui.today.map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span><b dir="ltr">#${esc(codeOf(r))}</b> ${esc(r.name||'')}</span><b>${r.driverPay!=null?Math.round(+r.driverPay).toLocaleString('en-US'):'—'}</b></div>`).join('')}</div>`:''}</div>
       ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
       ${ui.orders.length?`<button class="ghost" type="button" disabled>التتبع بيضل شغّال طول ما معك طلبية</button>`:`<button class="ghost" type="button" id="shiftBtn">${st.onShift?'خلّصت الشفت (وقّف التتبع)':'بلّشت الشفت (شغّل التتبع)'}</button>`}
       <div class="foot"><button type="button" class="link" id="outBtn">خروج من الحساب</button></div>`;

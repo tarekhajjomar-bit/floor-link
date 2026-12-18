@@ -1274,7 +1274,7 @@ const CC_QR_PREFIX='SHPDLV:';
 // Step by step (Dec 2026): for now the cashier only picks the driver; the charge goes on his name like before.
 // The invoice amount and the driver's QR scan come later: set to true then.
 const CC_USE_QR=false;
-const CC_BUILD='20261218f'; /* ccBuild:20261218f */
+const CC_BUILD='20261218g'; /* ccBuild:20261218g */
 const CC_EN=()=>document.documentElement.lang==='en';
 const CCT=k=>({
   title:['جايي من الكول سنتر','From the call center'],
@@ -1457,7 +1457,7 @@ async function ccSendToApp(o){
   const uid=ccDrvUid(o.driver);if(uid==='manual')return;
   const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<5;i++)code+=A[Math.floor(Math.random()*A.length)];
   const now=new Date().toISOString(),url=ccDocUrl(code);
-  const f={code,company:ccCompany(),status:'new',hidden:true,source:'book',invoiceNo:o.invNo||'',name:String(o.customer||'').replace(/[\u2066\u2069]/g,''),zone:o.area||'',charge:+o.charge||0,createdAt:now,driverUid:''};
+  const f={code,company:ccCompany(),status:'new',hidden:true,source:'book',invoiceNo:o.invNo||'',driverPay:+o.charge||0,name:String(o.customer||'').replace(/[\u2066\u2069]/g,''),zone:o.area||'',charge:+o.charge||0,createdAt:now,driverUid:''};
   try{
     await ccApi(url+'?currentDocument.exists=false',{method:'PATCH',body:JSON.stringify({fields:toFs(f).mapValue.fields})});
     await ccPatch(code,{status:'out',hidden:false,driverName:o.driver,driverUid:uid,takenAt:now,outAt:now,takenBook:db.settings.branch||''});
@@ -1653,6 +1653,7 @@ function ccSetDriverCharge(o,pay){
   o.cust=+o.charge||0;o.charge=pay;o.driverPay=pay;
   const L=CC_EN()?'customer pays ':'الزبون بيدفع ';
   if(o.cust!==pay)o.area=[o.area,L+fmtN(o.cust)].filter(Boolean).join(' · ');
+  if(o.reqId&&fbReady())ccPatch(o.reqId,{driverPay:pay}).catch(()=>{});   // the driver sees his part on his app
   return true;
 }
 function ccFixPays(){
