@@ -25,9 +25,9 @@ const db = admin.firestore();
     "| lat as text:", cs.filter((c) => typeof c.lat === "string").length);
   cs.slice(0, 8).forEach((c) => console.log("  CUST", c.updatedAt, "| company:", c.company, "| lat:", typeof c.lat, c.lat != null ? Number(c.lat).toFixed(5) : "-", "| lng:", c.lng != null ? Number(c.lng).toFixed(5) : "-", "| source:", c.source, "| by:", c.by ? "yes" : "no"));
   // Phone orders today: shared link, point, and the nearest saved customer (distance only, no names)
-  const rq = await db.collection("delivery_requests").where("createdAt", ">", new Date(Date.now() - 864e5).toISOString()).get();
+  const rq2 = await db.collection("delivery_requests").where("createdAt", ">", new Date(Date.now() - 864e5).toISOString()).get();
   const km = (a, b) => { const r = Math.PI / 180, dl = (b.lat - a.lat) * r, dn = (b.lng - a.lng) * r; const x = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dn / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(x)); };
-  rq.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => r.source === "phone").sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 12).forEach((r) => {
+  rq2.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => r.source === "phone").sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 12).forEach((r) => {
     const near = cs.filter((c) => typeof c.lat === "number" && typeof r.lat === "number").map((c) => ({ d: km(c, r), samePhone: c.phone && r.phone && String(c.phone).slice(-8) === String(r.phone).slice(-8) })).sort((a, b) => a.d - b.d);
     const own = cs.filter((c) => c.phone && r.phone && String(c.phone).slice(-8) === String(r.phone).slice(-8)).map((c) => Math.round(km(c, r) * 1000));
     console.log("  LOC", r.id, r.createdAt, "| saved:", r.saved, "| nearest saved m:", near[0] ? Math.round(near[0].d * 1000) : "-", "| same-number customer m:", own.join(",") || "none", "| src:", (r.locSrc || "").replace(/[?&](entry|g_ep|skid|hl|utm_[a-z]+)=[^&]*/g, "").slice(0, 160));
