@@ -562,7 +562,7 @@ function render(){
     app.innerHTML=`<div id="trk">${trackHtml()}</div>
       <button class="scan" type="button" id="scanBtn">سكان طلبية<small>وجّه الكاميرا عالـ QR على شاشة الكاش دليفري</small></button>
       ${myOrders().length?`<div class="lbl">معك هلق (${myOrders().length})</div>`+myOrders().map(r=>`<button type="button" class="ord" data-id="${esc(r.id)}">
-        <span class="n" dir="ltr">#${esc(codeOf(r))}</span><span><b>${esc(r.name||'—')}</b><span>${esc(areaOf(r))}</span>${changeTxt(r)?`<span class="chgs">${esc(changeTxt(r))}</span>`:''}</span><span class="amt">${esc(money(toCollect(r)))}</span></button>`).join(''):''}
+        <span class="n" dir="ltr">#${esc(codeOf(r))}</span><span><b>${esc(r.name||'—')}</b><span>${esc(areaOf(r))}</span>${changeTxt(r)?`<span class="chgs">${esc(changeTxt(r))}</span>`:''}</span><span class="amt">${r.invoiceNo?'فاتورة '+esc(r.invoiceNo):''}</span></button>`).join(''):''}
       <div class="two"><div class="card stat"><span class="lbl">وصّلت اليوم</span><b>${ui.delivered}</b></div><div class="card stat"><span class="lbl">آخر توصيلة</span><b dir="ltr" style="text-align:right">${esc(ui.lastDelivered||'—')}</b></div></div>
       ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
       ${ui.orders.length?`<button class="ghost" type="button" disabled>التتبع بيضل شغّال طول ما معك طلبية</button>`:`<button class="ghost" type="button" id="shiftBtn">${st.onShift?'خلّصت الشفت (وقّف التتبع)':'بلّشت الشفت (شغّل التتبع)'}</button>`}
@@ -591,8 +591,7 @@ function render(){
     app.innerHTML=`${r.demo?'<div class="demo">طلبية تجربة: هيك بتطلع الطلبية بس تعمل سكان</div>':''}
       <div class="card"><div class="lbl" dir="ltr" style="text-align:right">#${esc(codeOf(r))}</div><div class="name">${esc(r.name||'—')}</div><div class="lbl">${esc(areaOf(r))}</div></div>
       ${changeTxt(r)?`<div class="chg">${esc(changeTxt(r))}</div>`:''}
-      ${r.source==='book'?`<div class="card"><div class="lbl">الشارج تبعك</div><div class="big">${Math.round(+r.charge||0).toLocaleString('en-US')} <small>ل.ل.</small></div><div class="lbl">ومن الزبون بتقبض المبلغ يلي عالفاتورة</div></div>`:`<div class="card"><div class="lbl">لازم تقبض من الزبون</div><div class="big">${Math.round(toCollect(r)).toLocaleString('en-US')} <small>ل.ل.</small></div>
-        <div class="lbl">الفاتورة ${esc(money(r.invoiceAmount))} + الشارج ${esc(money(r.charge))}</div></div>`}
+      <div class="card"><div class="lbl">من الزبون بتقبض</div><div class="name" style="font-size:20px">المبلغ يلي مكتوب عالفاتورة${r.invoiceNo?` رقم <b dir="ltr">${esc(r.invoiceNo)}</b>`:''}</div><div class="lbl" style="margin-top:4px">شارج الدليفري محسوب جوّا الفاتورة، لا تزيد شي فوقها.</div></div>
       ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
       ${ready?`<button class="primary" type="button" id="takeBtn" ${ui.busy?'disabled':''}>${r.demo?'أخدتها (تجربة)':'أخدتها، سجّلها عليّ'}</button>`:`<div class="note err">هالطلبية مش جاهزة إلك.</div>`}`;
     const tb=$('#takeBtn');if(tb)tb.onclick=takeIt;
@@ -612,8 +611,7 @@ function render(){
       <div class="card"><div class="name">${esc(r.name||'—')}</div><div class="lbl" style="margin-top:4px">${esc(areaOf(r))}</div>${r.invoiceNo?`<div class="lbl" style="margin-top:4px">فاتورة رقم <b dir="ltr">${esc(r.invoiceNo)}</b></div>`:''}${r.arrivedAt?'<div class="lbl" style="color:var(--ok);font-weight:700;margin-top:4px">وصلت عند الزبون</div>':''}</div>
       ${changeTxt(r)?`<div class="chg">${esc(changeTxt(r))}</div>`:''}
       ${hasLoc?'<div class="navwrap"><div class="routebar" id="routeBar"><span id="routeTxt">عم يحسب الطريق…</span><small>الطريق للزبون</small></div><div class="navtop" role="status" aria-live="polite"><span class="arrow" id="navArrow">↑</span><div><b id="navDist">…</b><span id="navText">عم يحسب الطريق</span></div></div><div class="minimap" id="minimap" aria-label="خريطة الطريق"></div><button type="button" class="recenter" id="recenter" hidden>رجّع عليّ</button><button type="button" class="looksw" id="mapLook">خريطة</button><button type="button" class="startnav" id="startNav">ابدأ الطريق</button><div class="navbot"><div><b id="navLeft">…</b></div><button type="button" class="mute" id="navMute">صوت: شغّال</button><button type="button" class="x" id="navExit">وقّف</button></div></div>':''}
-      ${r.source==='book'?`<div class="card"><div class="lbl">الشارج تبعك</div><div class="big">${Math.round(+r.charge||0).toLocaleString('en-US')} <small>ل.ل.</small></div><div class="lbl">ومن الزبون بتقبض المبلغ يلي عالفاتورة</div></div>`:`<div class="card"><div class="lbl">لازم تقبض من الزبون</div><div class="big">${Math.round(toCollect(r)).toLocaleString('en-US')} <small>ل.ل.</small></div>
-        <div class="lbl">الفاتورة ${esc(money(r.invoiceAmount))} + الشارج ${esc(money(r.charge))}</div></div>`}
+      <div class="card"><div class="lbl">من الزبون بتقبض</div><div class="name" style="font-size:20px">المبلغ يلي مكتوب عالفاتورة${r.invoiceNo?` رقم <b dir="ltr">${esc(r.invoiceNo)}</b>`:''}</div><div class="lbl" style="margin-top:4px">شارج الدليفري محسوب جوّا الفاتورة، لا تزيد شي فوقها.</div></div>
       ${hasLoc?`<a class="ghost" style="display:grid;place-items:center;text-decoration:none" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}" target="_blank" rel="noopener">افتح الطريق بـ Google Maps</a>
       <div class="lbl" style="text-align:center">Google Maps بيوقّف التتبع. الأحسن تمشي عالخريطة هون.</div>`:''}
       ${r.demo?`<div class="two"><button class="ghost" type="button" id="callShop">خلّوا المحل يتصل بالزبون</button>${r.arrivedAt?'<button class="ghost" type="button" disabled>خبّرنا الزبون إنك تحت</button>':'<button class="primary" type="button" id="arrived" style="min-height:48px;font-size:16px">وصلت، خبّروا الزبون</button>'}</div>`:''}
@@ -621,7 +619,7 @@ function render(){
       <button class="okbtn" type="button" id="doneBtn" ${ui.busy?'disabled':''}>توصّلت وقبضت</button>`;
     const cs=$('#callShop');if(cs)cs.onclick=()=>askShop(r,'call');
     const ar=$('#arrived');if(ar)ar.onclick=()=>askShop(r,'arrived');
-    $('#doneBtn').onclick=()=>{if(confirm(`أكيد وصّلت #${codeOf(r)} وقبضت ${money(toCollect(r))}؟`))deliver()};
+    $('#doneBtn').onclick=()=>{if(confirm(`أكيد وصّلت #${codeOf(r)} وقبضت المبلغ يلي عالفاتورة؟`))deliver()};
     if(hasLoc)drawMiniMap(r);
   }
 }
