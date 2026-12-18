@@ -435,4 +435,55 @@ async function sendTestNotification() {
   );
 }
 
-module.exports = { sendDailyExpirySummary, checkExpiry, checkSupervisorReminders, merchandiserReminder, checkExpiryPulls };
+/** Type 8 — expiry follow-up for each merchandiser (Dec 2026).
+ *  Every morning, each merchandiser gets one push listing the items that are within the next 30 days and that they should
+ *  go and check: update the quantity and make sure the date is right. "Theirs" = items they scanned themselves, plus
+ *  anything in their own department and branch. An item is left alone for 2 days after its quantity was last updated
+ *  (or after it was added), so updating quietly stops the nagging. Expired items stay on the list until they are pulled. */
+const FOLLOWUP_WINDOW_DAYS = 30, FOLLOWUP_REPEAT_DAYS = 2;
+const beirutDay = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Beirut" }).format(d);   // YYYY-MM-DD
+const dayNum = (ymd) => Math.round(Date.UTC(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10)) / 86400000);
+function lastQtyTouch(item) {
+  let best = item.createdAt || "";
+  (Array.isArray(item.history) ? item.history : []).forEach((h) => { if (h && h.action === "qty_updated" && String(h.at || "") > best) best = h.at; });
+  return best;
+}
+/** Pure helper (easy to test): the items a merchandiser should follow up today, soonest first. */
+function followUpItems(user, items, now) {
+  const today = dayNum(beirutDay(now));
+  return items.filter((d) => {
+    if (!d.expiryDate || d.status === "deleted" || d.deleteRequestPending) return false;
+    if (d.status && d.status !== "active") return false;
+    const mine = (d.createdBy && d.createdBy.userId === user.id) ||
+      (d.company === user.company && user.department && d.category === user.department);
+    if (!mine) return false;
+    const left = dayNum(d.expiryDate) - today;
+    if (left > FOLLOWUP_WINDOW_DAYS) return false;
+    const touched = lastQtyTouch(d);
+    if (touched && today - dayNum(beirutDay(new Date(touched))) < FOLLOWUP_REPEAT_DAYS) return false;
+    return true;
+  }).map((d) => Object.assign({}, d, { daysLeft: dayNum(d.expiryDate) - today }))
+    .sort((a, b) => a.daysLeft - b.daysLeft);
+}
+async function merchandiserExpiryFollowUp() {
+  const users = (await db.collection("users").where("role", "==", "merchandiser").get()).docs
+    .map((x) => Object.assign({ id: x.id }, x.data())).filter((u) => !u.disabled);
+  if (!users.length) return;
+  const items = (await db.collection("expiry_items").where("status", "==", "active").get()).docs.map((x) => x.data());
+  const now = new Date();
+  const when = (n) => n < 0 ? "منتهي" : n === 0 ? "بينتهي اليوم" : "باقي " + n + " يوم";
+  for (const u of users) {
+    const list = followUpItems(u, items, now);
+    if (!list.length) continue;
+    const tokens = await getTokens({ userId: u.id });
+    if (!tokens.length) continue;
+    const lines = list.slice(0, 6).map((p) => `• ${p.productName || p.barcode || "منتج"} — ${when(p.daysLeft)}${p.qty ? " · كمية " + p.qty : ""}`);
+    if (list.length > 6) lines.push(`• و${list.length - 6} غيرهن`);
+    lines.push("حدّث الكمية وتأكد من التاريخ");
+    const expired = list.filter((p) => p.daysLeft <= 0).length;
+    const title = expired ? `🔴 ${expired} منتهي/بينتهي اليوم · ${list.length} بحاجة متابعة` : `📦 ${list.length} ${list.length === 1 ? "صنف" : "أصناف"} قرّبو ينتهو — حدّث الكمية`;
+    await sendToTokens(tokens, title, lines.join("\n"), { type: "expiry-followup" });
+  }
+}
+
+module.exports = { sendDailyExpirySummary, checkExpiry, checkSupervisorReminders, merchandiserReminder, checkExpiryPulls, merchandiserExpiryFollowUp, followUpItems };

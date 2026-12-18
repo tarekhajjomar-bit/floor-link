@@ -162,6 +162,8 @@ sched("expiryPulls", "every 10 minutes", N.checkExpiryPulls);
 sched("merchandiserReminder", "0 10 * * *", N.merchandiserReminder);
 sched("supervisorReminder", "0 20 * * *", N.checkSupervisorReminders);
 sched("expirySummary", "0 21 * * *", N.sendDailyExpirySummary);
+// Each merchandiser: items of theirs within 30 days to re-count and re-check (skips items updated in the last 2 days).
+sched("expiryFollowUp", "0 11 * * *", N.merchandiserExpiryFollowUp);
 
 // ---- Charcuterie chef desk (Dec 2026) ----
 // Fridge too warm on the open/close checklist -> the managers.
