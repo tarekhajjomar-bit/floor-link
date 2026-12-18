@@ -1070,7 +1070,7 @@ $('#entryForm').addEventListener('submit',e=>{
     const n=new Date(),id=uid();
     db.orders.push({id,date:ui.date,shift:ui.shift,time:`${pad(n.getHours())}:${pad(n.getMinutes())}`,driver:ui.driver,customer,area,charge,driverPay:ccPaySafe({charge}),ts:Date.now()});
     ui.flash=id;touch(ui.date,ui.shift);
-    if(save()){toast(T.added(customer,ui.driver));runCart();if(typeof ccSendToApp==='function')ccSendToApp(db.orders.find(x=>x.id===id))}
+    if(save()){toast(T.added(customer,ui.driver));runCart();if(typeof ccAfterAdd==='function')ccAfterAdd(db.orders.find(x=>x.id===id))}
     resetForm();
   }
   renderShift();$('#fCustomer').focus();
@@ -1356,7 +1356,7 @@ const CC_QR_PREFIX='SHPDLV:';
 // Step by step (Dec 2026): for now the cashier only picks the driver; the charge goes on his name like before.
 // The invoice amount and the driver's QR scan come later: set to true then.
 const CC_USE_QR=false;
-const CC_BUILD='20261218e'; /* ccBuild:20261218e */
+const CC_BUILD='20261218f'; /* ccBuild:20261218f */
 const CC_EN=()=>document.documentElement.lang==='en';
 const CCT=k=>({
   title:['جايي من الكول سنتر','From the call center'],
@@ -1453,7 +1453,7 @@ function ccRecord(r){
   db.orders.push({id,date:w.date,shift:w.shift,time:`${pad(n.getHours())}:${pad(n.getMinutes())}`,driver,
     customer:[r.name,r.phone?'\u2066'+ccPhone(r.phone)+'\u2069':''].filter(Boolean).join(' · '),   // the number kept left-to-right inside Arabic text
     area:[ccArea(r),ccChange(r)].filter(Boolean).join(' · '),charge:+r.charge||0,
-    invoice:+r.invoiceAmount||0,reqId:r.id,reqCode:ccCode(r),zoneId:r.zoneId||'',zp:r.zonePrice!=null?+r.zonePrice:(+r.charge||0)-(+r.waterExtra||0),wx:+r.waterExtra||0,ts:Date.now()});
+    invoice:+r.invoiceAmount||0,invNo:r.invoiceNo||'',reqId:r.id,reqCode:ccCode(r),zoneId:r.zoneId||'',zp:r.zonePrice!=null?+r.zonePrice:(+r.charge||0)-(+r.waterExtra||0),wx:+r.waterExtra||0,ts:Date.now()});
   {const o=db.orders[db.orders.length-1];if(ccZonesKnown())ccSetDriverCharge(o,ccPayFor(o.zp,o.zoneId)+o.wx)}   // else worked out as soon as the zones load
   touch(w.date,w.shift);s.done=true;s.at=Date.now();ui.flash=id;save();
   if(ccOpenId===r.id)closeModal();
@@ -1521,13 +1521,25 @@ function ccDrvUid(name){const a=ccAppDrv.find(x=>ccNorm(x.name)===ccNorm(name));
 // An order typed by hand (no location) still goes to the driver's app when he has an account there:
 // he photographs the invoice and the shop follows it like the others. Written as 'new' + hidden (the
 // only way the book may create one), then sent out to the driver straight away.
+// POS invoice number on every order (archive now, link to the POS later).
+const ccInvLbl=()=>CC_EN()?'POS invoice no.':'رقم الفاتورة';
+const ccInvClean=v=>String(v||'').replace(/[^\dA-Za-z\-\/]/g,'').slice(0,30);
+function ccInvField(){
+  if($('#fInv'))return;const a=$('#fArea');const l=a&&a.closest('label');if(!l)return;
+  l.insertAdjacentHTML('afterend',`<label class="field"><span class="lbl">${ccInvLbl()}</span><input id="fInv" inputmode="numeric" autocomplete="off" placeholder="${CC_EN()?'from the POS receipt':'من فاتورة الكاش'}"></label>`);
+}
+ccInvField();
+function ccAfterAdd(o){
+  const el=$('#fInv');if(o&&el){const v=ccInvClean(el.value);if(v){o.invNo=v;save();try{renderTable()}catch(e){}}el.value=''}
+  ccSendToApp(o);
+}
 async function ccSendToApp(o){
   if(!o||o.reqId||!fbReady())return;
   if(!ccAppDrv.length)await Promise.race([ccLoadAppDrivers(),new Promise(ok=>setTimeout(ok,2500))]);
   const uid=ccDrvUid(o.driver);if(uid==='manual')return;
   const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<5;i++)code+=A[Math.floor(Math.random()*A.length)];
   const now=new Date().toISOString(),url=ccDocUrl(code);
-  const f={code,company:ccCompany(),status:'new',hidden:true,source:'book',name:String(o.customer||'').replace(/[\u2066\u2069]/g,''),zone:o.area||'',charge:+o.charge||0,createdAt:now,driverUid:''};
+  const f={code,company:ccCompany(),status:'new',hidden:true,source:'book',invoiceNo:o.invNo||'',name:String(o.customer||'').replace(/[\u2066\u2069]/g,''),zone:o.area||'',charge:+o.charge||0,createdAt:now,driverUid:''};
   try{
     await ccApi(url+'?currentDocument.exists=false',{method:'PATCH',body:JSON.stringify({fields:toFs(f).mapValue.fields})});
     await ccPatch(code,{status:'out',hidden:false,driverName:o.driver,driverUid:uid,takenAt:now,outAt:now,takenBook:db.settings.branch||''});
@@ -1543,14 +1555,16 @@ async function ccPickDriver(r){
     <p class="muted"><span dir="ltr">${esc(ccPhone(r.phone))}</span>${ccArea(r)?' · '+esc(ccArea(r)):''}</p>
     ${ccChange(r)?`<p class="cc-chg">${esc(ccChange(r))}</p>`:''}
     <p>${cct('charge')}: <b class="m">${money(+r.charge||0)}</b>${ccZonesKnown()?` · ${ccPayLbl()}: <b class="m">${money(ccPayFor(r.zonePrice!=null?+r.zonePrice:(+r.charge||0)-(+r.waterExtra||0),r.zoneId)+(+r.waterExtra||0))}</b>`:''}</p>
+    <label class="field" style="margin-top:12px"><span class="lbl">${ccInvLbl()}</span><input id="ccInv" inputmode="numeric" autocomplete="off" placeholder="${CC_EN()?'from the POS receipt':'من فاتورة الكاش'}"></label>
     <p class="muted" style="margin-top:12px">${cct('pickDrv')}</p>
     ${ds.length?`<div class="chips">${ds.map(n=>`<button type="button" class="chip" data-ccdrv="${esc(n)}">${esc(n)}${ccDrvUid(n)!=='manual'?`<small style="display:block;font-size:11px;opacity:.75">${CC_EN()?'gets it on the app':'بتوصلو عالأبليكيشن'}</small>`:''}</button>`).join('')}</div>`:`<p class="cc-err">${cct('noDrivers')}</p>`}
     <div class="modal-actions"><button class="ghost-btn" type="button" id="ccCancel">${cct('cancelReq')}</button><button class="ghost-btn" data-close>${cct('close')}</button></div>`);
   $('#modalBody').querySelectorAll('[data-ccdrv]').forEach(b=>b.onclick=async()=>{
     $('#modalBody').querySelectorAll('[data-ccdrv]').forEach(x=>x.disabled=true);
     const now=new Date().toISOString();
-    try{await ccPatch(r.id,{status:'out',driverName:b.dataset.ccdrv,driverUid:ccDrvUid(b.dataset.ccdrv),takenAt:now,outAt:now,takenBook:db.settings.branch||''});
-      db.cc.seen[r.id]={at:Date.now()};ccRecord(Object.assign({},r,{status:'out',driverName:b.dataset.ccdrv}));ccPoll()}
+    const inv=ccInvClean(($('#ccInv')||{}).value);
+    try{await ccPatch(r.id,{status:'out',driverName:b.dataset.ccdrv,driverUid:ccDrvUid(b.dataset.ccdrv),takenAt:now,outAt:now,takenBook:db.settings.branch||'',invoiceNo:inv});
+      db.cc.seen[r.id]={at:Date.now()};ccRecord(Object.assign({},r,{status:'out',driverName:b.dataset.ccdrv,invoiceNo:inv}));ccPoll()}
     catch(e){$('#modalBody').querySelectorAll('[data-ccdrv]').forEach(x=>x.disabled=false);toast(cct('failed'),'err')}
   });
   $('#ccCancel').onclick=()=>{
@@ -1742,6 +1756,7 @@ setTimeout(()=>{if(fbReady())ccZonesLoad()},2000);setInterval(()=>{if(fbReady()&
    A "Photo" button on call-center orders in the table; the photo is kept 30 days. */
 {const _rt=renderTable;renderTable=function(){_rt.apply(this,arguments);
   document.querySelectorAll('#tbody tr[data-id]').forEach(tr=>{const o=db.orders.find(x=>x.id===tr.dataset.id),a=tr.querySelector('td.act');
+    if(o&&o.invNo&&tr.children[3]&&!tr.querySelector('.cc-inv'))tr.children[3].insertAdjacentHTML('beforeend',`<small class="cc-inv muted" style="display:block" dir="ltr">${ccInvLbl()} ${esc(o.invNo)}</small>`);
     if(o&&o.reqId&&a&&!a.querySelector('[data-ccphoto]'))a.insertAdjacentHTML('afterbegin',`<button type="button" data-ccphoto="${esc(o.reqId)}">${CC_EN()?'Photo':'صورة'}</button>`)})}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ccphoto]');if(!b)return;e.stopPropagation();
   const id=b.dataset.ccphoto,en=CC_EN();openModal(`<h2>${en?'Invoice photo':'صورة الفاتورة'}</h2><p class="muted" id="ccPh">${en?'Loading…':'عم يحمّل…'}</p><div class="modal-actions"><button class="ghost-btn" data-close>${cct('close')}</button></div>`);

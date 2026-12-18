@@ -602,14 +602,14 @@ function render(){
     const r=ui.current;if(!r){ui.view='home';return render()}
     const hasLoc=typeof r.lat==='number'&&typeof r.lng==='number';
     if(!hasPhoto(r)){
-      app.innerHTML=`<div class="card"><div class="name">${esc(r.name||'—')}</div><div class="lbl" style="margin-top:4px">${esc(areaOf(r))}</div></div>
+      app.innerHTML=`<div class="card"><div class="name">${esc(r.name||'—')}</div><div class="lbl" style="margin-top:4px">${esc(areaOf(r))}</div>${r.invoiceNo?`<div class="lbl" style="margin-top:4px">فاتورة رقم <b dir="ltr">${esc(r.invoiceNo)}</b></div>`:''}</div>
         <div class="card"><div class="name" style="font-size:20px">صوّر الفاتورة قبل ما تطلع من المحل</div><div class="lbl" style="margin-top:6px">${hasLoc?'بعدها بتنفتح الخريطة والطريق.':'بعدها بتطلعلك الطلبية.'}</div></div>
         <label class="okbtn" style="display:grid;place-items:center;cursor:pointer">صوّر الفاتورة<input type="file" accept="image/*" capture="environment" id="photoIn" hidden></label>`;
       $('#photoIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)takePhoto(r,f)};
       return;
     }
     app.innerHTML=`${r.demo?'<div class="demo">طلبية تجربة: جرّب كل الأزرار، ما في شي بينبعت</div>':''}
-      <div class="card"><div class="name">${esc(r.name||'—')}</div><div class="lbl" style="margin-top:4px">${esc(areaOf(r))}</div>${r.arrivedAt?'<div class="lbl" style="color:var(--ok);font-weight:700;margin-top:4px">وصلت عند الزبون</div>':''}</div>
+      <div class="card"><div class="name">${esc(r.name||'—')}</div><div class="lbl" style="margin-top:4px">${esc(areaOf(r))}</div>${r.invoiceNo?`<div class="lbl" style="margin-top:4px">فاتورة رقم <b dir="ltr">${esc(r.invoiceNo)}</b></div>`:''}${r.arrivedAt?'<div class="lbl" style="color:var(--ok);font-weight:700;margin-top:4px">وصلت عند الزبون</div>':''}</div>
       ${changeTxt(r)?`<div class="chg">${esc(changeTxt(r))}</div>`:''}
       ${hasLoc?'<div class="navwrap"><div class="routebar" id="routeBar"><span id="routeTxt">عم يحسب الطريق…</span><small>الطريق للزبون</small></div><div class="navtop" role="status" aria-live="polite"><span class="arrow" id="navArrow">↑</span><div><b id="navDist">…</b><span id="navText">عم يحسب الطريق</span></div></div><div class="minimap" id="minimap" aria-label="خريطة الطريق"></div><button type="button" class="recenter" id="recenter" hidden>رجّع عليّ</button><button type="button" class="looksw" id="mapLook">خريطة</button><button type="button" class="startnav" id="startNav">ابدأ الطريق</button><div class="navbot"><div><b id="navLeft">…</b></div><button type="button" class="mute" id="navMute">صوت: شغّال</button><button type="button" class="x" id="navExit">وقّف</button></div></div>':''}
       ${r.source==='book'?`<div class="card"><div class="lbl">الشارج تبعك</div><div class="big">${Math.round(+r.charge||0).toLocaleString('en-US')} <small>ل.ل.</small></div><div class="lbl">ومن الزبون بتقبض المبلغ يلي عالفاتورة</div></div>`:`<div class="card"><div class="lbl">لازم تقبض من الزبون</div><div class="big">${Math.round(toCollect(r)).toLocaleString('en-US')} <small>ل.ل.</small></div>
