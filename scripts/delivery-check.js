@@ -8,6 +8,10 @@ const db = admin.firestore();
   q.docs.forEach((d) => { const x = d.data(), b = x.branch || "?", t = (d.updateTime && d.updateTime.toDate().toISOString()) || "";
     if (!last[b] || t > last[b].t) last[b] = { t, id: d.id, orders: Array.isArray(x.orders) ? x.orders.length : (x.count || "") , status: x.status || "" }; });
   console.log("LAST WRITE PER BRANCH:"); Object.keys(last).forEach((b) => console.log(" ", b, JSON.stringify(last[b])));
+  // Call-center orders in the latest shift docs: charge vs driver share (no names)
+  Object.keys(last).forEach((b) => { const d = q.docs.find((x) => x.id === last[b].id), x = d.data();
+    (x.orders || []).filter((o) => o.reqId || o.driverPay != null).slice(-6).forEach((o) => console.log("  PAY", b, o.time, "| charge:", o.charge, "| driverPay:", o.driverPay));
+    (x.drivers || []).forEach((v) => console.log("  DRV", b, "| count:", v.count, "| total:", v.total, "| pay:", v.pay)); });
   // Orders sent from the call-center phones (no names or numbers printed)
   const rq = await db.collection("delivery_requests").get();
   const reqs = rq.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
