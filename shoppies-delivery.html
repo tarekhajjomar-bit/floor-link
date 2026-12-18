@@ -1369,7 +1369,8 @@ function ccRecord(r){
   db.orders.push({id,date:w.date,shift:w.shift,time:`${pad(n.getHours())}:${pad(n.getMinutes())}`,driver,
     customer:[r.name,r.phone?'\u2066'+ccPhone(r.phone)+'\u2069':''].filter(Boolean).join(' · '),   // the number kept left-to-right inside Arabic text
     area:[ccArea(r),ccChange(r)].filter(Boolean).join(' · '),charge:+r.charge||0,
-    invoice:+r.invoiceAmount||0,reqId:r.id,reqCode:ccCode(r),zoneId:r.zoneId||'',driverPay:ccPayFor(r.zonePrice!=null?+r.zonePrice:(+r.charge||0)-(+r.waterExtra||0),r.zoneId)+(+r.waterExtra||0),ts:Date.now()});
+    invoice:+r.invoiceAmount||0,reqId:r.id,reqCode:ccCode(r),zoneId:r.zoneId||'',zp:r.zonePrice!=null?+r.zonePrice:(+r.charge||0)-(+r.waterExtra||0),wx:+r.waterExtra||0,ts:Date.now()});
+  {const o=db.orders[db.orders.length-1];if(ccZonesKnown())o.driverPay=ccPayFor(o.zp,o.zoneId)+o.wx}   // else worked out as soon as the zones load
   touch(w.date,w.shift);s.done=true;s.at=Date.now();ui.flash=id;save();
   if(ccOpenId===r.id)closeModal();
   if(ui.tab==='shift')renderShift();
@@ -1479,6 +1480,9 @@ setTimeout(ccPoll,1200);
    Saving needs the manager's own Floor Link sign-in (the delivery account can only read); it is kept in memory only. */
 const CC_ZONE_PAGE='https://tarekhajjomar-bit.github.io/floor-link/zone-editor.html';
 let ccZones=null,ccZonesErr='',ccMgr=null;
+// The last zones that loaded, kept on this computer: a short internet or sign-in hiccup must not make the
+// book pay the driver the whole charge.
+try{ccZones=JSON.parse(localStorage.getItem('cc_zones_cache')||'null')}catch(e){}
 const ccZT=k=>({
   title:['الزونات والأسعار','Zones and prices'],
   text:['الشارج هو يلي بيحسبو تلفون الكول سنتر عالزبون. غيّر واحفظ.','The charge is what the call-center phone asks the customer. Change and save.'],
@@ -1503,8 +1507,10 @@ const ccZT=k=>({
 async function ccZonesLoad(){
   if(!fbReady()){ccZonesErr=ccZT('needLink');ccZonesRender();return}
   try{const d=await ccApi(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/settings/delivery_zones`);
-    ccZones=JSON.parse((d.fields&&d.fields.json&&d.fields.json.stringValue)||'null');ccZonesErr=''}
-  catch(e){ccZones=null;ccZonesErr=/404/.test(e.message)?ccZT('none'):cct('failed')}
+    const js=(d.fields&&d.fields.json&&d.fields.json.stringValue)||'null';ccZones=JSON.parse(js);ccZonesErr='';
+    try{localStorage.setItem('cc_zones_cache',js)}catch(e){}
+    ccFixPays()}
+  catch(e){if(/404/.test(e.message)){ccZones=null;ccZonesErr=ccZT('none')}else if(!ccZones)ccZonesErr=cct('failed')}
   ccZonesRender();
   try{if(ui.tab==='shift')renderShift()}catch(e){}
 }
@@ -1578,7 +1584,24 @@ function ccWater(){const w=ccZones&&ccZones.water;return{free:w&&+w.free>0?+w.fr
 // Safe from anywhere in the book, even before this part has loaded: falls back to the whole charge.
 function ccPaySafe(o){try{return ccPay(o)}catch(e){return o.driverPay!=null?+o.driverPay:(+o.charge||0)}}
 function ccPayLbl(){try{return ccZT('pay')}catch(e){return document.documentElement.lang==='en'?'To driver':'للدرايفر'}}
-function ccPay(o){return o.driverPay!=null?+o.driverPay:ccPayFor(o.charge,o.zoneId)}
+function ccPay(o){return o.driverPay!=null?+o.driverPay:o.zp!=null?ccPayFor(o.zp,o.zoneId)+(+o.wx||0):ccPayFor(o.charge,o.zoneId)}
+function ccZonesKnown(){const b=ccZones&&ccZones.branches&&ccZones.branches[ccCompany()];return !!(b&&b.zones&&b.zones.length)}
+// Call-center orders of shifts not yet handed over: fill in the driver's part that waited for the zones, and correct
+// the ones that got the whole charge because the zones had not loaded (zone has a smaller "to driver").
+function ccFixPays(){
+  if(!ccZonesKnown())return;
+  const zs=ccZones.branches[ccCompany()].zones;let changed=false;
+  db.orders.forEach(o=>{
+    if(!o.reqId||db.handed[hkey(o.date,o.shift)])return;
+    let v=null;
+    if(o.driverPay==null)v=o.zp!=null?ccPayFor(o.zp,o.zoneId)+(+o.wx||0):null;
+    else{const z=o.zoneId&&zs.find(x=>x.id===o.zoneId);
+      if(z&&z.driverPay!=null&&z.driverPay!==''&&+z.price>0&&+o.driverPay===+o.charge&&+o.charge>=+z.price&&+z.driverPay<+z.price)
+        v=Math.min(+z.driverPay,+z.price)+(+o.charge-+z.price)}
+    if(v!=null&&v!==o.driverPay){o.driverPay=v;touch(o.date,o.shift);changed=true}
+  });
+  if(changed){save();try{if(ui.tab==='shift')renderShift()}catch(e){}}
+}
 setTimeout(()=>{if(fbReady())ccZonesLoad()},2000);setInterval(()=>{if(fbReady()&&!document.hidden)ccZonesLoad()},10*60000);
 {const _rs=renderSettings;renderSettings=function(){_rs.apply(this,arguments);ccZonesRender();if(!ccZones&&!ccZonesErr)ccZonesLoad()}}
 
