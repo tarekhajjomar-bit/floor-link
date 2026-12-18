@@ -213,6 +213,47 @@ body.omar .route li.now::before{box-shadow:0 0 0 4px rgba(46,74,30,.14)}
 .day .bar{background:var(--accent);opacity:.85;height:6px}
 .note{border-radius:12px}
 .routebar{background:var(--ink);font-weight:600}
+/* ---- map-first layout (Dec 2026, second pass) ----
+   Home is the map with a sheet over it, like the delivery apps drivers already know: earnings at the top,
+   status and orders in the sheet. The order is the route on the map with the job in the sheet under it. */
+body.mapview header.bar{display:none}
+body.mapview .wrap{max-width:none;padding:0}
+body.mapview main{padding:0;gap:0}
+.stage{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--paper)}
+.stage .map{flex:1;min-height:0;position:relative;background:#E9E9E6}
+.stage .map>div.lf{position:absolute;inset:0}
+.float{position:absolute;z-index:500;top:calc(12px + env(safe-area-inset-top))}
+.pill{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:var(--white);border:0;font-weight:600;font-size:17px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.pill small{font-weight:400;font-size:13px;opacity:.75}
+.round{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;font-weight:600;font-size:17px;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.float.mid{left:50%;transform:translateX(-50%)}
+.float.start{inset-inline-start:12px}.float.end{inset-inline-end:12px}
+.sheet{position:relative;z-index:600;background:var(--card);border-radius:20px 20px 0 0;margin-top:-20px;box-shadow:0 -4px 16px rgba(0,0,0,.08);
+  padding:8px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-height:62vh;overflow:auto}
+.sheet::before{content:"";align-self:center;width:36px;height:4px;border-radius:2px;background:var(--line);flex:none;margin-bottom:4px}
+.sheet h2{margin:0;font-size:22px;font-weight:600;display:flex;align-items:center;gap:8px}
+.sheet .sub{margin:0;color:var(--soft);font-size:15px}
+.live{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.live.on{background:var(--ok);box-shadow:0 0 0 4px var(--ok-wash)}
+.gobtn{width:100%;height:56px;border:0;border-radius:28px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:18px}
+.textbtn{background:none;border:0;color:var(--soft);font-size:15px;padding:8px;text-decoration:underline;text-underline-offset:3px}
+.rows{display:flex;flex-direction:column}
+.rows .ord{border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0;background:none}
+.rows .ord:first-child{border-top:0}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.kv b{font-size:24px;font-weight:600}
+.kv span{color:var(--soft)}
+.who{display:flex;flex-direction:column;gap:2px}
+.who .name{font-size:22px}
+.camcircle{width:72px;height:72px;border-radius:36px;background:var(--wash);display:grid;place-items:center;align-self:center;color:var(--ink)}
+.camcircle .ic{width:32px;height:32px}
+.order-map{height:46vh;position:relative}
+.order-map .minimap{height:100%;min-height:0;border:0;border-radius:0}
+.order-map .routebar{position:absolute;z-index:550;bottom:28px;inset-inline:12px;border-radius:12px}
+.me-dot{width:18px;height:18px;border-radius:50%;background:#1A73E8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.18)}
+.shop-pin{width:30px;height:30px;border-radius:9px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.leaflet-control-attribution{display:none}
+.leaflet-marker-icon:focus{outline:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -437,7 +478,7 @@ function startTracking(){
   if(APP)try{DriverApp.start()}catch(e){}
   if(!('geolocation' in navigator)){trackState='nogps';renderTrack();return}
   if(watchId===null)watchId=navigator.geolocation.watchPosition(p=>{
-      lastPos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};sendPos(false);moveMe(false)},
+      lastPos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};sendPos(false);moveMe(false);homeMove()},
     e=>{trackState=e.code===1?'denied':'warn';renderTrack()},{enableHighAccuracy:true,maximumAge:10000,timeout:30000});
   keepAwake();
 }
@@ -552,6 +593,26 @@ function loadLeaflet(){
   return leafletP||(leafletP=new Promise((ok,no)=>{
     const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
     const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=ok;s.onerror=()=>{leafletP=null;no()};document.head.appendChild(s)}));
+}
+/* ---------- home map: where I am and the shop, on a quiet base map ---------- */
+let homeMap=null,homeMe=null;
+async function drawHomeMap(){
+  try{await loadLeaflet()}catch(e){return}
+  const el=$('#homeMap');if(!el||ui.view!=='home')return;
+  if(homeMap){try{homeMap.remove()}catch(e){}homeMap=null;homeMe=null}
+  const shop=/^omar_abrin/.test(st.company||'')?[34.2715,35.7255]:[34.45083,35.81094];
+  homeMap=L.map(el,{zoomControl:false,attributionControl:false}).setView(lastPos?[lastPos.lat,lastPos.lng]:shop,15);
+  const C='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+  L.tileLayer(C+'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:16}).addTo(homeMap);
+  L.tileLayer(C+'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:16}).addTo(homeMap);
+  L.marker(shop,{icon:L.divIcon({className:'',html:`<div class="shop-pin">${/^omar/.test(st.company||'')?'ع':'S'}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,keyboard:false}).addTo(homeMap);
+  homeMove();
+  if(!lastPos&&'geolocation' in navigator)navigator.geolocation.getCurrentPosition(q=>{lastPos={lat:q.coords.latitude,lng:q.coords.longitude,acc:q.coords.accuracy};homeMove(true)},()=>{},{enableHighAccuracy:true,timeout:15000});
+}
+function homeMove(center){
+  if(!homeMap||!lastPos)return;const ll=[lastPos.lat,lastPos.lng];
+  if(!homeMe)homeMe=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me-dot"></div>',iconSize:[18,18],iconAnchor:[9,9]}),interactive:false,keyboard:false}).addTo(homeMap);else homeMe.setLatLng(ll);
+  if(center)homeMap.setView(ll,15);
 }
 async function drawMiniMap(r){
   try{await loadLeaflet()}catch(e){const el=$('#minimap');if(el)el.innerHTML='<div class="lbl" style="padding:14px">الخريطة ما حمّلت. تأكد من النت.</div>';return}
@@ -688,9 +749,11 @@ function render(){
   if(mini&&ui.view!=='order'){try{mini.remove()}catch(e){}mini=null;miniMe=null}
   $('#barTitle').textContent=ui.view==='order'&&ui.current?`#${codeOf(ui.current)}`:(/^omar/.test(st.company||'')?'الحاج عمر · دليفري':'شوبيز · دليفري');
   $('#barTitle').dir=ui.view==='order'?'ltr':'auto';
-  $('#barRight').innerHTML=ui.view==='login'?'':(['home','earn','me'].includes(ui.view)?esc(st.name||''):`<button type="button" id="back">رجوع</button>`);
+  $('#barRight').innerHTML=ui.view==='login'?'':`<button type="button" id="back" aria-label="رجوع">رجوع</button>`;
   const back=$('#back');if(back)back.onclick=()=>{stopScan();ui.view='home';ui.err='';render();refresh()};
-  const tabbed=['home','earn','me'].includes(ui.view);
+  document.body.classList.toggle('mapview',ui.view==='home'||ui.view==='order');
+  if(ui.view!=='home'&&homeMap){try{homeMap.remove()}catch(e){}homeMap=null;homeMe=null}
+  const tabbed=false;
   $('#tabs').hidden=!tabbed;document.body.classList.toggle('withtabs',tabbed);
   $('#tabs').querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab===ui.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
     b.onclick=()=>{ui.view=b.dataset.tab;ui.err='';render();if(ui.view==='earn')loadWeek()}});
@@ -726,25 +789,34 @@ function render(){
     return;
   }
   if(ui.view==='home'){
-    const mine=myOrders(),busy=ui.orders.length>0,online=st.onShift||busy;
-    app.innerHTML=`${appUpdate?`<a class="okbtn" style="display:grid;place-items:center;text-decoration:none" href="driver-app/ShoppiesDriver.apk">في نسخة جديدة من التطبيق، اكبس هون ونزّلها</a>`:''}
-      <button type="button" class="online ${online?'on':'off'}" id="shiftBtn" ${busy?'disabled':''} aria-pressed="${online}">
-        <span><b><i class="dot" aria-hidden="true"></i>${online?'أونلاين':'أوفلاين'}</b>
-        <small>${busy?'معك طلبية، التتبع بيضل شغّال لحتى توصّلها':online?'لوكيشنك عم يوصل للمحل. اكبس لتخلّص الشفت':(APP?'بس تجيك طلبية بتنفتح لحالها والتتبع بيشتغل':'اكبس لتبلّش الشفت')}</small></span><span class="sw" aria-hidden="true"></span></button>
-      <div id="trk">${online?homeTrk():''}</div>
-      <div class="stats card"><div><b>${Math.round(ui.payToday||0).toLocaleString('en-US')}</b><span>شارج اليوم</span></div>
-        <div><b>${ui.delivered}</b><span>توصيلات اليوم</span></div><div><b><bdi>${esc(ui.lastDelivered||'—')}</bdi></b><span>آخر توصيلة</span></div></div>
-      ${mine.length?`<div class="lbl">معك هلّق (${mine.length})</div>`+mine.map(r=>`<button type="button" class="ord" data-id="${esc(r.id)}">
-        <span class="n" dir="ltr">#${esc(codeOf(r))}</span><span><b>${esc(r.name||'—')}</b><span>${esc(areaOf(r))}</span>
-        <span class="step ${hasPhoto(r)?'go':'wait'}">${hasPhoto(r)?'بالطريق':'صوّر الفاتورة'}</span>${changeTxt(r)?`<span class="chgs">${esc(changeTxt(r))}</span>`:''}</span>
-        <span class="amt">${+r.invoiceTotal>0?esc(money(r.invoiceTotal)):(r.invoiceNo?'فاتورة '+esc(r.invoiceNo):'')}</span></button>`).join('')
-        :`<div class="card empty"><b>ما معك طلبيات هلّق</b>${online?'بس المحل يعطيك طلبية، التلفون بيرنّ وبتنفتح لحالها.':'إذا بدك تشتغل، شغّل أونلاين.'}</div>`}
-      ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}`;
+    const mine=myOrders(),busy=ui.orders.length>0,online=st.onShift||busy,ini=esc(String(st.name||'?').trim().charAt(0).toUpperCase());
+    app.innerHTML=`<div class="stage"><div class="map"><div class="lf" id="homeMap"></div>
+        <button type="button" class="round float start" id="meBtn" aria-label="حسابي">${ini}</button>
+        <button type="button" class="pill float mid" id="earnBtn"><bdi>${Math.round(ui.payToday||0).toLocaleString('en-US')}</bdi> <small>ل.ل. اليوم</small></button>
+      </div>
+      <section class="sheet" aria-live="polite">
+        ${appUpdate?`<a class="gobtn" style="display:grid;place-items:center;text-decoration:none;background:var(--ink)" href="driver-app/ShoppiesDriver.apk">نسخة جديدة من التطبيق، نزّلها</a>`:''}
+        ${busy?`<h2><i class="live on" aria-hidden="true"></i>معك ${mine.length===1?'طلبية':mine.length+' طلبيات'}</h2>
+          <div class="rows">${mine.map(r=>`<button type="button" class="ord" data-id="${esc(r.id)}">
+            <span class="n" dir="ltr">#${esc(codeOf(r))}</span><span><b>${esc(r.name||'—')}</b><span>${esc(areaOf(r))}</span>
+            <span class="step ${hasPhoto(r)?'go':'wait'}">${hasPhoto(r)?'بالطريق':'صوّر الفاتورة'}</span>${changeTxt(r)?`<span class="chgs">${esc(changeTxt(r))}</span>`:''}</span>
+            <span class="amt">${+r.invoiceTotal>0?esc(money(r.invoiceTotal)):''}</span></button>`).join('')}</div>`
+        :online?`<h2><i class="live on" aria-hidden="true"></i>أونلاين</h2><p class="sub">ناطر طلبية. بس المحل يعطيك وحدة، التلفون بيرنّ وبتنفتح لحالها.</p>
+          <button type="button" class="textbtn" id="shiftBtn">خلّصت الشفت</button>`
+        :`<h2><i class="live" aria-hidden="true"></i>أوفلاين</h2><p class="sub">${APP?'ولو أوفلاين، بس المحل يعطيك طلبية بتنفتح لحالها.':'بلّش الشفت تا يوصل لوكيشنك للمحل.'}</p>
+          <button type="button" class="gobtn" id="shiftBtn">بلّش الشفت</button>`}
+        <div id="trk">${online?homeTrk():''}</div>
+        ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
+        <p class="sub" style="font-size:14px">${ui.delivered} توصيلة اليوم${ui.lastDelivered?' · آخر وحدة <bdi>'+esc(ui.lastDelivered)+'</bdi>':''}</p>
+      </section></div>`;
     app.querySelectorAll('.ord').forEach(b=>b.onclick=()=>{ui.current=myOrders().find(r=>r.id===b.dataset.id);ui.view='order';ui.err='';render()});
+    $('#meBtn').onclick=()=>{ui.view='me';render()};
+    $('#earnBtn').onclick=()=>{ui.view='earn';render();loadWeek()};
     const sb=$('#shiftBtn');if(sb&&!busy)sb.onclick=async()=>{
       if(st.onShift){st.onShift=false;saveSt();await stopTracking(true)}
       else{st.onShift=true;saveSt();startTracking()}
       render()};
+    drawHomeMap();
     return;
   }
   if(ui.view==='scan'){
@@ -772,24 +844,33 @@ function render(){
     const r=ui.current;if(!r){ui.view='home';return render()}
     const hasLoc=typeof r.lat==='number'&&typeof r.lng==='number';
     if(!hasPhoto(r)){
-      app.innerHTML=`<div class="card"><div class="name">${esc(r.name||'—')}</div><div class="lbl" style="margin-top:4px">${esc(areaOf(r))}</div>${r.invoiceNo?`<div class="lbl" style="margin-top:4px">فاتورة رقم <b dir="ltr">${esc(r.invoiceNo)}</b></div>`:''}</div>
-        <div class="card"><div class="name" style="font-size:20px">صوّر الفاتورة قبل ما تطلع من المحل</div><div class="lbl" style="margin-top:6px">${hasLoc?'بعدها بتنفتح الخريطة والطريق.':'بعدها بتطلعلك الطلبية.'}</div></div>
-        <label class="okbtn" style="display:grid;place-items:center;cursor:pointer">صوّر الفاتورة<input type="file" accept="image/*" capture="environment" id="photoIn" hidden></label>`;
+      app.innerHTML=`<div class="stage"><div class="map" style="background:var(--wash)"><button type="button" class="round float start" id="back" aria-label="رجوع"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+        <section class="sheet"><ol class="route" aria-label="مراحل الطلبية"><li class="now" aria-current="step">صوّر الفاتورة</li><li>بالطريق</li><li>سلّمت وقبضت</li></ol>
+        <div class="camcircle"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></div>
+        <h2 style="justify-content:center;text-align:center">صوّر الفاتورة قبل ما تطلع</h2>
+        <p class="sub" style="text-align:center"><bdi dir="ltr">#${esc(codeOf(r))}</bdi> · ${esc(r.name||'—')}${r.invoiceNo?` · فاتورة <bdi>${esc(r.invoiceNo)}</bdi>`:''}<br>${hasLoc?'بعدها بتنفتح الخريطة والطريق':'بعدها بتطلعلك الطلبية'}</p>
+        <label class="gobtn" style="display:grid;place-items:center;cursor:pointer">صوّر الفاتورة<input type="file" accept="image/*" capture="environment" id="photoIn" hidden></label></section></div>`;
+      $('#back').onclick=()=>{ui.view='home';render()};
       $('#photoIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)takePhoto(r,f)};
       return;
     }
-    app.innerHTML=`${r.demo?'<div class="demo">طلبية تجربة: جرّب كل الأزرار، ما في شي بينبعت</div>':''}
-      <ol class="route" aria-label="مراحل الطلبية"><li class="done">صوّرت الفاتورة</li><li class="now" aria-current="step">بالطريق</li><li>سلّمت وقبضت</li></ol>
-      <div class="card"><div class="name">${esc(r.name||'—')}</div><div class="lbl" style="margin-top:4px">${esc(areaOf(r))}</div>${r.invoiceNo?`<div class="lbl" style="margin-top:4px">فاتورة رقم <b dir="ltr">${esc(r.invoiceNo)}</b></div>`:''}${r.arrivedAt?'<div class="lbl" style="color:var(--ok);font-weight:700;margin-top:4px">وصلت عند الزبون</div>':''}</div>
-      ${changeTxt(r)?`<div class="chg">${esc(changeTxt(r))}</div>`:''}
-      ${hasLoc?'<div class="navwrap"><div class="routebar" id="routeBar"><span id="routeTxt">عم يحسب الطريق…</span><small>الطريق للزبون</small></div><div class="navtop" role="status" aria-live="polite"><span class="arrow" id="navArrow">↑</span><div><b id="navDist">…</b><span id="navText">عم يحسب الطريق</span></div></div><div class="minimap" id="minimap" aria-label="خريطة الطريق"></div><button type="button" class="recenter" id="recenter" hidden>رجّع عليّ</button><button type="button" class="looksw" id="mapLook">خريطة</button><button type="button" class="startnav" id="startNav">ابدأ الطريق</button><div class="navbot"><div><b id="navLeft">…</b></div><button type="button" class="mute" id="navMute">صوت: شغّال</button><button type="button" class="x" id="navExit">وقّف</button></div></div>':''}
-      <div class="card"><div class="lbl">من الزبون بتقبض</div>${+r.invoiceTotal>0?`<div class="big">${Math.round(+r.invoiceTotal).toLocaleString('en-US')} <small>ل.ل.</small></div>`:`<div class="name" style="font-size:20px">المبلغ يلي مكتوب عالفاتورة</div>`}<div class="lbl" style="margin-top:4px">${r.invoiceNo?`فاتورة رقم <b dir="ltr">${esc(r.invoiceNo)}</b> · `:''}الشارج محسوب جوّا، لا تزيد شي فوقها.</div></div>
-      ${hasLoc?`<a class="ghost" style="display:grid;place-items:center;text-decoration:none" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}" target="_blank" rel="noopener">افتح الطريق بـ Google Maps</a>
-      <div class="lbl" style="text-align:center">Google Maps بيوقّف التتبع. الأحسن تمشي عالخريطة هون.</div>`:''}
-      ${r.demo?`<div class="two"><button class="ghost" type="button" id="callShop">خلّوا المحل يتصل بالزبون</button>${r.arrivedAt?'<button class="ghost" type="button" disabled>خبّرنا الزبون إنك تحت</button>':'<button class="primary" type="button" id="arrived" style="min-height:48px;font-size:16px">وصلت، خبّروا الزبون</button>'}</div>`:''}
-      ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
-      <div class="swipe" id="doneSwipe" role="button" tabindex="0" aria-label="سلّمت وقبضت"><span>اسحب تا تأكّد إنك سلّمت وقبضت</span><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></i></div>
-      <button class="okbtn" type="button" id="doneBtn" hidden></button>`;
+    app.innerHTML=`<div class="stage" style="position:static;min-height:100dvh">
+      ${hasLoc?`<div class="order-map"><div class="navwrap"><div class="routebar" id="routeBar"><span id="routeTxt">عم يحسب الطريق…</span><small>الطريق للزبون</small></div><div class="navtop" role="status" aria-live="polite"><span class="arrow" id="navArrow">↑</span><div><b id="navDist">…</b><span id="navText">عم يحسب الطريق</span></div></div><div class="minimap" id="minimap" aria-label="خريطة الطريق"></div><button type="button" class="recenter" id="recenter" hidden>رجّع عليّ</button><button type="button" class="looksw" id="mapLook">خريطة</button><button type="button" class="startnav" id="startNav">ابدأ الطريق</button><div class="navbot"><div><b id="navLeft">…</b></div><button type="button" class="mute" id="navMute">صوت: شغّال</button><button type="button" class="x" id="navExit">وقّف</button></div></div><button type="button" class="round float start" id="back" aria-label="رجوع"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>`:`<div class="map" style="height:96px;flex:none;background:var(--wash)"><button type="button" class="round float start" id="back" aria-label="رجوع"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>`}
+      <section class="sheet" style="max-height:none">
+        ${r.demo?'<div class="demo">طلبية تجربة: جرّب كل الأزرار، ما في شي بينبعت</div>':''}
+        <ol class="route" aria-label="مراحل الطلبية"><li class="done">صوّرت الفاتورة</li><li class="now" aria-current="step">بالطريق</li><li>سلّمت وقبضت</li></ol>
+        <div class="who"><span class="lbl"><bdi dir="ltr">#${esc(codeOf(r))}</bdi>${r.invoiceNo?` · فاتورة <bdi>${esc(r.invoiceNo)}</bdi>`:''}</span><div class="name">${esc(r.name||'—')}</div><span class="lbl">${esc(areaOf(r))}</span>
+          ${r.arrivedAt?'<span class="lbl" style="color:var(--ok);font-weight:600">وصلت عند الزبون</span>':''}</div>
+        ${changeTxt(r)?`<div class="chg">${esc(changeTxt(r))}</div>`:''}
+        <div class="kv"><span>من الزبون بتقبض</span>${+r.invoiceTotal>0?`<b><bdi>${Math.round(+r.invoiceTotal).toLocaleString('en-US')}</bdi> <small style="font-size:15px;font-weight:500;color:var(--soft)">ل.ل.</small></b>`:'<b style="font-size:17px">المبلغ يلي عالفاتورة</b>'}</div>
+        <p class="sub" style="font-size:14px;margin-top:-8px">الشارج محسوب جوّا الفاتورة، لا تزيد شي فوقها</p>
+        ${r.demo?`<div class="two"><button class="ghost" type="button" id="callShop">خلّوا المحل يتصل بالزبون</button>${r.arrivedAt?'<button class="ghost" type="button" disabled>خبّرنا الزبون إنك تحت</button>':'<button class="ghost" type="button" id="arrived">وصلت، خبّروا الزبون</button>'}</div>`:''}
+        ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
+        <div class="swipe" id="doneSwipe" role="button" tabindex="0" aria-label="سلّمت وقبضت"><span>اسحب تا تأكّد إنك سلّمت وقبضت</span><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></i></div>
+        ${hasLoc?`<a class="textbtn" style="text-align:center" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}" target="_blank" rel="noopener">افتح الطريق بـ Google Maps (بيوقّف التتبع)</a>`:''}
+        <button class="okbtn" type="button" id="doneBtn" hidden></button>
+      </section></div>`;
+    {const b=$('#back');if(b)b.onclick=()=>{ui.view='home';render();refresh()}}
     const cs=$('#callShop');if(cs)cs.onclick=()=>askShop(r,'call');
     const ar=$('#arrived');if(ar)ar.onclick=()=>askShop(r,'arrived');
     $('#doneBtn').onclick=()=>deliver();
