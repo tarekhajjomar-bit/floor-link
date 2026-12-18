@@ -1059,6 +1059,7 @@ $('#entryForm').addEventListener('submit',e=>{
   if(!ui.driver){const c=$('#driverChips');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');toast(T.pickDriver,'err');return}
   if(!customer){$('#fCustomer').focus();toast(T.needCustomer,'err');return}
   if(raw===''||!(charge>=0)){$('#fCharge').focus();toast(T.needCharge,'err');return}
+  if(charge>(isLBP()?2000000:200)){$('#fCharge').focus();$('#fCharge').select();toast(document.documentElement.lang==='en'?'That charge is far too big. Was a barcode scanned into the box?':'هالشارج كبير كتير. يمكن انعمل سكان لباركود بالخانة؟','err');return}
   if(ui.editId){
     const o=db.orders.find(x=>x.id===ui.editId);
     if(o){Object.assign(o,{driver:ui.driver,customer,area,charge:o.reqId?o.charge:charge});if(!o.reqId)o.driverPay=ccPaySafe({charge:o.charge});ui.flash=o.id;touch(o.date,o.shift)}
@@ -1355,6 +1356,7 @@ const CC_QR_PREFIX='SHPDLV:';
 // Step by step (Dec 2026): for now the cashier only picks the driver; the charge goes on his name like before.
 // The invoice amount and the driver's QR scan come later: set to true then.
 const CC_USE_QR=false;
+const CC_BUILD='20261218a'; /* ccBuild:20261218a */
 const CC_EN=()=>document.documentElement.lang==='en';
 const CCT=k=>({
   title:['جايي من الكول سنتر','From the call center'],
@@ -1574,6 +1576,19 @@ setTimeout(ccPoll,1200);
    Saving needs the manager's own Floor Link sign-in (the delivery account can only read); it is kept in memory only. */
 const CC_ZONE_PAGE='https://tarekhajjomar-bit.github.io/floor-link/zone-editor.html';
 let ccZones=null,ccZonesErr='',ccMgr=null;
+// One window per computer: two open windows each kept their own copy and the last to save wiped the other's
+// orders. The newest window wins; the older one stops and says so.
+let ccOtherWin=false;
+try{const ch=new BroadcastChannel('book_'+KEY),me=uid();
+  ch.onmessage=e=>{if(e.data&&e.data.hello&&e.data.hello!==me&&!ccOtherWin){ccOtherWin=true;
+    document.body.innerHTML=`<div style="max-width:520px;margin:18vh auto;padding:24px;font:20px/1.6 system-ui,sans-serif;text-align:center" dir="auto"><b>${document.documentElement.lang==='en'?'This book is open in another window.':'الدفتر مفتوح بشباك تاني.'}</b><br>${document.documentElement.lang==='en'?'Close this window and keep working in the other one.':'سكّر هالشباك وكفّي شغل بالتاني.'}</div>`}};
+  ch.postMessage({hello:me})}catch(e){}
+// The newest version of the book loads by itself when nobody is typing, so no computer stays on an old copy.
+if(location.protocol==='https:'){const mine=document.documentElement.outerHTML.length;
+  setInterval(async()=>{try{if(ccOtherWin||document.hidden===false&&document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+    if(!$('#modal').hidden)return;
+    const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
+    if(t.includes('cc_zones_cache')&&!t.includes('ccBuild:'+CC_BUILD))location.reload()}catch(e){}},5*60000)}
 // The last zones that loaded, kept on this computer: a short internet or sign-in hiccup must not make the
 // book pay the driver the whole charge.
 try{ccZones=JSON.parse(localStorage.getItem('cc_zones_cache')||'null')}catch(e){}
