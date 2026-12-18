@@ -1506,19 +1506,31 @@ function ccTake(id){
   };
 }
 // The cashier picks the driver; the order goes into the book on his name with the locked charge.
-function ccPickDriver(r){
-  const ds=db.settings.drivers||[];
+// Drivers signed in to the driver app (driver_locations), so the order goes straight to their phone:
+// the app opens the order's map and keeps tracking on while they carry it. Matched to the book's driver by name.
+let ccAppDrv=[];
+const ccNorm=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');
+async function ccLoadAppDrivers(){
+  try{const d=await ccApi(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/driver_locations?pageSize=200`);
+    ccAppDrv=(d.documents||[]).map(x=>{const f=x.fields||{};return{uid:decodeURIComponent(x.name.split('/').pop()),name:(f.name&&f.name.stringValue)||'',company:(f.company&&f.company.stringValue)||''}})
+      .filter(x=>x.name&&(!x.company||x.company===ccCompany()))}catch(e){}
+}
+function ccDrvUid(name){const a=ccAppDrv.find(x=>ccNorm(x.name)===ccNorm(name));return a?a.uid:'manual'}
+async function ccPickDriver(r){
+  await Promise.race([ccLoadAppDrivers(),new Promise(ok=>setTimeout(ok,2500))]);
+  const ds=(db.settings.drivers||[]).slice();
+  ccAppDrv.forEach(a=>{if(!ds.some(n=>ccNorm(n)===ccNorm(a.name)))ds.push(a.name.trim())});
   openModal(`<h2 dir="auto">#${esc(ccCode(r))} · ${esc(r.name||'')}</h2>
     <p class="muted"><span dir="ltr">${esc(ccPhone(r.phone))}</span>${ccArea(r)?' · '+esc(ccArea(r)):''}</p>
     ${ccChange(r)?`<p class="cc-chg">${esc(ccChange(r))}</p>`:''}
     <p>${cct('charge')}: <b class="m">${money(+r.charge||0)}</b></p>
     <p class="muted" style="margin-top:12px">${cct('pickDrv')}</p>
-    ${ds.length?`<div class="chips">${ds.map(n=>`<button type="button" class="chip" data-ccdrv="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:`<p class="cc-err">${cct('noDrivers')}</p>`}
+    ${ds.length?`<div class="chips">${ds.map(n=>`<button type="button" class="chip" data-ccdrv="${esc(n)}">${esc(n)}${ccDrvUid(n)!=='manual'?`<small style="display:block;font-size:11px;opacity:.75">${CC_EN()?'gets it on the app':'بتوصلو عالأبليكيشن'}</small>`:''}</button>`).join('')}</div>`:`<p class="cc-err">${cct('noDrivers')}</p>`}
     <div class="modal-actions"><button class="ghost-btn" type="button" id="ccCancel">${cct('cancelReq')}</button><button class="ghost-btn" data-close>${cct('close')}</button></div>`);
   $('#modalBody').querySelectorAll('[data-ccdrv]').forEach(b=>b.onclick=async()=>{
     $('#modalBody').querySelectorAll('[data-ccdrv]').forEach(x=>x.disabled=true);
     const now=new Date().toISOString();
-    try{await ccPatch(r.id,{status:'out',driverName:b.dataset.ccdrv,driverUid:'manual',takenAt:now,outAt:now,takenBook:db.settings.branch||''});
+    try{await ccPatch(r.id,{status:'out',driverName:b.dataset.ccdrv,driverUid:ccDrvUid(b.dataset.ccdrv),takenAt:now,outAt:now,takenBook:db.settings.branch||''});
       db.cc.seen[r.id]={at:Date.now()};ccRecord(Object.assign({},r,{status:'out',driverName:b.dataset.ccdrv}));ccPoll()}
     catch(e){$('#modalBody').querySelectorAll('[data-ccdrv]').forEach(x=>x.disabled=false);toast(cct('failed'),'err')}
   });

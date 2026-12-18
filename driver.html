@@ -212,6 +212,7 @@ async function refresh(){
   if(!st.refreshToken||document.hidden)return;
   try{
     ui.orders=(await query([['driverUid',st.uid],['status','out']])).sort((a,b)=>String(a.outAt).localeCompare(String(b.outAt)));
+    gotOrders();
     const done=await query([['driverUid',st.uid],['status','delivered']]);
     const today=new Date();const day=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
     const mine=done.filter(r=>{const t=new Date(r.deliveredAt||0);return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`===day});
@@ -224,6 +225,20 @@ async function refresh(){
   pollTimer=setTimeout(refresh,POLL_MS);
 }
 
+/* An order the cashier gave this driver: open it straight away with its map, and keep tracking on while it is carried. */
+function seenIds(){try{return JSON.parse(localStorage.getItem('drv_seen_'+st.uid)||'[]')}catch(e){return[]}}
+function gotOrders(){
+  const seen=seenIds(),fresh=ui.orders.filter(r=>!seen.includes(r.id));
+  if(ui.orders.length&&!st.onShift){st.onShift=true;saveSt()}
+  if(ui.orders.length){startTracking();sendPos(true)}
+  if(fresh.length){
+    try{localStorage.setItem('drv_seen_'+st.uid,JSON.stringify(seen.concat(fresh.map(r=>r.id)).slice(-200)))}catch(e){}
+    const r=fresh[fresh.length-1];
+    try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400])}catch(e){}
+    toast(`طلبية جديدة #${codeOf(r)}`);
+    if(ui.view!=='order'||!ui.current||ui.current.demo){stopScan();ui.current=r;ui.view='order';ui.err='';render()}
+  }else if(ui.view==='order'&&ui.current&&!ui.current.demo&&!ui.orders.some(r=>r.id===ui.current.id)&&!ui.busy){ui.current=null;ui.view='home'}
+}
 /* ---------- tracking ---------- */
 let watchId=null,lastSent=null,lastPos=null,wake=null,trackState='off';
 function dist(a,b){const R=6371e3,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng);
@@ -258,6 +273,7 @@ async function keepAwake(){
 function trackHtml(){
   if(!st.onShift&&ui.demo)return `<div class="trk on"><i></i>تجربة: لوكيشنك بيبيّن عالخريطة، بس ما عم ينبعت للمحل</div>`;
   if(!st.onShift)return `<div class="trk off"><i></i>الشفت مسكّر، التتبع مطفى</div>`;
+  if(ui.orders.length&&trackState==='denied')return `<div class="note err" role="alert" style="font-size:17px;font-weight:700">معك طلبية واللوكيشن مسكّر. افتح إعدادات التلفون واسمح بالموقع لهالأبليكيشن، والمحل عم يشوف إنو التتبع واقف.</div>`;
   const m={on:['on','التتبع شغّال، لوكيشنك عم ينبعت للمحل'],off:['warn','عم يبلّش التتبع…'],warn:['warn','التتبع واقف شوي، عم يرجع يجرّب'],
     denied:['warn','التلفون مانع اللوكيشن. افتح الإعدادات واسمح بالموقع لهالأبليكيشن'],nogps:['warn','هالتلفون ما بيعطي لوكيشن']}[trackState]||['warn',''];
   return `<div class="trk ${m[0]}"><i></i>${m[1]}</div>`+(trackState==='on'?`<div class="lbl" style="text-align:center">خلّي الأبليكيشن مفتوح والشاشة ضاوية، وإلا بيوقف التتبع</div>`:'');
@@ -505,12 +521,12 @@ function render(){
         <span class="n" dir="ltr">#${esc(codeOf(r))}</span><span><b>${esc(r.name||'—')}</b><span>${esc(areaOf(r))}</span>${changeTxt(r)?`<span class="chgs">${esc(changeTxt(r))}</span>`:''}</span><span class="amt">${esc(money(toCollect(r)))}</span></button>`).join(''):''}
       <div class="two"><div class="card stat"><span class="lbl">وصّلت اليوم</span><b>${ui.delivered}</b></div><div class="card stat"><span class="lbl">آخر توصيلة</span><b dir="ltr" style="text-align:right">${esc(ui.lastDelivered||'—')}</b></div></div>
       ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
-      <button class="ghost" type="button" id="shiftBtn">${st.onShift?'خلّصت الشفت (وقّف التتبع)':'بلّشت الشفت (شغّل التتبع)'}</button>
+      ${ui.orders.length?`<button class="ghost" type="button" disabled>التتبع بيضل شغّال طول ما معك طلبية</button>`:`<button class="ghost" type="button" id="shiftBtn">${st.onShift?'خلّصت الشفت (وقّف التتبع)':'بلّشت الشفت (شغّل التتبع)'}</button>`}
       <div class="foot"><button type="button" class="link" id="outBtn">خروج من الحساب</button></div>`;
     $('#scanBtn').onclick=startScan;
     app.querySelectorAll('.ord').forEach(b=>b.onclick=()=>{ui.current=myOrders().find(r=>r.id===b.dataset.id);ui.view='order';ui.err='';render()});
-    $('#shiftBtn').onclick=async()=>{
-      if(st.onShift){if(ui.orders.length&&!confirm('بعد في طلبيات معك. أكيد خلّصت؟'))return;st.onShift=false;saveSt();await stopTracking(true)}
+    const sb=$('#shiftBtn');if(sb)sb.onclick=async()=>{
+      if(st.onShift){if(ui.orders.length)return;st.onShift=false;saveSt();await stopTracking(true)}
       else{st.onShift=true;saveSt();startTracking()}
       render()};
     $('#outBtn').onclick=()=>signOut('');
