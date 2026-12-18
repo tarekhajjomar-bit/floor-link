@@ -212,7 +212,7 @@ async function refresh(){
   if(!st.refreshToken||document.hidden)return;
   try{
     ui.orders=(await query([['driverUid',st.uid],['status','out']])).sort((a,b)=>String(a.outAt).localeCompare(String(b.outAt)));
-    gotOrders();
+    gotOrders();sendPhotos();
     const done=await query([['driverUid',st.uid],['status','delivered']]);
     const today=new Date();const day=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
     const mine=done.filter(r=>{const t=new Date(r.deliveredAt||0);return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`===day});
@@ -225,6 +225,35 @@ async function refresh(){
   pollTimer=setTimeout(refresh,POLL_MS);
 }
 
+/* ---------- invoice photo: taken before leaving the shop, kept small (about 50-150 KB) ---------- */
+const photoKey=()=>'drv_photos_'+st.uid;
+function photos(){try{return JSON.parse(localStorage.getItem(photoKey())||'{}')}catch(e){return{}}}
+function savePhotos(o){try{localStorage.setItem(photoKey(),JSON.stringify(o))}catch(e){}}
+function hasPhoto(r){return !!(r.demo||r.photoAt||photos()[r.id])}
+function shrink(file){return new Promise((ok,no)=>{const img=new Image();
+  img.onload=()=>{let max=1000,q=0.5,out='';
+    for(let i=0;i<8;i++){const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+      c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      out=c.toDataURL('image/jpeg',q);if(out.length<170000)break;max=Math.round(max*0.8);q=Math.max(0.3,q-0.05)}
+    URL.revokeObjectURL(img.src);ok(out)};
+  img.onerror=()=>no(new Error('img'));img.src=URL.createObjectURL(file)})}
+async function sendPhoto(id){
+  const all=photos(),p=all[id];if(!p||p.sent)return true;
+  try{
+    try{await api('/delivery_photos?documentId='+encodeURIComponent(id),{method:'POST',body:JSON.stringify({fields:toFs({img:p.img,driverUid:st.uid,driverName:st.name||'',company:st.company||'',at:p.at,code:p.code||id}).mapValue.fields})})}
+    catch(e){if(!/409/.test(e.message))throw e}   // already there from an earlier try
+    await patch('/delivery_requests/'+encodeURIComponent(id),{photoAt:p.at},true);
+    const now=photos();now[id]={sent:true,at:p.at};
+    const cut=Date.now()-3*864e5;for(const k in now)if(now[k].sent&&new Date(now[k].at).getTime()<cut)delete now[k];
+    savePhotos(now);return true;
+  }catch(e){if(e.auth)throw e;return false}
+}
+async function sendPhotos(){for(const id of Object.keys(photos()))try{await sendPhoto(id)}catch(e){}}
+async function takePhoto(r,file){
+  try{const img=await shrink(file);const all=photos();all[r.id]={img,at:new Date().toISOString(),code:codeOf(r)};savePhotos(all);
+    render();toast((await sendPhoto(r.id))?'انبعتت صورة الفاتورة':'الصورة محفوظة، بتنبعت لحالها أول ما يرجع النت');}
+  catch(e){toast('ما زبطت الصورة. جرّب كمان مرة.')}
+}
 /* An order the cashier gave this driver: open it straight away with its map, and keep tracking on while it is carried. */
 function seenIds(){try{return JSON.parse(localStorage.getItem('drv_seen_'+st.uid)||'[]')}catch(e){return[]}}
 function gotOrders(){
@@ -557,6 +586,13 @@ function render(){
   if(ui.view==='order'){
     const r=ui.current;if(!r){ui.view='home';return render()}
     const hasLoc=typeof r.lat==='number'&&typeof r.lng==='number';
+    if(!hasPhoto(r)){
+      app.innerHTML=`<div class="card"><div class="name">${esc(r.name||'—')}</div><div class="lbl" style="margin-top:4px">${esc(areaOf(r))}</div></div>
+        <div class="card"><div class="name" style="font-size:20px">صوّر الفاتورة قبل ما تطلع من المحل</div><div class="lbl" style="margin-top:6px">بعدها بتنفتح الخريطة والطريق.</div></div>
+        <label class="okbtn" style="display:grid;place-items:center;cursor:pointer">صوّر الفاتورة<input type="file" accept="image/*" capture="environment" id="photoIn" hidden></label>`;
+      $('#photoIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)takePhoto(r,f)};
+      return;
+    }
     app.innerHTML=`${r.demo?'<div class="demo">طلبية تجربة: جرّب كل الأزرار، ما في شي بينبعت</div>':''}
       <div class="card"><div class="name">${esc(r.name||'—')}</div><div class="lbl" style="margin-top:4px">${esc(areaOf(r))}</div>${r.arrivedAt?'<div class="lbl" style="color:var(--ok);font-weight:700;margin-top:4px">وصلت عند الزبون</div>':''}</div>
       ${changeTxt(r)?`<div class="chg">${esc(changeTxt(r))}</div>`:''}

@@ -1356,7 +1356,7 @@ const CC_QR_PREFIX='SHPDLV:';
 // Step by step (Dec 2026): for now the cashier only picks the driver; the charge goes on his name like before.
 // The invoice amount and the driver's QR scan come later: set to true then.
 const CC_USE_QR=false;
-const CC_BUILD='20261218c'; /* ccBuild:20261218c */
+const CC_BUILD='20261218d'; /* ccBuild:20261218d */
 const CC_EN=()=>document.documentElement.lang==='en';
 const CCT=k=>({
   title:['جايي من الكول سنتر','From the call center'],
@@ -1721,6 +1721,18 @@ function ccFixPays(){
   if(changed){save();try{if(ui.tab==='shift')renderShift()}catch(e){}}
 }
 setTimeout(()=>{if(fbReady())ccZonesLoad()},2000);setInterval(()=>{if(fbReady()&&!document.hidden)ccZonesLoad()},10*60000);
+/* ---------- Invoice photo the driver took before leaving (Dec 2026) ----------
+   A "Photo" button on call-center orders in the table; the photo is kept 30 days. */
+{const _rt=renderTable;renderTable=function(){_rt.apply(this,arguments);
+  document.querySelectorAll('#tbody tr[data-id]').forEach(tr=>{const o=db.orders.find(x=>x.id===tr.dataset.id),a=tr.querySelector('td.act');
+    if(o&&o.reqId&&a&&!a.querySelector('[data-ccphoto]'))a.insertAdjacentHTML('afterbegin',`<button type="button" data-ccphoto="${esc(o.reqId)}">${CC_EN()?'Photo':'صورة'}</button>`)})}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ccphoto]');if(!b)return;e.stopPropagation();
+  const id=b.dataset.ccphoto,en=CC_EN();openModal(`<h2>${en?'Invoice photo':'صورة الفاتورة'}</h2><p class="muted" id="ccPh">${en?'Loading…':'عم يحمّل…'}</p><div class="modal-actions"><button class="ghost-btn" data-close>${cct('close')}</button></div>`);
+  try{const d=await ccApi(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/delivery_photos/${encodeURIComponent(id)}`);
+    const f=d.fields||{},img=f.img&&f.img.stringValue||'',who=f.driverName&&f.driverName.stringValue||'',at=f.at&&f.at.stringValue||'';
+    const el=$('#ccPh');if(el)el.outerHTML=/^data:image\/jpeg;base64,/.test(img)?`<p class="muted">${esc(who)} · ${esc(at.slice(0,16).replace('T',' '))}</p><img alt="" src="${img}" style="display:block;max-width:100%;max-height:70vh;margin:8px auto;border-radius:10px">`:`<p class="muted">${en?'No photo.':'ما في صورة.'}</p>`}
+  catch(err){const el=$('#ccPh');if(el)el.textContent=/404/.test(err.message)?(en?'No photo yet (or older than 30 days).':'ما في صورة بعد، أو صار عمرها أكتر من 30 يوم.'):(en?'Could not load it.':'ما قدر يجيبها هلّق.')}
+},true);
 {const _rs=renderSettings;renderSettings=function(){_rs.apply(this,arguments);ccZonesRender();if(!ccZones&&!ccZonesErr)ccZonesLoad()}}
 
 })();
