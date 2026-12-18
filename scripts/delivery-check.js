@@ -6,6 +6,7 @@ const db = admin.firestore();
   const q = await db.collection("delivery_shifts").orderBy(admin.firestore.FieldPath.documentId()).get();
   const last = {};
   q.docs.forEach((d) => { const x = d.data(), b = x.branch || "?", t = (d.updateTime && d.updateTime.toDate().toISOString()) || "";
+    if (t > "2026-12-18") console.log("  SHIFTDOC", d.id, "| branch:", b, "| status:", x.status, "| orders:", (x.orders || []).length, "| write:", t, "| charges:", (x.orders || []).map((o) => o.charge + "/" + o.driverPay).join(","));
     if (!last[b] || t > last[b].t) last[b] = { t, id: d.id, orders: Array.isArray(x.orders) ? x.orders.length : (x.count || "") , status: x.status || "" }; });
   console.log("LAST WRITE PER BRANCH:"); Object.keys(last).forEach((b) => console.log(" ", b, JSON.stringify(last[b])));
   // Call-center orders in the latest shift docs: charge vs driver share (no names)
@@ -16,7 +17,7 @@ const db = admin.firestore();
   const rq = await db.collection("delivery_requests").get();
   const reqs = rq.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   console.log("DELIVERY REQUESTS:", reqs.length);
-  reqs.slice(0, 40).forEach((r) => console.log(" ", r.id, "| company:", r.company, "| status:", r.status, "| source:", r.source, "| created:", r.createdAt, "| driver:", r.driverName || "", "| zone:", r.zone || "-", "| zoneId:", r.zoneId || "-", "| zonePrice:", r.zonePrice, "| charge:", r.charge, "| water:", r.water, "| hasLoc:", typeof r.lat === "number"));
+  reqs.slice(0, 40).forEach((r) => console.log(" ", r.id, "| company:", r.company, "| status:", r.status, "| source:", r.source, "| created:", r.createdAt, "| driver:", r.driverName || "", "| zone:", r.zone || "-", "| zoneId:", r.zoneId || "-", "| zonePrice:", r.zonePrice, "| charge:", r.charge, "| water:", r.water, "| hasLoc:", typeof r.lat === "number", "| takenBook:", r.takenBook || "-", "| takenAt:", r.takenAt || "-"));
   // Drawn delivery zones: when last saved and how many per branch (read-only)
   const zd = await db.doc("settings/delivery_zones").get();
   if (!zd.exists) console.log("ZONES: none saved");
