@@ -1274,7 +1274,7 @@ const CC_QR_PREFIX='SHPDLV:';
 // Step by step (Dec 2026): for now the cashier only picks the driver; the charge goes on his name like before.
 // The invoice amount and the driver's QR scan come later: set to true then.
 const CC_USE_QR=false;
-const CC_BUILD='20261218i'; /* ccBuild:20261218i */
+const CC_BUILD='20261218j'; /* ccBuild:20261218j */
 const CC_EN=()=>document.documentElement.lang==='en';
 const CCT=k=>({
   title:['جايي من الكول سنتر','From the call center'],
@@ -1371,7 +1371,7 @@ function ccRecord(r){
   db.orders.push({id,date:w.date,shift:w.shift,time:`${pad(n.getHours())}:${pad(n.getMinutes())}`,driver,
     customer:[r.name,r.phone?'\u2066'+ccPhone(r.phone)+'\u2069':''].filter(Boolean).join(' · '),   // the number kept left-to-right inside Arabic text
     area:[ccArea(r),ccChange(r)].filter(Boolean).join(' · '),charge:+r.charge||0,
-    invoice:+r.invoiceAmount||0,invNo:r.invoiceNo||'',invTotal:+r.invoiceTotal||0,reqId:r.id,reqCode:ccCode(r),zoneId:r.zoneId||'',zp:r.zonePrice!=null?+r.zonePrice:(+r.charge||0)-(+r.waterExtra||0),wx:+r.waterExtra||0,ts:Date.now()});
+    invoice:+r.invoiceAmount||0,app:!!(r.driverUid&&r.driverUid!=='manual'),invNo:r.invoiceNo||'',invTotal:+r.invoiceTotal||0,reqId:r.id,reqCode:ccCode(r),zoneId:r.zoneId||'',zp:r.zonePrice!=null?+r.zonePrice:(+r.charge||0)-(+r.waterExtra||0),wx:+r.waterExtra||0,ts:Date.now()});
   {const o=db.orders[db.orders.length-1];if(ccZonesKnown())ccSetDriverCharge(o,ccPayFor(o.zp,o.zoneId)+o.wx)}   // else worked out as soon as the zones load
   touch(w.date,w.shift);s.done=true;s.at=Date.now();ui.flash=id;save();
   if(ccOpenId===r.id)closeModal();
@@ -1386,6 +1386,10 @@ function ccRender(){
   const pick=ui.unlocked&&CC_COMPANY_CHOICES.length>1?`<select id="ccCompanySel" aria-label="${esc(cct('company'))}">${CC_COMPANY_CHOICES.map(([v,l])=>`<option value="${v}"${v===ccCompany()?' selected':''}>${esc(l)}</option>`).join('')}</select>`:'';
   box.innerHTML=`<div class="cc-head"><h2>${cct('title')}</h2>${ccList.length?`<span class="cc-count">${ccList.length}</span>`:''}<span class="muted cc-hint">${cct('hint')}</span>${pick}<a class="ghost-btn" style="text-decoration:none;margin-inline-start:auto" href="delivery-map.html?book=${encodeURIComponent(KEY)}" target="_blank" rel="noopener">${CC_EN()?'Drivers map':'خريطة الدرايفرية'}</a></div>
     ${ccErr?`<p class="cc-err">${esc(T.fbLastErr?T.fbLastErr(ccErr):ccErr)}</p>`:''}
+    ${(()=>{const pend=ccPending();if(!pend.length)return '';const en=CC_EN();
+      return `<div class="cc-pend" style="margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#FFF4E0">
+        <b>${en?'With the drivers, not confirmed yet':'مع الدرايفرية، بعدها مش مأكّدة'} (${pend.length})</b>
+        ${pend.map(o=>{const [t]=ccStTxt(o);return `<div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px"><span><b dir="ltr">#${esc(o.reqCode||o.reqId)}</b> ${esc(o.driver)} · ${esc(String(o.customer||'').split(' · ')[0])}</span><span>${t}</span></div>`}).join('')}</div>`})()}
     <div class="cc-list">${ccList.map(r=>`<div class="cc-item ${r.status==='taken'?'taken':''}">
       <div class="cc-n"><b dir="ltr">#${esc(ccCode(r))}</b><small>${esc(String(r.createdAt||'').slice(11,16))}</small></div>
       <div class="cc-who"><b>${esc(r.name||'—')}</b>${r.saved===false?`<span class="cc-new">${cct('newCust')}</span>`:''}<span class="muted"><span dir="ltr">${esc(ccPhone(r.phone))}</span>${ccArea(r)?' · '+esc(ccArea(r)):''}</span>${ccChange(r)?`<span class="cc-chg">${esc(ccChange(r))}</span>`:''}</div>
@@ -1478,7 +1482,7 @@ async function ccSendToApp(o){
   try{
     await ccApi(url+'?currentDocument.exists=false',{method:'PATCH',body:JSON.stringify({fields:toFs(f).mapValue.fields})});
     await ccPatch(code,{status:'out',hidden:false,driverName:o.driver,driverUid:uid,takenAt:now,outAt:now,takenBook:db.settings.branch||''});
-    o.reqId=code;o.reqCode=code;o.cust=+o.charge||0;db.cc.seen[code]={at:Date.now(),done:true};save();try{renderTable()}catch(e){}
+    o.reqId=code;o.reqCode=code;o.cust=+o.charge||0;o.app=true;db.cc.seen[code]={at:Date.now(),done:true};save();try{renderTable()}catch(e){}
     toast(CC_EN()?`Sent to ${o.driver}'s app`:`انبعتت عأبليكيشن ${o.driver}`);
   }catch(e){toast(CC_EN()?'Saved, but not sent to the driver app':'انحفظت، بس ما انبعتت لأبليكيشن الدرايفر','err')}
 }
@@ -1501,7 +1505,7 @@ async function ccPickDriver(r){
     const now=new Date().toISOString();
     const inv=ccInvClean(($('#ccInv')||{}).value),amt=ccAmtNum(($('#ccAmt')||{}).value);
     try{await ccPatch(r.id,{status:'out',driverName:b.dataset.ccdrv,driverUid:ccDrvUid(b.dataset.ccdrv),takenAt:now,outAt:now,takenBook:db.settings.branch||'',invoiceNo:inv,invoiceTotal:amt});
-      db.cc.seen[r.id]={at:Date.now()};ccRecord(Object.assign({},r,{status:'out',driverName:b.dataset.ccdrv,invoiceNo:inv,invoiceTotal:amt}));ccPoll()}
+      db.cc.seen[r.id]={at:Date.now()};ccRecord(Object.assign({},r,{status:'out',driverName:b.dataset.ccdrv,driverUid:ccDrvUid(b.dataset.ccdrv),invoiceNo:inv,invoiceTotal:amt}));ccPoll()}
     catch(e){$('#modalBody').querySelectorAll('[data-ccdrv]').forEach(x=>x.disabled=false);toast(cct('failed'),'err')}
   });
   $('#ccCancel').onclick=()=>{
@@ -1690,10 +1694,31 @@ function ccFixPays(){
   if(changed){save();try{if(ui.tab==='shift')renderShift()}catch(e){}}
 }
 setTimeout(()=>{if(fbReady())ccZonesLoad()},2000);setInterval(()=>{if(fbReady()&&!document.hidden)ccZonesLoad()},10*60000);
+/* ---------- Orders given to a driver's app: pending until he confirms (Dec 2026) ----------
+   Given → "waiting for the driver" until he photographs the invoice (proof he took it) → "on the road" →
+   "delivered" when he presses Delivered. Checked every 15 s; shown in the table and on the call-center panel. */
+const ccStTxt=o=>{const en=CC_EN();
+  if(o.st==='delivered')return [en?'Delivered':'توصّلت','ok'];
+  if(o.st==='cancelled')return [en?'Cancelled':'انلغت','bad'];
+  if(o.pick)return [en?'On the road (invoice photographed)':'بالطريق، صوّر الفاتورة','go'];
+  return [en?'Waiting for the driver to take it':'ناطرة الدرايفر ياخدها','wait']};
+const ccPending=()=>db.orders.filter(o=>o.app&&o.reqId&&o.st!=='delivered'&&o.st!=='cancelled'&&Date.now()-(o.ts||0)<2*864e5);
+async function ccTrackApp(){
+  if(!fbReady()||document.hidden)return;
+  let changed=false;
+  for(const o of ccPending()){
+    try{const d=ccDoc(await ccApi(ccDocUrl(o.reqId)));const st=d.status||o.st,pick=!!d.photoAt;
+      if(st!==o.st||pick!==!!o.pick){o.st=st;o.pick=pick;if(d.deliveredAt)o.delAt=d.deliveredAt;changed=true}}catch(e){}
+  }
+  if(changed){save();try{renderTable()}catch(e){}ccRender()}
+}
+setInterval(ccTrackApp,15000);setTimeout(ccTrackApp,4000);
 /* ---------- Invoice photo the driver took before leaving (Dec 2026) ----------
    A "Photo" button on call-center orders in the table; the photo is kept 30 days. */
 {const _rt=renderTable;renderTable=function(){_rt.apply(this,arguments);
   document.querySelectorAll('#tbody tr[data-id]').forEach(tr=>{const o=db.orders.find(x=>x.id===tr.dataset.id),a=tr.querySelector('td.act');
+    if(o&&o.app&&tr.children[2]&&!tr.querySelector('.cc-st')){const [t,k]=ccStTxt(o);
+      tr.children[2].insertAdjacentHTML('beforeend',`<small class="cc-st" style="display:block;font-weight:700;color:${k==='ok'?'#1E7B3C':k==='bad'?'#9B2C1F':k==='go'?'#1F5FA8':'#B26A00'}">${t}</small>`)}
     if(o&&(o.invNo||o.invTotal)&&tr.children[3]&&!tr.querySelector('.cc-inv'))tr.children[3].insertAdjacentHTML('beforeend',`<small class="cc-inv muted" style="display:block">${o.invNo?`${ccInvLbl()} <span dir="ltr">${esc(o.invNo)}</span>`:''}${o.invNo&&o.invTotal?' · ':''}${o.invTotal?money(o.invTotal):''}</small>`);
     if(o&&o.reqId&&a&&!a.querySelector('[data-ccphoto]'))a.insertAdjacentHTML('afterbegin',`<button type="button" data-ccphoto="${esc(o.reqId)}">${CC_EN()?'Photo':'صورة'}</button>`)})}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ccphoto]');if(!b)return;e.stopPropagation();
