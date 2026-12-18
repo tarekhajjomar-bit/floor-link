@@ -1361,7 +1361,7 @@ main .card > .section-title:has(.q-ico)::before{display:none;}
 @media (prefers-reduced-motion:reduce){ .cat.just *, .story.grow *{animation:none !important;} }
 
 /* ---- expiry: urgency made visible ---- */
-.exp-sum{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px;}
+.exp-sum{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;}
 .exp-tile{--c:var(--green); position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px 4px 10px; border-radius:var(--r-card);
   background:var(--surface); border:1px solid var(--line-soft); box-shadow:var(--shadow-card); text-align:center;}
 .exp-tile.lv-expired{--c:var(--red);} .exp-tile.lv-soon{--c:#E8730C;} .exp-tile.lv-near{--c:#C99A0A;} .exp-tile.lv-ok{--c:var(--green);}
@@ -1780,7 +1780,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v122</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v123</span>
         <script>/* Shown as v1.2.0 style: 120 -> 1.2.0, 121 -> 1.2.1, 200 -> 2.0.0. The "build vNNN" text stays the source. */
         (function(){ var e=document.getElementById("appBuild"); var m=e && e.textContent.match(/build v(\d+)/); if(!m) return; var n=+m[1];
           e.textContent="v"+Math.floor(n/100)+"."+(Math.floor(n/10)%10)+"."+(n%10); e.title="build "+n; })();</script>
@@ -2063,7 +2063,7 @@ en:{
   deptAccountsLabel:"Accounts",
   mStoryDisplay:"Display", mStoryPhotos:"Photos", mStoryOrder:"Order", mStoryProgress:"%d of %t steps done", mStoryReady:"Visit is ready to submit",
   mSumVisits:"Visits", mSumOk:"All clear", mSumIssues:"Issues",
-  expSumExpired:"Expired", expSumSoon:"Urgent", expSumNear:"Coming up", expSumOk:"Fresh", expAgo:"Expired %d d ago",
+  expSumExpired:"Expired", expSumSoon:"Expiring soon", expSumNear:"Coming up", expSumOk:"Fresh", expAgo:"Expired %d d ago",
   expBanner1:"1 item is already expired — pull it from the shelf", expBannerN:"%d items are already expired — pull them from the shelf",
   hsNext:"Next", hsBack:"Back", hsDetails:"Shift", hsNotes:"Notes", hsPhotos:"Photos", hsCounter:"Counter", hsClosing:"Closing", hsSign:"Sign-off", hsShelves:"Shelves",
   storyCash:"Cash", storyInv:"Stock", storyClean:"Clean", storyProgress:"%d of %t areas checked", storyDoneOk:"All areas checked — all clear", storyDoneIssues:"All areas checked — some issues to report",
@@ -2467,7 +2467,7 @@ ar:{
   deptAccountsLabel:"الحسابات",
   mStoryDisplay:"العرض", mStoryPhotos:"الصور", mStoryOrder:"الطلبية", mStoryProgress:"%d من %t خطوات مخلّصة", mStoryReady:"الزيارة جاهزة للإرسال",
   mSumVisits:"الزيارات", mSumOk:"تمام", mSumIssues:"ملاحظات",
-  expSumExpired:"منتهي", expSumSoon:"عاجل", expSumNear:"قريباً", expSumOk:"سليم", expAgo:"منتهي من %d يوم",
+  expSumExpired:"منتهي", expSumSoon:"قرب ينتهي", expSumNear:"قريباً", expSumOk:"سليم", expAgo:"منتهي من %d يوم",
   expBanner1:"في صنف منتهي الصلاحية — اسحبو من الرف", expBannerN:"في %d صنف منتهي الصلاحية — اسحبوهن من الرف",
   hsNext:"التالي", hsBack:"السابق", hsDetails:"الوردية", hsNotes:"ملاحظات", hsPhotos:"الصور", hsCounter:"البراد", hsClosing:"الإغلاق", hsSign:"التوقيع", hsShelves:"الرفوف",
   storyCash:"الصندوق", storyInv:"المخزون", storyClean:"النظافة", storyProgress:"%d من %t أقسام مفحوصة", storyDoneOk:"كل الأقسام مفحوصة — كله تمام", storyDoneIssues:"كل الأقسام مفحوصة — في ملاحظات للتبليغ",
@@ -8512,8 +8512,7 @@ function daysLeftTag(days){
   if(days < 0) return {cls:"badge-issues", label:t("expiredTag")};
   if(days === 0) return {cls:"badge-issues", label:t("expiresTodayTag")};
   if(days === 1) return {cls:"badge-pending", label:t("dayLeftLabel")};
-  var minThr = S.thresholds.length ? Math.min.apply(null, S.thresholds) : 7;
-  return {cls: days <= minThr ? "badge-pending" : "badge-neutral", label: days + " " + t("daysLeftLabel")};
+  return {cls: days <= expOrangeDays() ? "badge-pending" : "badge-neutral", label: days + " " + t("daysLeftLabel")};
 }
 
 var ACTIVITY_POINTS = {view:1, create:10, delete:8, qty_update:3, category_changed:3};
@@ -9499,12 +9498,14 @@ function itemDiscountKind(l){
 }
 
 /* ---------- Expiry urgency (visual layer over computeDaysLeft) ---------- */
+// Red = expired or today, orange = anything inside the last 30 days (or the manager's longest alert day, if that is more),
+// green = further away. There is no in-between "coming up" shade any more.
+var EXP_ORANGE_DAYS = 30;
+function expOrangeDays(){ var thr = S.thresholds.length ? Math.max.apply(null, S.thresholds) : 0; return Math.max(EXP_ORANGE_DAYS, thr); }
 function expiryLevel(d){
   if(d < 0) return "expired";
   if(d === 0) return "today";
-  var thr = S.thresholds.length ? S.thresholds.slice().sort(function(a,b){return a-b;}) : [7];
-  if(d <= thr[0]) return "soon";
-  if(d <= thr[thr.length-1]) return "near";
+  if(d <= expOrangeDays()) return "soon";
   return "ok";
 }
 var EXP_SVG = {
@@ -9581,7 +9582,7 @@ function expirySummaryHtml(){
   var c = {expired:0, soon:0, near:0, ok:0};
   list.forEach(function(l){ var lv = expiryLevel(computeDaysLeft(l.expiryDate)); c[lv === "today" ? "expired" : lv]++; });
   function tile(lv, key, n){ return '<button type="button" class="exp-tile lv-'+lv+(n ? " has" : "")+(S.trackLevel === lv ? " on" : "")+'" data-exp-level="'+lv+'"><span class="exp-ic">'+expIcon(lv)+'</span><b>'+n+'</b><small>'+t(key)+'</small></button>'; }
-  var out = '<div class="exp-sum">' + tile("expired","expSumExpired",c.expired) + tile("soon","expSumSoon",c.soon) + tile("near","expSumNear",c.near) + tile("ok","expSumOk",c.ok) + '</div>';
+  var out = '<div class="exp-sum">' + tile("expired","expSumExpired",c.expired) + tile("soon","expSumSoon",c.soon) + tile("ok","expSumOk",c.ok) + '</div>';
   if(c.expired) out += '<div class="exp-banner">'+expIcon("expired")+'<span>'+esc(c.expired === 1 ? t("expBanner1") : t("expBannerN").replace("%d", c.expired))+'</span></div>';
   return out;
 }
