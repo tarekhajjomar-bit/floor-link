@@ -576,8 +576,8 @@ function render(){
     app.innerHTML=`${r.demo?'<div class="demo">طلبية تجربة: هيك بتطلع الطلبية بس تعمل سكان</div>':''}
       <div class="card"><div class="lbl" dir="ltr" style="text-align:right">#${esc(codeOf(r))}</div><div class="name">${esc(r.name||'—')}</div><div class="lbl">${esc(areaOf(r))}</div></div>
       ${changeTxt(r)?`<div class="chg">${esc(changeTxt(r))}</div>`:''}
-      <div class="card"><div class="lbl">لازم تقبض من الزبون</div><div class="big">${Math.round(toCollect(r)).toLocaleString('en-US')} <small>ل.ل.</small></div>
-        <div class="lbl">الفاتورة ${esc(money(r.invoiceAmount))} + الشارج ${esc(money(r.charge))}</div></div>
+      ${r.source==='book'?`<div class="card"><div class="lbl">الشارج تبعك</div><div class="big">${Math.round(+r.charge||0).toLocaleString('en-US')} <small>ل.ل.</small></div><div class="lbl">ومن الزبون بتقبض المبلغ يلي عالفاتورة</div></div>`:`<div class="card"><div class="lbl">لازم تقبض من الزبون</div><div class="big">${Math.round(toCollect(r)).toLocaleString('en-US')} <small>ل.ل.</small></div>
+        <div class="lbl">الفاتورة ${esc(money(r.invoiceAmount))} + الشارج ${esc(money(r.charge))}</div></div>`}
       ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
       ${ready?`<button class="primary" type="button" id="takeBtn" ${ui.busy?'disabled':''}>${r.demo?'أخدتها (تجربة)':'أخدتها، سجّلها عليّ'}</button>`:`<div class="note err">هالطلبية مش جاهزة إلك.</div>`}`;
     const tb=$('#takeBtn');if(tb)tb.onclick=takeIt;
@@ -588,7 +588,7 @@ function render(){
     const hasLoc=typeof r.lat==='number'&&typeof r.lng==='number';
     if(!hasPhoto(r)){
       app.innerHTML=`<div class="card"><div class="name">${esc(r.name||'—')}</div><div class="lbl" style="margin-top:4px">${esc(areaOf(r))}</div></div>
-        <div class="card"><div class="name" style="font-size:20px">صوّر الفاتورة قبل ما تطلع من المحل</div><div class="lbl" style="margin-top:6px">بعدها بتنفتح الخريطة والطريق.</div></div>
+        <div class="card"><div class="name" style="font-size:20px">صوّر الفاتورة قبل ما تطلع من المحل</div><div class="lbl" style="margin-top:6px">${hasLoc?'بعدها بتنفتح الخريطة والطريق.':'بعدها بتطلعلك الطلبية.'}</div></div>
         <label class="okbtn" style="display:grid;place-items:center;cursor:pointer">صوّر الفاتورة<input type="file" accept="image/*" capture="environment" id="photoIn" hidden></label>`;
       $('#photoIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)takePhoto(r,f)};
       return;
@@ -597,8 +597,8 @@ function render(){
       <div class="card"><div class="name">${esc(r.name||'—')}</div><div class="lbl" style="margin-top:4px">${esc(areaOf(r))}</div>${r.arrivedAt?'<div class="lbl" style="color:var(--ok);font-weight:700;margin-top:4px">وصلت عند الزبون</div>':''}</div>
       ${changeTxt(r)?`<div class="chg">${esc(changeTxt(r))}</div>`:''}
       ${hasLoc?'<div class="navwrap"><div class="routebar" id="routeBar"><span id="routeTxt">عم يحسب الطريق…</span><small>الطريق للزبون</small></div><div class="navtop" role="status" aria-live="polite"><span class="arrow" id="navArrow">↑</span><div><b id="navDist">…</b><span id="navText">عم يحسب الطريق</span></div></div><div class="minimap" id="minimap" aria-label="خريطة الطريق"></div><button type="button" class="recenter" id="recenter" hidden>رجّع عليّ</button><button type="button" class="looksw" id="mapLook">خريطة</button><button type="button" class="startnav" id="startNav">ابدأ الطريق</button><div class="navbot"><div><b id="navLeft">…</b></div><button type="button" class="mute" id="navMute">صوت: شغّال</button><button type="button" class="x" id="navExit">وقّف</button></div></div>':''}
-      <div class="card"><div class="lbl">لازم تقبض من الزبون</div><div class="big">${Math.round(toCollect(r)).toLocaleString('en-US')} <small>ل.ل.</small></div>
-        <div class="lbl">الفاتورة ${esc(money(r.invoiceAmount))} + الشارج ${esc(money(r.charge))}</div></div>
+      ${r.source==='book'?`<div class="card"><div class="lbl">الشارج تبعك</div><div class="big">${Math.round(+r.charge||0).toLocaleString('en-US')} <small>ل.ل.</small></div><div class="lbl">ومن الزبون بتقبض المبلغ يلي عالفاتورة</div></div>`:`<div class="card"><div class="lbl">لازم تقبض من الزبون</div><div class="big">${Math.round(toCollect(r)).toLocaleString('en-US')} <small>ل.ل.</small></div>
+        <div class="lbl">الفاتورة ${esc(money(r.invoiceAmount))} + الشارج ${esc(money(r.charge))}</div></div>`}
       ${hasLoc?`<a class="ghost" style="display:grid;place-items:center;text-decoration:none" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}" target="_blank" rel="noopener">افتح الطريق بـ Google Maps</a>
       <div class="lbl" style="text-align:center">Google Maps بيوقّف التتبع. الأحسن تمشي عالخريطة هون.</div>`:''}
       ${r.demo?`<div class="two"><button class="ghost" type="button" id="callShop">خلّوا المحل يتصل بالزبون</button>${r.arrivedAt?'<button class="ghost" type="button" disabled>خبّرنا الزبون إنك تحت</button>':'<button class="primary" type="button" id="arrived" style="min-height:48px;font-size:16px">وصلت، خبّروا الزبون</button>'}</div>`:''}
