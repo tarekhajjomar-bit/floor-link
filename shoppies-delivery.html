@@ -704,7 +704,9 @@ function download(name,text,type){
   const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
 }
-const sum=arr=>arr.reduce((a,o)=>a+(+o.charge||0),0);
+// An order on a driver's app counts only once he pressed Delivered (Dec 2026).
+const chg=o=>(o.app&&o.st!=='delivered')?0:(+o.charge||0);
+const sum=arr=>arr.reduce((a,o)=>a+chg(o),0);
 function runCart(){const r=$('#runner');r.classList.remove('run');void r.offsetWidth;r.classList.add('run');clearTimeout(runCart.t);runCart.t=setTimeout(()=>r.classList.remove('run'),1300)}
 
 /* ---------- Floor Link sync ---------- */
@@ -722,7 +724,7 @@ function toFs(v){
 }
 function shiftPayload(date,shift){
   const os=dayOrders(date).filter(o=>o.shift===shift),by={};
-  os.forEach(o=>{const d=by[o.driver]||(by[o.driver]={driver:o.driver,count:0,total:0,pay:0});d.count++;d.total+=+o.charge||0;d.pay+=ccPaySafe(o)});
+  os.forEach(o=>{const d=by[o.driver]||(by[o.driver]={driver:o.driver,count:0,total:0,pay:0});d.count++;d.total+=chg(o);d.pay+=ccPaySafe(o)});
   return{branchId:db.settings.branchId,branch:db.settings.branch||'',date,month:date.slice(0,7),shift:sc(shift),
     staff:db.staff[hkey(date,shift)]||'',currency:db.settings.currency,count:os.length,total:sum(os),
     drivers:Object.values(by),orders:os.map(o=>({time:o.time,driver:o.driver,customer:o.customer,area:o.area||'',charge:+o.charge||0,driverPay:ccPaySafe(o),invoice:+o.invoice||0,req:o.reqId||''})),
@@ -919,7 +921,7 @@ function renderSummary(){
   let h=`<div class="sum-head"><h2>${T.shiftsCalc}</h2><div class="day-total"><span>${T.dayTotal}</span><b id="dayTotal" class="m"></b><small>${T.orders(os.length)}</small></div></div>`;
   SHIFTS.forEach(s=>{
     const so=os.filter(o=>o.shift===s),staff=db.staff[`${ui.date}|${s}`];
-    const by={};so.forEach(o=>{(by[o.driver]=by[o.driver]||{c:0,t:0,i:0,p:0});by[o.driver].c++;by[o.driver].t+=+o.charge||0;by[o.driver].i+=+o.invoice||0;by[o.driver].p+=ccPaySafe(o)});
+    const by={};so.forEach(o=>{(by[o.driver]=by[o.driver]||{c:0,t:0,i:0,p:0});by[o.driver].c++;by[o.driver].t+=chg(o);by[o.driver].i+=+o.invoice||0;by[o.driver].p+=ccPaySafe(o)});
     const rows=Object.entries(by).sort((a,b)=>b[1].t-a[1].t);
     h+=`<div class="shift-block ${sc(s)} ${s===ui.shift?'cur':''}">
       <div class="sb-head"><span class="sb-name">${T.shiftTitle[s]}</span>${staff?`<span class="sb-staff">${esc(T.staffIs(staff))}</span>`:''}<b class="sb-total m" id="st-${sc(s)}"></b></div>
@@ -1013,7 +1015,7 @@ document.addEventListener('keydown',e=>{
 
 function showReport(s){
   const os=dayOrders(ui.date).filter(o=>o.shift===s),staff=db.staff[`${ui.date}|${s}`]||'';
-  const by={};os.forEach(o=>{(by[o.driver]=by[o.driver]||{c:0,t:0,p:0});by[o.driver].c++;by[o.driver].t+=+o.charge||0;by[o.driver].p+=ccPaySafe(o)});
+  const by={};os.forEach(o=>{(by[o.driver]=by[o.driver]||{c:0,t:0,p:0});by[o.driver].c++;by[o.driver].t+=chg(o);by[o.driver].p+=ccPaySafe(o)});
   const rows=Object.entries(by).sort((a,b)=>b[1].t-a[1].t),payT=os.reduce((a,o)=>a+ccPaySafe(o),0);
   const body=`<h2>${T.reportTitle(SN(s))}</h2><p class="muted" style="margin:0">${esc(dayLong(ui.date))}${staff?`، ${esc(T.staffIs(staff))}`.replace('،',T.dir==='rtl'?'،':','):''}</p>
     <table class="rep-table"><thead><tr><th>${T.driver}</th><th>${T.ordersCount}</th><th>${T.amount}</th><th>${ccPayLbl()}</th></tr></thead>
@@ -1029,7 +1031,7 @@ function renderHistory(){
   $('#hTitle').textContent=`${T.months[m]} ${y}`;
   const t=new Date();$('#hNext').disabled=(y>t.getFullYear())||(y===t.getFullYear()&&m>=t.getMonth());
   const days=Array.from({length:nd},()=>({c:0,t:0}));
-  db.orders.forEach(o=>{if(o.date.startsWith(pre)){const i=+o.date.slice(8)-1;days[i].c++;days[i].t+=+o.charge||0}});
+  db.orders.forEach(o=>{if(o.date.startsWith(pre)){const i=+o.date.slice(8)-1;days[i].c++;days[i].t+=chg(o)}});
   const max=Math.max(1,...days.map(d=>d.t));
   let h='';for(let i=0;i<offset;i++)h+='<div class="cell blank"></div>';
   days.forEach((a,i)=>{
@@ -1052,7 +1054,7 @@ function monthStats(y,m){
   let total=0,count=0;
   db.orders.forEach(o=>{
     if(!o.date.startsWith(pre))return;
-    const c=+o.charge||0,i=+o.date.slice(8)-1;total+=c;count++;
+    const c=chg(o),i=+o.date.slice(8)-1;total+=c;count++;
     days[i].count++;days[i].total+=c;
     const dr=drivers[o.driver]||(drivers[o.driver]={count:0,total:0,days:new Set()});dr.count++;dr.total+=c;dr.days.add(o.date);
     if(shifts[o.shift]){shifts[o.shift].count++;shifts[o.shift].total+=c}
@@ -1062,7 +1064,7 @@ function monthStats(y,m){
   let best=-1;days.forEach((d,i)=>{if(d.count&&(best<0||d.total>days[best].total))best=i});
   return{days,drivers,shifts,areas,wd,total,count,active:days.filter(d=>d.count).length,best};
 }
-function monthTotals(){const map={};db.orders.forEach(o=>{const k=o.date.slice(0,7);const v=map[k]||(map[k]={count:0,total:0});v.count++;v.total+=+o.charge||0});return map}
+function monthTotals(){const map={};db.orders.forEach(o=>{const k=o.date.slice(0,7);const v=map[k]||(map[k]={count:0,total:0});v.count++;v.total+=chg(o)});return map}
 const pct=p=>`<span class="${p>=0?'up':'down'}">${p>=0?'▲':'▼'} ${Math.abs(p)}%</span>`;
 
 function renderAdmin(){
@@ -1274,7 +1276,7 @@ const CC_QR_PREFIX='SHPDLV:';
 // Step by step (Dec 2026): for now the cashier only picks the driver; the charge goes on his name like before.
 // The invoice amount and the driver's QR scan come later: set to true then.
 const CC_USE_QR=false;
-const CC_BUILD='20261218j'; /* ccBuild:20261218j */
+const CC_BUILD='20261218k'; /* ccBuild:20261218k */
 const CC_EN=()=>document.documentElement.lang==='en';
 const CCT=k=>({
   title:['جايي من الكول سنتر','From the call center'],
@@ -1663,7 +1665,7 @@ function ccPayFor(charge,zoneId){
 // The water rule (first N boxes in the charge, every N more add the fee), kept with the zones. Default 4 and 60,000.
 function ccWater(){const w=ccZones&&ccZones.water;return{free:w&&+w.free>0?+w.free:4,fee:w&&w.fee!=null?+w.fee:60000}}
 // Safe from anywhere in the book, even before this part has loaded: falls back to the whole charge.
-function ccPaySafe(o){try{return ccPay(o)}catch(e){return o.driverPay!=null?+o.driverPay:(+o.charge||0)}}
+function ccPaySafe(o){if(o&&o.app&&o.st!=='delivered')return 0;try{return ccPay(o)}catch(e){return o.driverPay!=null?+o.driverPay:(+o.charge||0)}}
 function ccPayLbl(){try{return ccZT('pay')}catch(e){return document.documentElement.lang==='en'?'To driver':'للدرايفر'}}
 function ccPay(o){return o.driverPay!=null?+o.driverPay:o.zp!=null?ccPayFor(o.zp,o.zoneId)+(+o.wx||0):ccPayFor(o.charge,o.zoneId)}
 function ccZonesKnown(){const b=ccZones&&ccZones.branches&&ccZones.branches[ccCompany()];return !!(b&&b.zones&&b.zones.length)}
