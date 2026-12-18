@@ -459,7 +459,31 @@ service cloud.firestore {
                         && resource.data.driverUid == request.auth.uid
                         && request.resource.data.status == 'delivered'
                         && request.resource.data.diff(resource.data).affectedKeys()
-                              .hasOnly(['status', 'deliveredAt', 'deliveredLat', 'deliveredLng']));
+                              .hasOnly(['status', 'deliveredAt', 'deliveredLat', 'deliveredLng']))
+                    // ...and notes that he photographed the invoice before leaving the shop (Dec 2026)
+                    || (isDriver()
+                        && resource.data.status == 'out'
+                        && resource.data.driverUid == request.auth.uid
+                        && request.resource.data.status == 'out'
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photoAt']));
+      allow delete: if isManager();
+    }
+
+    // ---------------- invoice photos (Dec 2026) ----------------
+    // One small photo per order (id = the request id), taken by its driver before leaving the shop.
+    // Kept as a small JPEG inside the document (no Storage), at most ~250 KB; deleted after 30 days
+    // by the daily cleanup workflow. Nobody edits a photo once it is in.
+    match /delivery_photos/{id} {
+      allow read: if isManager()
+                  || (isStaff() && myRole() == 'delivery')
+                  || (isDriver() && resource.data.driverUid == request.auth.uid);
+      allow create: if isDriver()
+                    && request.resource.data.driverUid == request.auth.uid
+                    && get(/databases/$(database)/documents/delivery_requests/$(id)).data.driverUid == request.auth.uid
+                    && request.resource.data.img is string
+                    && request.resource.data.img.size() < 250000
+                    && request.resource.data.keys().hasOnly(['img', 'driverUid', 'driverName', 'company', 'at', 'code']);
+      allow update: if false;
       allow delete: if isManager();
     }
 

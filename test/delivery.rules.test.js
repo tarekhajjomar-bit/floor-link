@@ -113,6 +113,36 @@ async function main() {
     await assertFails(dOff.doc("delivery_requests/taken2").get());
   });
 
+  console.log("\ninvoice photos");
+  const img = "data:image/jpeg;base64," + "A".repeat(40000);
+  await check("driver notes the photo on own order only", async () => {
+    await assertSucceeds(d2.doc("delivery_requests/out2").update({ photoAt: "t" }));
+    await assertFails(d1.doc("delivery_requests/out2").update({ photoAt: "t" }));
+    await assertFails(d2.doc("delivery_requests/out2").update({ photoAt: "t", charge: 1 }));
+  });
+  await check("driver adds the photo of own order", async () => {
+    await assertSucceeds(d2.doc("delivery_photos/out2").set({ img, driverUid: "drv2", driverName: "حسن", company: "shoppies", at: "t", code: "out2" }));
+  });
+  await check("driver cannot add a photo to another driver's order or in another name", async () => {
+    await assertFails(d1.doc("delivery_photos/out2").set({ img, driverUid: "drv1", at: "t" }));
+    await assertFails(d1.doc("delivery_photos/x9").set({ img, driverUid: "drv2", at: "t" }));
+  });
+  await check("photo too big is refused", async () => {
+    await assertFails(d2.doc("delivery_photos/out2b").set({ img: "A".repeat(260000), driverUid: "drv2", at: "t" }));
+  });
+  await check("nobody changes a photo; manager deletes", async () => {
+    await assertFails(d2.doc("delivery_photos/out2").update({ img: "x" }));
+    await assertFails(book.doc("delivery_photos/out2").update({ img: "x" }));
+    await assertFails(book.doc("delivery_photos/out2").delete());
+  });
+  await check("cash book and manager see the photo; others do not", async () => {
+    await assertSucceeds(book.doc("delivery_photos/out2").get());
+    await assertSucceeds(manager.doc("delivery_photos/out2").get());
+    await assertSucceeds(d2.doc("delivery_photos/out2").get());
+    await assertFails(d1.doc("delivery_photos/out2").get());
+    await assertFails(employee.doc("delivery_photos/out2").get());
+  });
+
   console.log("\ndriver: nothing else in Floor Link");
   await check("driver cannot read the catalog, customers or other accounts", async () => {
     await assertFails(d1.doc("catalog/p1").get());
