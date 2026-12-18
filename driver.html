@@ -279,6 +279,10 @@ const APP=!!window.DriverApp;
 const appTracking=()=>{try{return APP&&DriverApp.tracking()}catch(e){return false}};
 window.appNotice=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,9000)};
 window.appResume=()=>{if(st.refreshToken)refresh()};
+// A newer Android app is out: say so on the home screen (the app itself cannot update without the driver).
+let appUpdate=false;
+if(APP)fetch('driver-app/latest.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{let v=0;try{v=DriverApp.version()}catch(e){}
+  if(j&&j.code>v){appUpdate=true;if(ui.view==='home')render()}}).catch(()=>{});
 /* ---------- tracking ---------- */
 let watchId=null,lastSent=null,lastPos=null,wake=null,trackState='off';
 function dist(a,b){const R=6371e3,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng);
@@ -562,7 +566,7 @@ function render(){
     return;
   }
   if(ui.view==='home'){
-    app.innerHTML=`<div id="trk">${trackHtml()}</div>
+    app.innerHTML=`${appUpdate?`<a class="okbtn" style="display:grid;place-items:center;text-decoration:none;margin-bottom:10px" href="driver-app/ShoppiesDriver.apk">في نسخة جديدة من التطبيق، اكبس هون ونزّلها</a>`:''}<div id="trk">${trackHtml()}</div>
       <button class="scan" type="button" id="scanBtn">سكان طلبية<small>وجّه الكاميرا عالـ QR على شاشة الكاش دليفري</small></button>
       ${myOrders().length?`<div class="lbl">معك هلق (${myOrders().length})</div>`+myOrders().map(r=>`<button type="button" class="ord" data-id="${esc(r.id)}">
         <span class="n" dir="ltr">#${esc(codeOf(r))}</span><span><b>${esc(r.name||'—')}</b><span>${esc(areaOf(r))}</span>${changeTxt(r)?`<span class="chgs">${esc(changeTxt(r))}</span>`:''}</span><span class="amt">${+r.invoiceTotal>0?esc(money(r.invoiceTotal)):(r.invoiceNo?'فاتورة '+esc(r.invoiceNo):'')}</span></button>`).join(''):''}
