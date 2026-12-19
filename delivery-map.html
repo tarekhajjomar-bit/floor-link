@@ -117,7 +117,7 @@ function initMap(){
   if(map)return;
   map=L.map('map',{zoomControl:true}).setView(SHOP,14);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}).addTo(map);
-  L.marker(SHOP,{icon:L.divIcon({className:'',html:'<div class="pin on" style="background:var(--red)">S</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map).bindTooltip('شوبيز');
+  L.marker(SHOP,{icon:L.divIcon({className:'',html:'<div style="width:40px;height:40px;flex:none;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #D71920;box-shadow:0 1px 5px rgba(0,0,0,.3);display:grid;place-items:center"><img src="img/shop-cart.svg" alt="" style="width:30px;height:auto;display:block"></div>',iconSize:[40,40],iconAnchor:[20,20]}),zIndexOffset:1000}).addTo(map).bindTooltip('شوبيز');
   layer=L.layerGroup().addTo(map);
 }
 async function refresh(){

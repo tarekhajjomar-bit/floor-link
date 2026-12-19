@@ -631,7 +631,7 @@ async function drawHomeMap(){
   const C='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
   L.tileLayer(C+'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:16}).addTo(homeMap);
   L.tileLayer(C+'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:16}).addTo(homeMap);
-  L.marker(shop,{icon:L.divIcon({className:'',html:`<div class="shop-pin">${/^omar/.test(st.company||'')?'ع':'S'}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,keyboard:false}).addTo(homeMap);
+  L.marker(shop,{icon:L.divIcon({className:'',html:/^omar/.test(st.company||'')?'<div class="shop-pin">ع</div>':'<div style="width:40px;height:40px;flex:none;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #D71920;box-shadow:0 1px 5px rgba(0,0,0,.3);display:grid;place-items:center"><img src="img/shop-cart.svg" alt="" style="width:30px;height:auto;display:block"></div>',iconSize:/^omar/.test(st.company||'')?[30,30]:[40,40],iconAnchor:/^omar/.test(st.company||'')?[15,15]:[20,20]}),interactive:false,keyboard:false}).addTo(homeMap);
   homeMove();
   if(!lastPos&&'geolocation' in navigator)navigator.geolocation.getCurrentPosition(q=>{lastPos={lat:q.coords.latitude,lng:q.coords.longitude,acc:q.coords.accuracy};homeMove(true)},()=>{},{enableHighAccuracy:true,timeout:15000});
 }

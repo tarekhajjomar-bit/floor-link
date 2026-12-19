@@ -150,7 +150,7 @@ function draw(fit){
   zs.forEach(z=>{const sh=z.shape||{},st={color:z.color||'#2E4A1E',weight:2,fillOpacity:.04,interactive:false};
     if(sh.type==='polygon'&&sh.coords)L.polygon(sh.coords,st).addTo(zoneLayer);
     else if(sh.type==='circle'&&sh.center)L.circle(sh.center,Object.assign({radius:sh.radius},st)).addTo(zoneLayer)});
-  shopMk=L.marker(store,{icon:L.divIcon({className:'',html:'<div class="shop">S</div>',iconSize:[28,28],iconAnchor:[14,14]})}).addTo(map).bindTooltip(COMPANY[pref.company]);
+  shopMk=L.marker(store,{icon:L.divIcon({className:'',html:/^omar/.test(pref.company)?'<div class="shop">ع</div>':'<div style="width:40px;height:40px;flex:none;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #D71920;box-shadow:0 1px 5px rgba(0,0,0,.3);display:grid;place-items:center"><img src="img/shop-cart.svg" alt="" style="width:30px;height:auto;display:block"></div>',iconSize:/^omar/.test(pref.company)?[28,28]:[40,40],iconAnchor:/^omar/.test(pref.company)?[14,14]:[20,20]})}).addTo(map).bindTooltip(COMPANY[pref.company]);
   const since=pref.period==='all'?0:Date.now()-(+pref.period)*864e5;
   const rows=reqs.filter(r=>r.status!=='cancelled'&&(!since||new Date(r.createdAt||0).getTime()>=since));
   const withLoc=rows.filter(r=>typeof r.lat==='number'&&typeof r.lng==='number'&&(r.lat||r.lng));
