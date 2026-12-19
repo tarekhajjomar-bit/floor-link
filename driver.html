@@ -248,8 +248,12 @@ body.mapview main{padding:0;gap:0}
 .camcircle{width:72px;height:72px;border-radius:36px;background:var(--wash);display:grid;place-items:center;align-self:center;color:var(--ink)}
 .camcircle .ic{width:32px;height:32px}
 .order-map{height:46vh;position:relative}
+.order-map .navwrap:not(.nav){height:100%}
 .order-map .minimap{height:100%;min-height:0;border:0;border-radius:0}
-.order-map .routebar{position:absolute;z-index:550;bottom:28px;inset-inline:12px;border-radius:12px}
+.order-map .routebar{position:absolute;z-index:550;top:calc(12px + env(safe-area-inset-top));inset-inline:68px;border-radius:12px;padding:8px 12px;font-size:15px}
+.order-map .routebar small{display:none}
+.order-map .navwrap:not(.nav) .startnav,.order-map .navwrap:not(.nav) .recenter{bottom:32px}
+.order-map .looksw{top:calc(64px + env(safe-area-inset-top))}
 .me-dot{width:18px;height:18px;border-radius:50%;background:#1A73E8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.18)}
 .shop-pin{width:30px;height:30px;border-radius:9px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .leaflet-control-attribution{display:none}
