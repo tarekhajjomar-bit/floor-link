@@ -525,6 +525,7 @@ function locGuard(){
     document.body.appendChild(el)}
 }
 setInterval(locGuard,3000);document.addEventListener('visibilitychange',locGuard);
+function appPermsOk(){try{return DriverApp.lockedOk()!==false}catch(e){return true}}
 function homeTrk(){if(trackState!=='on')return trackHtml();return APP?'':`<div class="lbl" style="text-align:center">خلّي الأبليكيشن مفتوح والشاشة ضاوية، وإلا بيوقف التتبع</div>`}
 function renderTrack(){const el=$('#trk');if(el)el.innerHTML=ui.view==='home'?((st.onShift||ui.orders.length)?homeTrk():''):trackHtml()}
 
@@ -825,6 +826,7 @@ function render(){
         :`<h2><i class="live" aria-hidden="true"></i>أوفلاين</h2><p class="sub">${APP?'ولو أوفلاين، بس المحل يعطيك طلبية بتنفتح لحالها.':'بلّش الشفت تا يوصل لوكيشنك للمحل.'}</p>
           <button type="button" class="gobtn" id="shiftBtn">بلّش الشفت</button>`}
         <div id="trk">${online?homeTrk():''}</div>
+        ${APP&&!appPermsOk()?`<div class="note err" role="alert">لازم تسمح بالموقع «طول الوقت» (Allow all the time) تا تفتح الطلبية لحالها، حتى لو ما بلّشت الشفت</div><button type="button" class="gobtn" style="background:var(--ink)" id="permBtn">اسمح بالموقع</button>`:''}
         ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
         <p class="sub" style="font-size:14px">${ui.delivered} توصيلة اليوم${ui.lastDelivered?' · آخر وحدة <bdi>'+esc(ui.lastDelivered)+'</bdi>':''}</p>
       </section></div>`;
@@ -835,6 +837,7 @@ function render(){
       if(st.onShift){st.onShift=false;saveSt();await stopTracking(true)}
       else{st.onShift=true;saveSt();startTracking()}
       render()};
+    {const pb=$('#permBtn');if(pb)pb.onclick=()=>{try{DriverApp.perms()}catch(e){try{DriverApp.start()}catch(_){}}}}
     drawHomeMap();
     return;
   }
