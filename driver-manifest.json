@@ -1,6 +1,6 @@
 {
-  "name": "شوبيز درايفر",
-  "short_name": "درايفر",
+  "name": "Shoppies Driver",
+  "short_name": "Driver",
   "start_url": "driver.html",
   "scope": "./",
   "display": "standalone",
