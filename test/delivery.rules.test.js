@@ -119,6 +119,13 @@ async function main() {
     await assertSucceeds(d2.doc("delivery_requests/out2").update({ photoAt: "t" }));
     await assertFails(d1.doc("delivery_requests/out2").update({ photoAt: "t" }));
     await assertFails(d2.doc("delivery_requests/out2").update({ photoAt: "t", charge: 1 }));
+    // asks to the shop: only callReqAt / arrivedAt, only on his own out order, only text
+    await assertSucceeds(d2.doc("delivery_requests/out2").update({ callReqAt: "2026-12-20T00:00:00Z" }));
+    await assertSucceeds(d2.doc("delivery_requests/out2").update({ arrivedAt: "2026-12-20T00:01:00Z" }));
+    await assertFails(d1.doc("delivery_requests/out2").update({ callReqAt: "t" }));
+    await assertFails(d2.doc("delivery_requests/out2").update({ callReqAt: "t", phone: "1" }));
+    await assertFails(d2.doc("delivery_requests/out2").update({ callDoneAt: "t" }));
+    await assertFails(d2.doc("delivery_requests/out2").update({ arrivedAt: 5 }));
   });
   await check("driver adds the photo of own order", async () => {
     await assertSucceeds(d2.doc("delivery_photos/out2").set({ img, driverUid: "drv2", driverName: "حسن", company: "shoppies", at: "t", code: "out2" }));

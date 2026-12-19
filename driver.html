@@ -142,13 +142,7 @@ body.withtabs .wrap main{padding-bottom:76px}
 .swipe i{position:absolute;top:5px;inset-inline-start:5px;width:52px;height:52px;border-radius:50%;background:var(--ok);display:grid;place-items:center;color:var(--white);font-style:normal;font-size:26px;font-weight:800;cursor:grab}
 .day{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .day .bar{height:8px;border-radius:4px;background:var(--accent);margin-top:4px}
-/* Type: IBM Plex Sans Arabic, drawn for Arabic with a matching Latin, served from this site (works offline). */
-@font-face{font-family:"Plex Arabic";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
-@font-face{font-family:"Plex Arabic";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Plex Arabic";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
-@font-face{font-family:"Plex Arabic";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Plex Arabic";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
-@font-face{font-family:"Plex Arabic";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* Type: the phone's own system font (he asked for it; it never looks generated). */
 /* ---- unslop pass (Dec 2026) ----
    Direction: an app the shop's own drivers keep on the handlebar. Character: steady, plain, readable in sun.
    World: the street and the receipt. Moment: the route map and today's charge. Signature: the route line
@@ -156,7 +150,7 @@ body.withtabs .wrap main{padding-bottom:76px}
 :root{--paper:#F4F4F3;--card:#FFFFFF;--ink:#1B1B1C;--soft:#5E5F63;--muted:#8B8C90;--line:rgba(27,27,28,.09);--wash:#EEEEEC;
   --ok:#1C7A3E;--ok-wash:#E7F3EB;--accent:#D71920;--accent-ink:#B0141A;--on-accent:#FFFFFF;--r:16px;--ease:cubic-bezier(.2,.7,.2,1)}
 body.omar{--accent:#2E4A1E;--accent-ink:#2E4A1E;--on-accent:#FFFFFF;--paper:#F4F5F2;--line:rgba(27,27,28,.09);--wash:#EEF0EB}
-body{line-height:1.6;letter-spacing:0;font-family:"Plex Arabic",system-ui,sans-serif;font-feature-settings:"tnum" 1}
+body{line-height:1.6;letter-spacing:0;font-family:system-ui,Roboto,"Segoe UI",sans-serif;font-feature-settings:"tnum" 1}
 button,input{font-family:inherit}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
 header.bar{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 0 12px}
@@ -768,8 +762,15 @@ function askShop(r,kind){
     if(kind==='arrived'){r.arrivedAt=new Date().toISOString();toast('تجربة: المحل وصلو "الدرايفر تحت"، وبيبعت للزبون واتساب من رقم المحل');render()}
     else toast('تجربة: المحل وصلو "اتصلوا بالزبون"، وبيتصل فيه من رقم المحل');
     return}
-  toast('هالزر لسّا مش شغّال عالطلبيات الحقيقية');
+  const f=kind==='arrived'?'arrivedAt':'callReqAt',now=new Date().toISOString();
+  patch('/delivery_requests/'+encodeURIComponent(r.id),{[f]:now},true)
+    .then(()=>{r[f]=now;toast(kind==='arrived'?'وصلت للمحل. بيبعتوا للزبون إنك تحت':'وصلت للمحل. بيحكوا الزبون من رقم المحل');render()})
+    .catch(e=>toast(e&&e.auth?'انتهى الدخول. ادخل كمان مرة.':'ما وصلت، جرّب كمان مرة'));
 }
+// What the shop did with his ask: waiting, or done (the shop marks it on the call-center phone or the book).
+function askState(r,kind){
+  const a=kind==='arrived'?r.arrivedAt:r.callReqAt,d=kind==='arrived'?r.arrivedDoneAt:r.callDoneAt;
+  if(!a)return '';return d&&String(d)>=String(a)?'done':'wait'}
 
 /* ---------- screens ---------- */
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600)}
@@ -897,7 +898,7 @@ function render(){
         ${changeTxt(r)?`<div class="chg">${esc(changeTxt(r))}</div>`:''}
         <div class="kv"><span>من الزبون بتقبض</span>${+r.invoiceTotal>0?`<b><bdi>${Math.round(+r.invoiceTotal).toLocaleString('en-US')}</bdi> <small style="font-size:15px;font-weight:500;color:var(--soft)">ل.ل.</small></b>`:'<b style="font-size:17px">المبلغ يلي عالفاتورة</b>'}</div>
         <p class="sub" style="font-size:14px;margin-top:-8px">الشارج محسوب جوّا الفاتورة، لا تزيد شي فوقها</p>
-        ${r.demo?`<div class="two"><button class="ghost" type="button" id="callShop">خلّوا المحل يتصل بالزبون</button>${r.arrivedAt?'<button class="ghost" type="button" disabled>خبّرنا الزبون إنك تحت</button>':'<button class="ghost" type="button" id="arrived">وصلت، خبّروا الزبون</button>'}</div>`:''}
+        <div class="two"><button class="ghost" type="button" id="callShop"${askState(r,'call')==='wait'?' disabled':''}>${askState(r,'call')==='wait'?'المحل عم يحكي الزبون…':askState(r,'call')==='done'?'المحل حكى الزبون · اطلب كمان':'خلّوا المحل يحكي الزبون'}</button><button class="ghost" type="button" id="arrived"${askState(r,'arrived')?' disabled':''}>${askState(r,'arrived')==='done'?'الزبون عرف إنك تحت':askState(r,'arrived')==='wait'?'عم يخبّروا الزبون…':'وصلت، خبّروا الزبون'}</button></div>
         ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
         <div class="swipe" id="doneSwipe" role="button" tabindex="0" aria-label="سلّمت وقبضت"><span>اسحب تا تأكّد إنك سلّمت وقبضت</span><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></i></div>
         ${hasLoc?`<a class="textbtn" style="text-align:center" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}" target="_blank" rel="noopener">افتح الطريق بـ Google Maps (بيوقّف التتبع)</a>`:''}
