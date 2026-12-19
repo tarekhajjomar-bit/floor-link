@@ -140,7 +140,7 @@ async function refresh(){
 }
 // Which driver-app version each driver runs (sent by his page; empty until he opens the new page once).
 let LATEST='';fetch('driver-app/latest.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{LATEST=j.version||''}).catch(()=>{});
-function verOf(v){if(!v)return 'النسخة: ما منعرف بعد';if(v==='browser')return 'فاتح عالمتصفّح، مش التطبيق';if(v==='app')return 'نسخة قديمة، لازم ينزّل الجديدة';
+function verOf(v){if(!v)return 'النسخة: ما منعرف بعد';if(v==='browser')return 'صفحة عالمتصفّح (آيفون؟)، مش تطبيق الأندرويد';if(v==='app')return 'نسخة قديمة، لازم ينزّل الجديدة';
   return 'نسخة '+esc(v)+(LATEST&&v!==LATEST?' · لازم ينزّل '+esc(LATEST):LATEST?' · آخر نسخة':'')}
 function draw(locs,reqs,accts){
   layer.clearLayers();const pts=[];
@@ -158,12 +158,12 @@ function draw(locs,reqs,accts){
   const shown=drivers.filter(d=>stateOf(d)!=='off'||ageMin(d.at)<12*60);
   // Driver accounts not tracking now (never opened the app, or off for a long time): listed at the end.
   const quiet=(accts||[]).filter(u=>!shown.some(d=>d.id===u.id)).map(u=>({id:u.id,name:u.fullName||'',company:u.company||'',quiet:true,
-    n:outs.filter(r=>r.driverUid===u.id).length,seen:(locs.find(l=>l.id===u.id)||{}).at,ver:(locs.find(l=>l.id===u.id)||{}).appVer}));
+    n:outs.filter(r=>r.driverUid===u.id).length,seen:(locs.find(l=>l.id===u.id)||{}).at,ver:(locs.find(l=>l.id===u.id)||{}).appVer,pv:(locs.find(l=>l.id===u.id)||{}).pageVer}));
   $('#drivers').innerHTML=(shown.length?shown.map((d,i)=>{const s=stateOf(d),n=outs.filter(r=>r.driverUid===d.id).length;
     return `<button type="button" class="item" data-i="${i}"><b>${esc(d.name||'—')}</b><span class="state ${d.locOff&&n?'old':s}">${d.locOff&&n?'سكّر اللوكيشن ومعو طلبية':s==='on'?'شغّال':s==='old'?(n?'وقف يبعت ومعو طلبية':'وقف يبعت'):'الشفت مسكّر'}</span>
-      <small>${esc(COMPANY[d.company]||'')} · ${n?`معو ${n} طلبية`:'ما معو طلبيات'}</small><small>${ago(d.at)}</small><small>${verOf(d.appVer)}</small></button>`}).join(''):'<div class="empty">ما في درايفرية عالشفت هلق.</div>')
+      <small>${esc(COMPANY[d.company]||'')} · ${n?`معو ${n} طلبية`:'ما معو طلبيات'}</small><small>${ago(d.at)}</small><small>${verOf(d.appVer)}${d.pageVer?' · صفحة '+esc(d.pageVer):''}</small></button>`}).join(''):'<div class="empty">ما في درايفرية عالشفت هلق.</div>')
     +quiet.map(u=>`<div class="item"><b>${esc(u.name||'—')}</b><span class="state off">${u.n?'معو طلبية والتتبع مش شغّال':(u.seen?'الشفت مسكّر':'بعدو ما فتح الأبليكيشن')}</span>
-      <small>${esc(COMPANY[u.company]||'')} · ${u.n?`معو ${u.n} طلبية`:'ما معو طلبيات'}</small><small>${u.seen?ago(u.seen):''}</small><small>${verOf(u.ver)}</small></div>`).join('');
+      <small>${esc(COMPANY[u.company]||'')} · ${u.n?`معو ${u.n} طلبية`:'ما معو طلبيات'}</small><small>${u.seen?ago(u.seen):''}</small><small>${verOf(u.ver)}${u.pv?' · صفحة '+esc(u.pv):''}</small></div>`).join('');
   $('#drivers').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const d=shown[+b.dataset.i];map.setView([d.lat,d.lng],16);d._m&&d._m.openTooltip()});
   $('#outs').innerHTML=outs.length?outs.map(r=>`<div class="item"><b>#${esc(r.code||r.id)} ${esc(r.name||'')}</b><span class="state">${esc(r.driverName||'')}</span>
     <small>${esc(COMPANY[r.company]||'')} · ${esc(/^\d+$/.test(String(r.zone??''))?'زون '+r.zone:(r.zone||'—'))}</small><small>${money((+r.invoiceAmount||0)+(+r.charge||0))}</small></div>`).join(''):'<div class="empty">ما في طلبيات بالطريق.</div>';
