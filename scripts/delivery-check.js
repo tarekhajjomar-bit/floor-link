@@ -32,6 +32,12 @@ const db = admin.firestore();
     const own = cs.filter((c) => c.phone && r.phone && String(c.phone).slice(-8) === String(r.phone).slice(-8)).map((c) => Math.round(km(c, r) * 1000));
     console.log("  LOC", r.id, r.createdAt, "| saved:", r.saved, "| nearest saved m:", near[0] ? Math.round(near[0].d * 1000) : "-", "| same-number customer m:", own.join(",") || "none", "| src:", (r.locSrc || "").replace(/[?&](entry|g_ep|skid|hl|utm_[a-z]+)=[^&]*/g, "").slice(0, 160));
   });
+  // Saved customers close to each other (same building): distance only, no names or numbers
+  { const L = cs.filter((c) => typeof c.lat === "number"); const pairs = [];
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const m = Math.round(km(L[i], L[j]) * 1000); if (m < 150) pairs.push({ m, i, j, samePhone: !!(L[i].phone && L[j].phone && String(L[i].phone).slice(-8) === String(L[j].phone).slice(-8)) }); }
+    pairs.sort((a, b) => a.m - b.m);
+    console.log("CLOSE PAIRS (<150 m):", pairs.length, "| same point (<5 m):", pairs.filter((p) => p.m < 5).length);
+    pairs.slice(0, 15).forEach((p) => console.log("  PAIR", p.m, "m | #" + p.i, "#" + p.j, "| same number:", p.samePhone, "| at", L[p.i].lat.toFixed(3) + "," + L[p.i].lng.toFixed(3))); }
   // Drawn delivery zones: when last saved and how many per branch (read-only)
   const zd = await db.doc("settings/delivery_zones").get();
   if (!zd.exists) console.log("ZONES: none saved");
