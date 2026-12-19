@@ -156,7 +156,7 @@ function draw(locs,reqs,accts){
   const quiet=(accts||[]).filter(u=>!shown.some(d=>d.id===u.id)).map(u=>({id:u.id,name:u.fullName||'',company:u.company||'',quiet:true,
     n:outs.filter(r=>r.driverUid===u.id).length,seen:(locs.find(l=>l.id===u.id)||{}).at}));
   $('#drivers').innerHTML=(shown.length?shown.map((d,i)=>{const s=stateOf(d),n=outs.filter(r=>r.driverUid===d.id).length;
-    return `<button type="button" class="item" data-i="${i}"><b>${esc(d.name||'—')}</b><span class="state ${s}">${s==='on'?'شغّال':s==='old'?'وقف يبعت':'الشفت مسكّر'}</span>
+    return `<button type="button" class="item" data-i="${i}"><b>${esc(d.name||'—')}</b><span class="state ${d.locOff&&n?'old':s}">${d.locOff&&n?'سكّر اللوكيشن ومعو طلبية':s==='on'?'شغّال':s==='old'?(n?'وقف يبعت ومعو طلبية':'وقف يبعت'):'الشفت مسكّر'}</span>
       <small>${esc(COMPANY[d.company]||'')} · ${n?`معو ${n} طلبية`:'ما معو طلبيات'}</small><small>${ago(d.at)}</small></button>`}).join(''):'<div class="empty">ما في درايفرية عالشفت هلق.</div>')
     +quiet.map(u=>`<div class="item"><b>${esc(u.name||'—')}</b><span class="state off">${u.n?'معو طلبية والتتبع مش شغّال':(u.seen?'الشفت مسكّر':'بعدو ما فتح الأبليكيشن')}</span>
       <small>${esc(COMPANY[u.company]||'')} · ${u.n?`معو ${u.n} طلبية`:'ما معو طلبيات'}</small><small>${u.seen?ago(u.seen):''}</small></div>`).join('');

@@ -254,6 +254,9 @@ body.mapview main{padding:0;gap:0}
 .shop-pin{width:30px;height:30px;border-radius:9px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .leaflet-control-attribution{display:none}
 .leaflet-marker-icon:focus{outline:none}
+#locCover{position:fixed;inset:0;z-index:2000;background:var(--card);display:grid;place-items:center;padding:32px;text-align:center}
+#locCover h2{margin:0 0 12px;font-size:24px;font-weight:600;color:var(--bad,#B3261E)}
+#locCover p{margin:0 0 12px;color:var(--soft);font-size:17px;line-height:1.6}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -356,8 +359,10 @@ async function loadMe(){
   document.body.classList.toggle('omar',/^omar/.test(st.company));
   $('meta[name=theme-color]').content='#FFFFFF';
 }
-function signOut(msg){
-  if(APP)try{DriverApp.signOut()}catch(e){}
+function signOut(msg,user){
+  // While he carries an order he cannot sign out: tracking stays on until the order is delivered.
+  if(user&&ui.orders.length){toast('معك طلبية. ما فيك تطلع من الحساب قبل ما توصّلها');return}
+  if(APP)try{if(DriverApp.signOut()===false&&user){toast('معك طلبية. ما فيك تطلع من الحساب قبل ما توصّلها');return}}catch(e){}
   stopTracking(false);st={};idTok=null;saveSt();ui.err=msg||'';ui.view='login';render();
 }
 
@@ -506,6 +511,16 @@ function trackHtml(){
     +(android?`<a class="ghost" style="display:grid;place-items:center;text-decoration:none;margin-top:8px" href="driver-app/ShoppiesDriver.apk">نزّل تطبيق الأندرويد: التتبع بيضل شغّال والتلفون مقفول</a>`:'');
 }
 // On the orders tab the online card already says it is tracking: show only problems (and, in the browser, the keep-open hint).
+/* While he carries an order, location must stay on: a cover he cannot close until it is back. */
+function locGuard(){
+  let ok=true;if(APP&&ui.orders.length)try{ok=DriverApp.locOk()!==false}catch(e){}
+  let el=$('#locCover');
+  if(ok){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id='locCover';el.setAttribute('role','alertdialog');el.setAttribute('aria-modal','true');
+    el.innerHTML='<div><h2>اللوكيشن مسكّر</h2><p>معك طلبية، ولازم يضل اللوكيشن مفتوح لحتى توصّلها. المحل شايف إنو مسكّر.</p><p>افتحو من فوق، من الإعدادات السريعة (Location)، وبترجع الشاشة لحالها.</p></div>';
+    document.body.appendChild(el)}
+}
+setInterval(locGuard,3000);document.addEventListener('visibilitychange',locGuard);
 function homeTrk(){if(trackState!=='on')return trackHtml();return APP?'':`<div class="lbl" style="text-align:center">خلّي الأبليكيشن مفتوح والشاشة ضاوية، وإلا بيوقف التتبع</div>`}
 function renderTrack(){const el=$('#trk');if(el)el.innerHTML=ui.view==='home'?((st.onShift||ui.orders.length)?homeTrk():''):trackHtml()}
 
@@ -772,8 +787,8 @@ function render(){
       <div id="trk">${trackHtml()}</div>
       ${appUpdate?`<a class="okbtn" style="display:grid;place-items:center;text-decoration:none" href="driver-app/ShoppiesDriver.apk">في نسخة جديدة من التطبيق، نزّلها</a>`:''}
       <button class="ghost" type="button" id="codeBtn">عندك كود طلبية؟ (أو جرّب طلبية تجربة)</button>
-      <div class="foot"><button type="button" class="link" id="outBtn">خروج من الحساب</button></div>`;
-    $('#codeBtn').onclick=startScan;$('#outBtn').onclick=()=>signOut('');
+      <div class="foot">${ui.orders.length?'<p class="lbl" style="text-align:center">معك طلبية، فيك تطلع من الحساب بعد ما توصّلها</p>':''}<button type="button" class="link" id="outBtn"${ui.orders.length?' hidden':''}>خروج من الحساب</button></div>`;
+    $('#codeBtn').onclick=startScan;$('#outBtn').onclick=()=>signOut('',true);
     return;
   }
   if(ui.view==='login'){

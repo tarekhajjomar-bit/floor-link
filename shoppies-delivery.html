@@ -1276,7 +1276,7 @@ const CC_QR_PREFIX='SHPDLV:';
 // Step by step (Dec 2026): for now the cashier only picks the driver; the charge goes on his name like before.
 // The invoice amount and the driver's QR scan come later: set to true then.
 const CC_USE_QR=false;
-const CC_BUILD='20261218l'; /* ccBuild:20261218l */
+const CC_BUILD='20261219a'; /* ccBuild:20261219a */
 const CC_EN=()=>document.documentElement.lang==='en';
 const CCT=k=>({
   title:['جايي من الكول سنتر','From the call center'],
@@ -1714,12 +1714,24 @@ const ccStTxt=o=>{const en=CC_EN();
 const ccPending=()=>db.orders.filter(o=>o.app&&o.reqId&&o.st!=='delivered'&&o.st!=='cancelled'&&Date.now()-(o.ts||0)<2*864e5);
 async function ccTrackApp(){
   if(!fbReady()||document.hidden)return;
-  let changed=false;
+  let changed=false;const carrying={};
   for(const o of ccPending()){
     try{const d=ccDoc(await ccApi(ccDocUrl(o.reqId)));const st=d.status||o.st,pick=!!d.photoAt;
+      if(st==='out'&&d.driverUid)carrying[d.driverUid]=d.driverName||o.driver||'';
       if(st!==o.st||pick!==!!o.pick){o.st=st;o.pick=pick;if(d.deliveredAt)o.delAt=d.deliveredAt;changed=true}}catch(e){}
   }
   if(changed){save();try{renderTable()}catch(e){}ccRender()}
+  // A driver who switched his location off while carrying an order: a red bar at the top until it is back on.
+  const off=[];
+  for(const uid of Object.keys(carrying)){
+    try{const l=ccDoc(await ccApi(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/driver_locations/${encodeURIComponent(uid)}`));
+      if(l.locOff)off.push(l.name||carrying[uid])}catch(e){}
+  }
+  let bar=document.getElementById('ccLocOff');
+  if(!off.length){if(bar)bar.remove()}
+  else{if(!bar){bar=document.createElement('div');bar.id='ccLocOff';bar.setAttribute('role','alert');
+      bar.style.cssText='position:fixed;top:0;left:0;right:0;z-index:9999;background:#9B2C1F;color:#fff;padding:10px 16px;text-align:center;font-weight:700';document.body.appendChild(bar)}
+    bar.textContent=(CC_EN()?'Location switched off while carrying an order: ':'سكّر اللوكيشن وهو معو طلبية: ')+off.join('، ')}
 }
 setInterval(ccTrackApp,15000);setTimeout(ccTrackApp,4000);
 /* ---------- Invoice photo the driver took before leaving (Dec 2026) ----------
