@@ -9,8 +9,8 @@
 // These values are safe to expose (they're not secret credentials; access
 // is controlled by your Firestore rules, not by hiding this config).
 
-importScripts("https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js");
-importScripts("https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js");
+importScripts("vendor/firebase/firebase-app-compat.js");
+importScripts("vendor/firebase/firebase-messaging-compat.js");
 
 firebase.initializeApp({
   apiKey: "AIzaSyD_lwucPFiMylSs3G0lTYbbn_wcNwwhKg8",
@@ -61,7 +61,7 @@ self.addEventListener("notificationclick", (event) => {
   );
 });
 
-const CACHE_NAME = "floorlink-shell-v127";
+const CACHE_NAME = "floorlink-shell-v128";
 const SHELL_FILES = [
   "./",
   "./index.html",

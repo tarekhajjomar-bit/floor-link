@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>زونات الدليفري</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, follows the delivery phone's look on purpose so the two read as one system */
 /* Hallmark · waive 7b · white sheet over a map · the sheet must match the phone app's white grouped lists that staff already know */
@@ -75,7 +75,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-
 </main>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
 <script>
 document.documentElement.classList.add("js");
 var COLORS=["--z1","--z2","--z3","--z4"].map(function(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); });
