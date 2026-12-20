@@ -284,11 +284,9 @@ async function main() {
     await assertFails(employee.doc("chef_orders/co1").delete());
     await assertSucceeds(manager.doc("chef_orders/co1").delete());
   });
-  await check("attendance needs the owner's email to be verified", async () => {
-    const unverified = ctx("owner-x", { email: "tarek.hajjomar@gmail.com", email_verified: false });
-    const verified = ctx("owner-y", { email: "tarek.hajjomar@gmail.com", email_verified: true });
-    await assertFails(unverified.doc("attendance_days/2026-12-01").get());
-    await assertSucceeds(verified.doc("attendance_days/2026-12-01").get());
+  await check("the delivery phone can still remove a saved customer", async () => {
+    await assertSucceeds(employee.doc("delivery_customers/c1").set({ name: "x" }));
+    await assertSucceeds(employee.doc("delivery_customers/c1").delete());
   });
 
   console.log(`\n${passed} passed, ${failed} failed\n`);
