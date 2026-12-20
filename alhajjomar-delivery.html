@@ -704,7 +704,7 @@ const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const uid=()=>Date.now().toString(36)+Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>(b%36).toString(36)).join('');
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mkey=(y,m)=>`${y}-${pad(m+1)}`;
 
