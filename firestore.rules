@@ -507,6 +507,13 @@ service cloud.firestore {
                   || (isDriver() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.company == company);
       allow write: if false;
     }
+    // Each driver's main shift for the leaderboard, set from the cash book (or by a manager).
+    match /delivery_driver_shift/{uid} {
+      allow read: if isManager() || (isStaff() && myRole() == 'delivery');
+      allow write: if (isManager() || (isStaff() && myRole() == 'delivery'))
+                   && request.resource.data.keys().hasOnly(['mainShift', 'company', 'name', 'at'])
+                   && request.resource.data.mainShift in ['', 'صبح', 'ليل'];
+    }
     match /delivery_board_me/{uid} {
       allow read: if isManager() || (isDriver() && request.auth.uid == uid);
       allow write: if false;
@@ -989,13 +996,13 @@ service cloud.firestore {
     match /{collection}/{document=**} {
       allow read: if isStaff()
                   && !collection.matches('kitchen_.*')
-                  && !(collection in ['widget_feed', 'handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'delivery_requests', 'driver_locations', 'delivery_photos', 'delivery_board', 'delivery_board_me', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'suggestions', 'chats'])
+                  && !(collection in ['widget_feed', 'handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'delivery_requests', 'driver_locations', 'delivery_photos', 'delivery_board', 'delivery_board_me', 'delivery_driver_shift', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'suggestions', 'chats'])
                   && (!isViewer() || collection in ['catalog', 'settings']);
       // fcm_tokens stays writable while someone is locked: a locked person
       // still has to keep receiving the reminder notifications.
       allow write: if canWrite()
                    && !collection.matches('kitchen_.*')
-                   && !(collection in ['widget_feed', 'handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'delivery_requests', 'driver_locations', 'delivery_photos', 'delivery_board', 'delivery_board_me', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'catalog', 'settings', 'suggestions', 'chats']);
+                   && !(collection in ['widget_feed', 'handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'delivery_requests', 'driver_locations', 'delivery_photos', 'delivery_board', 'delivery_board_me', 'delivery_driver_shift', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'catalog', 'settings', 'suggestions', 'chats']);
     }
   }
 }

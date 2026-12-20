@@ -65,6 +65,13 @@ async function main() {
     await assertFails(book.doc("delivery_board/shoppies").set({ week: [] }));
   });
   await check("other staff cannot read drivers' numbers", async () => { await assertFails(employee.doc("delivery_board_me/drv1").get()); });
+  await check("cash book sets a driver's main shift", async () => { await assertSucceeds(book.doc("delivery_driver_shift/drv1").set({ mainShift: "ليل", company: "shoppies", name: "علي", at: "t" })); });
+  await check("main shift only morning, night or all", async () => { await assertFails(book.doc("delivery_driver_shift/drv1").set({ mainShift: "x" })); });
+  await check("drivers cannot set or read main shifts", async () => {
+    await assertFails(d1.doc("delivery_driver_shift/drv1").set({ mainShift: "" }));
+    await assertFails(d1.doc("delivery_driver_shift/drv1").get());
+  });
+  await check("other staff cannot set main shifts", async () => { await assertFails(employee.doc("delivery_driver_shift/drv1").set({ mainShift: "" })); });
 
   console.log("\ndelivery_requests: phone and cash book (role delivery)");
   await check("phone creates a new request", async () => {

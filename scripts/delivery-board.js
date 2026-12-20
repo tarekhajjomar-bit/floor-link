@@ -31,18 +31,26 @@ const dayMs = 864e5;
   users.docs.forEach((d) => { const u = d.data(); if (u.approved === false) return;
     drivers[d.id] = { uid: d.id, name: u.fullName || u.name || "درايفر", company: u.company || "shoppies" }; });
 
+  // Main shift per driver (set in the cash book): a driver who works a double is ranked only on his own
+  // shift. Morning 08:00–16:59, night 17:00–07:59 (one driver finishes at 1 am). His own numbers count all.
+  const mainShift = {};
+  (await db.collection("delivery_driver_shift").get()).docs.forEach((d) => { mainShift[d.id] = d.data().mainShift || ""; });
+  const hourOf = (d) => +new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hour12: false }).format(d) % 24;
+  const inShift = (uid, d) => { const sh = mainShift[uid]; if (!sh) return true; const h = hourOf(d); return sh === "صبح" ? h >= 8 && h < 17 : !(h >= 8 && h < 17); };
   const q = await db.collection("delivery_requests").where("status", "==", "delivered").get();
   const periods = { day: [today, null], week: [weekStart, null], month: [monthStart, null] };
   const prev = { day: [yesterday, today], week: [lastWeekStart, weekStart], month: [lastMonthStart, monthStart] };
   const count = {}; // uid -> {day, week, month, pday, pweek, pmonth}
   q.docs.forEach((d) => {
     const r = d.data(); if (!r.driverUid || !drivers[r.driverUid] || !r.deliveredAt || r.deliveredAt < since) return;
-    const day = ymd(new Date(r.deliveredAt));
-    const c = (count[r.driverUid] = count[r.driverUid] || { day: 0, week: 0, month: 0, pday: 0, pweek: 0, pmonth: 0 });
+    const at = new Date(r.deliveredAt), day = ymd(at);
+    const c = (count[r.driverUid] = count[r.driverUid] || { day: 0, week: 0, month: 0, pday: 0, pweek: 0, pmonth: 0, rday: 0, rweek: 0, rmonth: 0 });
     for (const p of ["day", "week", "month"]) {
       if (day >= periods[p][0]) c[p]++;
       if (day >= prev[p][0] && day < prev[p][1]) c["p" + p]++;
     }
+    // for the ranking: only his main shift, and a work day runs 08:00 → 08:00 so a night past midnight stays on its night
+    if (inShift(r.driverUid, at)) { const wd = ymd(new Date(at - 8 * 36e5)); for (const p of ["day", "week", "month"]) if (wd >= periods[p][0]) c["r" + p]++; }
   });
 
   // He asked (20 Dec 2026): no leaders for the first week, until there is enough to compare.
@@ -57,7 +65,7 @@ const dayMs = 864e5;
     const board = { updatedAt, company: co, size: team.length, startsAt: ready ? null : BOARD_FROM };
     const ranked = {};
     for (const p of ["day", "week", "month"]) {
-      ranked[p] = team.map((d) => ({ uid: d.uid, name: d.name, n: (count[d.uid] || {})[p] || 0 }))
+      ranked[p] = team.map((d) => ({ uid: d.uid, name: d.name, n: (count[d.uid] || {})["r" + p] || 0 }))
         .filter((x) => x.n > 0).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
       board[p] = ready ? ranked[p].slice(0, 3) : [];
     }
