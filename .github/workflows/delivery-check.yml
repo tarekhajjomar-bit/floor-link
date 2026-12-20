@@ -1,6 +1,9 @@
 name: Delivery — check sync (read-only)
 on:
   workflow_dispatch:
+permissions:
+  contents: read
+
 jobs:
   run:
     runs-on: ubuntu-latest

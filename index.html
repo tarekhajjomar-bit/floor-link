@@ -1780,7 +1780,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v126</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v127</span>
         <script>/* Shown as v1.2.0 style: 120 -> 1.2.0, 121 -> 1.2.1, 200 -> 2.0.0. The "build vNNN" text stays the source. */
         (function(){ var e=document.getElementById("appBuild"); var m=e && e.textContent.match(/build v(\d+)/); if(!m) return; var n=+m[1];
           e.textContent="v"+Math.floor(n/100)+"."+(Math.floor(n/10)%10)+"."+(n%10); e.title="build "+n; })();</script>
@@ -10196,8 +10196,10 @@ function fbCodeUrl(code){
 function fbTypeLabel(type){ return type === "store" ? t("fbTypeStore") : type === "delivery" ? t("fbTypeDelivery") : t("fbTypeAny"); }
 function fbNewId(){
   var a = "abcdefghjkmnpqrstuvwxyz23456789", out = "";
-  var r = crypto.getRandomValues(new Uint8Array(8));
-  for(var i = 0; i < r.length; i++) out += a[r[i] % a.length];
+  while(out.length < 8){   // unbiased: skip bytes that would favour the first letters
+    var r = crypto.getRandomValues(new Uint8Array(16));
+    for(var i = 0; i < r.length && out.length < 8; i++) if(r[i] < 248) out += a[r[i] % a.length];
+  }
   return out;
 }
 

@@ -7,6 +7,9 @@ on:
         required: true
         type: choice
         options: [load, clear]
+permissions:
+  contents: read
+
 jobs:
   run:
     runs-on: ubuntu-latest

@@ -24,6 +24,9 @@ on:
 env:
   SITES: "shoppies-web"
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest

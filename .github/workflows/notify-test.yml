@@ -8,6 +8,9 @@ name: Notify — test (manual only)
 on:
   workflow_dispatch: {}
 
+permissions:
+  contents: read
+
 jobs:
   notify:
     runs-on: ubuntu-latest

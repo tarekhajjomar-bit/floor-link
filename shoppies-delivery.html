@@ -938,7 +938,7 @@ $('#summary').addEventListener('click',e=>{const b=e.target.closest('[data-repor
 function renderTable(){
   let os=dayOrders(ui.date);if(ui.filter!=='all')os=os.filter(o=>o.shift===ui.filter);
   $$('#filterSeg button').forEach(b=>b.classList.toggle('on',b.dataset.f===ui.filter));
-  $('#tbody').innerHTML=os.map((o,i)=>`<tr class="${o.id===ui.flash?'flash':''}" data-id="${o.id}">
+  $('#tbody').innerHTML=os.map((o,i)=>`<tr class="${o.id===ui.flash?'flash':''}" data-id="${esc(o.id)}">
     <td class="n">${i+1}</td><td>${esc(o.time)}</td><td class="drv">${esc(o.driver)}</td><td>${esc(o.customer)}</td>
     <td class="muted">${esc(o.area)||'—'}</td><td><span class="badge ${sc(o.shift)}">${SN(o.shift)}</span></td>
     <td class="num">${moneyH(o.charge)}</td>
@@ -1485,7 +1485,7 @@ async function ccSendToApp(o){
   if(!o||o.reqId||!fbReady())return;
   if(!ccAppDrv.length)await Promise.race([ccLoadAppDrivers(),new Promise(ok=>setTimeout(ok,2500))]);
   const uid=ccDrvUid(o.driver);if(uid==='manual')return;
-  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<5;i++)code+=A[Math.floor(Math.random()*A.length)];
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';{const rb=new Uint32Array(5);crypto.getRandomValues(rb);for(let i=0;i<5;i++)code+=A[rb[i]%A.length]}
   const now=new Date().toISOString(),url=ccDocUrl(code);
   const f={code,company:ccCompany(),status:'new',hidden:true,source:'book',invoiceNo:o.invNo||'',invoiceTotal:+o.invTotal||0,driverPay:+o.charge||0,name:String(o.customer||'').replace(/[\u2066\u2069]/g,''),zone:o.area||'',charge:+o.charge||0,createdAt:now,driverUid:''};
   try{

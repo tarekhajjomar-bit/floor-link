@@ -5,6 +5,9 @@ on:
       driver_uid:
         description: "Driver account id"
         required: true
+permissions:
+  contents: read
+
 jobs:
   run:
     runs-on: ubuntu-latest
