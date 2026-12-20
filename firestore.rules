@@ -496,6 +496,22 @@ service cloud.firestore {
       allow delete: if isManager();
     }
 
+    // ---------------- drivers leaderboard (Dec 2026) ----------------
+    // Written only by the server job (scripts/delivery-board.js, admin SDK). Delivered orders counted, never money.
+    //  - delivery_board/{company}: the first three of each period, read by that store's drivers.
+    //  - delivery_board_me/{uid}: one driver's own numbers (this period vs the last), read by him alone,
+    //    so a slower driver's place is never shown to the others.
+    match /delivery_board/{company} {
+      allow read: if isManager()
+                  || (isStaff() && myRole() == 'delivery')
+                  || (isDriver() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.company == company);
+      allow write: if false;
+    }
+    match /delivery_board_me/{uid} {
+      allow read: if isManager() || (isDriver() && request.auth.uid == uid);
+      allow write: if false;
+    }
+
     // ---------------- driver locations (Dec 2026) ----------------
     // One document per driver with the LAST position only (no route history).
     // Written only while the driver is on shift in the driver app.
@@ -973,13 +989,13 @@ service cloud.firestore {
     match /{collection}/{document=**} {
       allow read: if isStaff()
                   && !collection.matches('kitchen_.*')
-                  && !(collection in ['widget_feed', 'handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'delivery_requests', 'driver_locations', 'delivery_photos', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'suggestions', 'chats'])
+                  && !(collection in ['widget_feed', 'handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'delivery_requests', 'driver_locations', 'delivery_photos', 'delivery_board', 'delivery_board_me', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'suggestions', 'chats'])
                   && (!isViewer() || collection in ['catalog', 'settings']);
       // fcm_tokens stays writable while someone is locked: a locked person
       // still has to keep receiving the reminder notifications.
       allow write: if canWrite()
                    && !collection.matches('kitchen_.*')
-                   && !(collection in ['widget_feed', 'handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'delivery_requests', 'driver_locations', 'delivery_photos', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'catalog', 'settings', 'suggestions', 'chats']);
+                   && !(collection in ['widget_feed', 'handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'delivery_requests', 'driver_locations', 'delivery_photos', 'delivery_board', 'delivery_board_me', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'catalog', 'settings', 'suggestions', 'chats']);
     }
   }
 }

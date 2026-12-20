@@ -256,6 +256,19 @@ body.mapview main{padding:0;gap:0}
 .shop-pin{width:30px;height:30px;border-radius:9px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .leaflet-control-attribution{display:none}
 .leaflet-marker-icon:focus{outline:none}
+.rankrow{width:100%;background:none;border:0;border-top:1px solid var(--line);font:inherit;color:inherit;text-align:start;cursor:pointer}
+.seg{display:flex;background:var(--wash);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;height:40px;border:0;border-radius:9px;background:none;font:inherit;font-weight:500;color:var(--soft)}
+.seg button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.board{list-style:none;margin:0;padding:0;background:var(--card);border-radius:16px;overflow:hidden}
+.board li{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--line);font-size:17px}
+.board li:first-child{border-top:0}
+.board li.me{background:var(--wash)}
+.board .pos{width:28px;height:28px;border-radius:14px;display:grid;place-items:center;font-size:14px;font-weight:600;color:var(--soft);background:var(--wash);flex:none}
+.board .pos.top{background:var(--ink);color:var(--card)}
+.board .nm{flex:1;min-width:0}
+.board .nm small{color:var(--soft);font-size:14px}
+.board b{font-weight:600;font-variant-numeric:tabular-nums}
 #locCover{position:fixed;inset:0;z-index:2000;background:var(--card);display:grid;place-items:center;padding:32px;text-align:center}
 #locCover h2{margin:0 0 12px;font-size:24px;font-weight:600;color:var(--bad,#B3261E)}
 #locCover p{margin:0 0 12px;color:var(--soft);font-size:17px;line-height:1.6}
@@ -375,7 +388,7 @@ async function refresh(){
   if(!st.refreshToken||document.hidden)return;
   try{
     ui.orders=(await query([['driverUid',st.uid],['status','out']])).sort((a,b)=>String(a.outAt).localeCompare(String(b.outAt)));
-    gotOrders();sendPhotos();reportVer();
+    gotOrders();sendPhotos();reportVer();if(!ui.boardAt||Date.now()-ui.boardAt>180000){ui.boardAt=Date.now();loadBoard()}
     const done=await query([['driverUid',st.uid],['status','delivered']]);
     const today=new Date();const day=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
     const mine=done.filter(r=>{const t=new Date(r.deliveredAt||0);return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`===day});
@@ -466,13 +479,22 @@ window.appResume=()=>{if(st.refreshToken)refresh()};
 let appUpdate=false;
 /* Which version each driver has: shown on his "me" page and sent to the shop's drivers map. */
 function appVer(){if(!APP)return 'browser';let v=0;try{v=+DriverApp.version()||0}catch(e){}return v?'1.0.'+v:'app'}
-const PAGE_VER='20.12.1';   // bump on every change to this page, so everyone can tell which one they have
+const PAGE_VER='20.12.2';   // bump on every change to this page, so everyone can tell which one they have
 function verTxt(v){return (v==='browser'?'صفحة الدرايفر (آيفون/متصفّح)':v==='app'?'التطبيق: نسخة قديمة':'التطبيق '+v)+' · نسخة الصفحة '+PAGE_VER}
 let verSent='';
 function reportVer(){const v=appVer()+'|'+PAGE_VER;if(!st.uid||verSent===v)return;
   patch('/driver_locations/'+encodeURIComponent(st.uid),{appVer:appVer(),pageVer:PAGE_VER,appVerAt:new Date().toISOString(),name:st.name||'',company:st.company||''},true).then(()=>{verSent=v}).catch(()=>{})}
 if(APP)fetch('driver-app/latest.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{let v=0;try{v=DriverApp.version()}catch(e){}
   if(j&&j.code>v){appUpdate=true;if(ui.view==='home')render()}}).catch(()=>{});
+/* ---------- leaderboard (Dec 2026): delivered orders per driver of the same store, so they push each other.
+   Counts only, never money. The shop's server job writes delivery_board/{company}; drivers only read it. ---------- */
+ui.boardP=ui.boardP||'week';
+async function loadBoard(){
+  const get=async p=>{try{const d=await api(p);return fromFs({mapValue:{fields:d.fields||{}}})}catch(e){return null}};
+  const [b,m]=await Promise.all([get('/delivery_board/'+encodeURIComponent(st.company||'shoppies')),get('/delivery_board_me/'+encodeURIComponent(st.uid))]);
+  if(b)ui.board=b;if(m)ui.boardMe=m;
+  if(ui.view==='board'||ui.view==='home')render();
+}
 /* ---------- tracking ---------- */
 let watchId=null,lastSent=null,lastPos=null,wake=null,trackState='off';
 function dist(a,b){const R=6371e3,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng);
@@ -789,6 +811,21 @@ function render(){
   $('#tabs').hidden=!tabbed;document.body.classList.toggle('withtabs',tabbed);
   $('#tabs').querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab===ui.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
     b.onclick=()=>{ui.view=b.dataset.tab;ui.err='';render();if(ui.view==='earn')loadWeek()}});
+  if(ui.view==='board'){
+    const P={day:'اليوم',week:'هالأسبوع',month:'هالشهر'},PREV={day:'مبارح',week:'الأسبوع الماضي',month:'الشهر الماضي'},p=ui.boardP;
+    const m=(ui.boardMe&&ui.boardMe[p])||{n:0,prev:0},top=(ui.board&&ui.board[p])||[],d=m.n-m.prev;
+    const mine=m.place?`<span class="lbl">ترتيبك ${P[p]}</span><div class="big">${m.place} <small>من الأوائل</small></div>
+        <div class="lbl">${m.n} توصيلة${m.place===1?' · إنت الأول':m.ahead?` · ناقصك ${m.gap} ${m.gap===1?'توصيلة':'توصيلات'} تا تسبق ${esc(m.ahead)}`:''}</div>`
+      :`<span class="lbl">توصيلاتك ${P[p]}</span><div class="big">${m.n}</div>
+        <div class="lbl">${PREV[p]} ${m.prev}${d>0?` · زدت ${d}`:d===0&&m.n?' · متل قبل':''}</div>`;
+    app.innerHTML=`<div class="seg" role="tablist">${Object.keys(P).map(k=>`<button type="button" role="tab" aria-selected="${k===p}" data-p="${k}">${P[k]}</button>`).join('')}</div>
+      <div class="card">${mine}</div>
+      <span class="lbl">الأوائل ${P[p]}</span>
+      <ol class="board">${top.map((x,i)=>`<li class="${x.uid===st.uid?'me':''}"><span class="pos top">${i+1}</span><span class="nm">${esc(x.name)}${x.uid===st.uid?' <small>(إنت)</small>':''}</span><b>${x.n}</b></li>`).join('')||'<li class="lbl">بعد ما في توصيلات</li>'}</ol>
+      <p class="lbl" style="text-align:center">بتنحسب بس الطلبيات يلي كبست عليها «توصّلت»${ui.board&&ui.board.updatedAt?' · آخر تحديث '+esc(new Date(ui.board.updatedAt).toLocaleTimeString('ar-LB-u-nu-latn',{hour:'2-digit',minute:'2-digit'})):''}</p>`;
+    app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ui.boardP=b.dataset.p;render()});
+    return;
+  }
   if(ui.view==='earn'){
     const w=ui.week||[];const max=Math.max(1,...w.map(d=>d.pay));
     app.innerHTML=`<div class="card"><span class="lbl">شارجك اليوم</span><div class="big">${Math.round(ui.payToday||0).toLocaleString('en-US')} <small>ل.ل.</small></div>
@@ -841,6 +878,7 @@ function render(){
         <div id="trk">${online?homeTrk():''}</div>
         ${APP&&!appPermsOk()?`<div class="note err" role="alert">لازم تسمح بالموقع «طول الوقت» (Allow all the time) تا تفتح الطلبية لحالها، حتى لو ما بلّشت الشفت</div><button type="button" class="gobtn" style="background:var(--ink)" id="permBtn">اسمح بالموقع</button>`:''}
         ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
+        ${(()=>{const m=ui.boardMe&&ui.boardMe.week;if(!m)return '';return `<button type="button" class="kv rankrow" id="rankBtn"><span>${m.place?'ترتيبك هالأسبوع':'توصيلاتك هالأسبوع'}</span><b>${m.place?m.place+' <small style="font-size:15px;font-weight:500;color:var(--soft)">من الأوائل</small>':m.n}</b></button>`})()}
         <p class="sub" style="font-size:13px;text-align:center;margin-top:-4px">${esc(verTxt(appVer()))}</p>
         <p class="sub" style="font-size:14px">${ui.delivered} توصيلة اليوم${ui.lastDelivered?' · آخر وحدة <bdi>'+esc(ui.lastDelivered)+'</bdi>':''}</p>
       </section></div>`;
@@ -851,6 +889,7 @@ function render(){
       if(st.onShift){st.onShift=false;saveSt();await stopTracking(true)}
       else{st.onShift=true;saveSt();startTracking()}
       render()};
+    {const rb=$('#rankBtn');if(rb)rb.onclick=()=>{ui.view='board';render();loadBoard()}}
     {const pb=$('#permBtn');if(pb)pb.onclick=()=>{try{DriverApp.perms()}catch(e){try{DriverApp.start()}catch(_){}}}}
     drawHomeMap();
     return;

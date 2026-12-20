@@ -38,6 +38,10 @@ async function main() {
     await db.doc("delivery_requests/out1").set({ status: "out", company: "shoppies", driverUid: "drv1", driverName: "علي", charge: 140000 });
     await db.doc("delivery_requests/out2").set({ status: "out", company: "shoppies", driverUid: "drv2", driverName: "حسن", charge: 140000 });
     await db.doc("driver_locations/drv1").set({ lat: 34.45, lng: 35.81 });
+    await db.doc("users/drvOmar").set({ role: "driver", fullName: "عمر", company: "omar_abrin" });
+    await db.doc("delivery_board/shoppies").set({ week: [{ uid: "drv1", name: "علي", n: 3 }] });
+    await db.doc("delivery_board_me/drv1").set({ week: { n: 3 } });
+    await db.doc("delivery_board_me/drv2").set({ week: { n: 1 } });
   });
 
   const as = (uid, claims) => env.authenticatedContext(uid, claims || {}).firestore();
@@ -48,6 +52,19 @@ async function main() {
   const d2 = as("drv2");
   const dOff = as("drvOff");
   const anon = env.unauthenticatedContext().firestore();
+
+  console.log("\ndrivers leaderboard");
+  const dOmar = as("drvOmar");
+  await check("driver reads his own store's top three", async () => { await assertSucceeds(d2.doc("delivery_board/shoppies").get()); });
+  await check("driver of another store cannot read it", async () => { await assertFails(dOmar.doc("delivery_board/shoppies").get()); });
+  await check("driver reads his own numbers", async () => { await assertSucceeds(d2.doc("delivery_board_me/drv2").get()); });
+  await check("driver cannot read another driver's numbers", async () => { await assertFails(d2.doc("delivery_board_me/drv1").get()); });
+  await check("nobody writes the board from an app", async () => {
+    await assertFails(d1.doc("delivery_board/shoppies").set({ week: [] }));
+    await assertFails(d1.doc("delivery_board_me/drv1").set({ week: { n: 99 } }));
+    await assertFails(book.doc("delivery_board/shoppies").set({ week: [] }));
+  });
+  await check("other staff cannot read drivers' numbers", async () => { await assertFails(employee.doc("delivery_board_me/drv1").get()); });
 
   console.log("\ndelivery_requests: phone and cash book (role delivery)");
   await check("phone creates a new request", async () => {
