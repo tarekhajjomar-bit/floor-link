@@ -273,14 +273,204 @@ body.mapview main{padding:0;gap:0}
 #locCover h2{margin:0 0 12px;font-size:24px;font-weight:600;color:var(--bad,#B3261E)}
 #locCover p{margin:0 0 12px;color:var(--soft);font-size:17px;line-height:1.6}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ==== v4 visual redesign (Dec 2026) — look only; every screen, button, id and flow is the same ====
+   Brand red on white, charcoal for the things a driver reads at a glance, gold only for the podium.
+   Phone's own font. One card recipe, one radius scale (12 / 16 / 24), one shadow. */
+:root{--red:#D71920;--red-deep:#A90F18;--red-soft:#FCEBEC;--off:#F7F6F3;--char:#242424;--char-2:#3A3A3A;
+  --gold:#B8860B;--gold-2:#E2B84A;--gold-soft:#FBF3DE;--silver:#9AA0A6;--bronze:#B07045;
+  --accent:#D71920;--accent-ink:#A90F18;--on-accent:#FFFFFF;--paper:#F7F6F3;--card:#FFFFFF;--ink:#242424;--soft:#6B6B6B;--muted:#9B9B9B;
+  --line:rgba(36,36,36,.08);--wash:#F1EFEB;--ok:#1F7A45;--ok-wash:#E7F3EC;--r:16px;
+  --shadow:0 1px 2px rgba(36,36,36,.06),0 6px 18px rgba(36,36,36,.06)}
+body.omar{--red:#2E4A1E;--red-deep:#203616;--red-soft:#EDF3E8;--accent:#2E4A1E;--accent-ink:#203616}
+body{background:var(--off)}
+/* app bar: white, title in the middle, back at the end */
+header.bar{background:var(--card);color:var(--ink);border:0;box-shadow:0 1px 0 var(--line);padding:calc(12px + env(safe-area-inset-top)) 0 12px}
+header.bar .wrap{position:relative;justify-content:center;min-height:36px}
+header.bar b{font-size:18px;font-weight:600;color:var(--ink)}
+header.bar #barRight{position:absolute;inset-inline-end:16px;top:50%;transform:translateY(-50%)}
+header.bar button{display:inline-flex;align-items:center;gap:2px;color:var(--soft);font-weight:500;font-size:14px;padding:6px 8px;border-radius:10px}
+header.bar button .ic{width:18px;height:18px}
+body.withtabs header.bar #barRight{display:none}
+body:not(.mapview) .wrap main{padding-top:16px;gap:14px}
+/* bottom navigation */
+.tabs{background:var(--card);border-top:0;box-shadow:0 -1px 0 var(--line),0 -8px 24px rgba(36,36,36,.05)}
+.tabs .wrap{grid-template-columns:repeat(4,minmax(0,1fr));padding:0 4px}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:500;color:var(--muted);border:0;padding:10px 2px 8px;position:relative}
+.tabs button .ic{width:22px;height:22px;stroke-width:1.75}
+.tabs button[aria-current=page]{color:var(--red)}
+.tabs button[aria-current=page]::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--red)}
+body.withtabs .wrap main{padding-bottom:96px}
+body.withtabs.mapview .stage{bottom:calc(62px + env(safe-area-inset-bottom))}
+/* cards and type */
+.card{background:var(--card);border:0;border-radius:var(--r);box-shadow:var(--shadow);padding:16px}
+.lbl{color:var(--soft)}
+.big{font-size:38px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15}
+.big small{font-size:15px;font-weight:500;color:var(--soft)}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:4px 2px -4px;font-size:15px;font-weight:600;color:var(--ink)}
+.sec small{font-weight:400;color:var(--muted);font-size:13px}
+.ic.sm{width:16px;height:16px}
+.primary,.okbtn,.gobtn{background:var(--red);color:#fff;border-radius:14px;min-height:56px;font-weight:600;font-size:17px;box-shadow:0 6px 16px rgba(215,25,32,.22)}
+body.omar .primary,body.omar .okbtn,body.omar .gobtn{box-shadow:0 6px 16px rgba(46,74,30,.22)}
+.ghost{background:var(--card);border:0;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:14px;min-height:52px;font-weight:500;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--ink);padding:8px 12px}
+.ghost .ic{width:18px;height:18px;color:var(--red);flex:none}
+.ghost:disabled{background:var(--wash);color:var(--soft);box-shadow:none}
+.ghost:disabled .ic{color:var(--soft)}
+.textbtn{color:var(--soft)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--ok-wash);color:var(--ok)}
+.chip.off{background:var(--wash);color:var(--soft)}
+.chip.red{background:var(--red-soft);color:var(--red-deep)}
+.chip i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(#EEE,#E2E0DC);color:var(--char);font-weight:600;font-size:17px;box-shadow:0 0 0 2px #fff}
+/* ---------- home (map) ---------- */
+.topcard{position:absolute;z-index:700;top:calc(10px + env(safe-area-inset-top));inset-inline:12px;background:var(--card);border-radius:20px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;padding:8px 10px}
+.topcard .avatar{width:42px;height:42px;border:0;cursor:pointer;font:inherit;font-weight:600}
+.topcard .t{flex:1;min-width:0;text-align:center;line-height:1.2}
+.topcard .t b{display:block;font-size:17px;font-weight:600}
+.topcard .t small{font-size:11px;color:var(--muted);letter-spacing:0}
+.earnchip{position:absolute;z-index:690;top:calc(76px + env(safe-area-inset-top));inset-inline-end:12px;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border:0;border-radius:19px;background:var(--char);color:#fff;font-weight:600;font-size:15px;box-shadow:var(--shadow)}
+.earnchip small{font-weight:400;opacity:.75;font-size:12px}
+.earnchip .ic{width:16px;height:16px;opacity:.8}
+.sheet{border-radius:24px 24px 0 0;gap:14px;padding:8px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 28px rgba(36,36,36,.10)}
+.sheet h2{font-size:22px}
+.statehead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.statehead h2{margin:0;font-size:22px;font-weight:600}
+.statehead p{margin:2px 0 0;color:var(--soft);font-size:14px;line-height:1.5}
+.ocard{display:flex;flex-direction:column;gap:10px;width:100%;text-align:start;background:var(--card);border:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line);padding:14px;font:inherit;color:inherit;cursor:pointer}
+.ocard .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ocard .hd b{font-size:13px;color:var(--soft);font-weight:500}
+.ocard .hd bdi{font-size:16px;color:var(--ink);font-weight:600}
+.ln{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink);min-width:0}
+.ln .ic{width:18px;height:18px;color:var(--muted);flex:none}
+.ln.big2{font-size:19px;font-weight:600}
+.ln.money{justify-content:space-between;border-top:1px solid var(--line);padding-top:10px}
+.ln.money b{font-size:18px;font-variant-numeric:tabular-nums}
+.ln .chgs{color:#8A5A00;font-weight:600;font-size:14px}
+.stats3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.stat{background:var(--off);border:0;border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;text-align:start;font:inherit;color:inherit;min-height:64px}
+.stat .bub{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--card);flex:none}
+.stat .bub .ic{width:18px;height:18px;color:var(--red)}
+.stat .bub.gold .ic{color:var(--gold)}
+.stat span{display:block;font-size:12px;color:var(--soft)}
+.stat b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat b small{font-size:12px;font-weight:500;color:var(--soft)}
+button.stat{cursor:pointer}
+.ver{margin:0;text-align:center;font-size:12px;color:var(--muted)}
+/* ---------- order ---------- */
+.ordhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ordhead .t span{display:block;font-size:13px;color:var(--soft)}
+.ordhead .t bdi{font-size:22px;font-weight:600}
+.details{background:var(--off);border-radius:16px;padding:4px 14px}
+.details .ln{padding:11px 0;border-top:1px solid var(--line)}
+.details .ln:first-child{border-top:0}
+.details .ln .ic{color:var(--red)}
+.plate{background:var(--char);color:#fff;border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:14px}
+.plate .bub{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.08);display:grid;place-items:center;flex:none}
+.plate .bub .ic{width:22px;height:22px;color:var(--gold-2)}
+.plate span{display:block;font-size:13px;color:rgba(255,255,255,.7)}
+.plate b{display:block;font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.plate b small{font-size:14px;font-weight:500;color:rgba(255,255,255,.7)}
+.plate em{display:block;font-style:normal;font-size:12px;color:rgba(255,255,255,.6);margin-top:2px}
+.swipe{height:66px;border-radius:33px;background:var(--red-soft);border:0}
+.swipe span{color:var(--red-deep);font-weight:600;font-size:16px}
+.swipe i{width:56px;height:56px;top:5px;background:var(--red);color:#fff;box-shadow:0 4px 12px rgba(215,25,32,.3)}
+body.omar .swipe i{box-shadow:none}
+.route li.done::before{background:var(--red);border-color:var(--red)}
+.route li.done{color:var(--ink)}
+.camhero{position:absolute;inset:0;display:grid;place-items:center;background:var(--red-soft)}
+.camhero .disc{width:132px;height:132px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:var(--shadow)}
+.camhero .disc .ic{width:56px;height:56px;color:var(--red);stroke-width:1.5}
+/* ---------- earnings ---------- */
+.earnhero{background:var(--red);color:#fff;border-radius:22px;padding:18px;box-shadow:0 10px 24px rgba(215,25,32,.22);display:flex;flex-direction:column;gap:2px}
+body.omar .earnhero{box-shadow:0 10px 24px rgba(46,74,30,.22)}
+.earnhero span{font-size:14px;opacity:.85}
+.earnhero b{font-size:40px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15}
+.earnhero b small{font-size:15px;font-weight:500;opacity:.85}
+.earnhero .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.earnhero .row .chip{background:rgba(255,255,255,.16);color:#fff}
+.chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:150px;padding-top:8px}
+.chart .c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.chart .c i{display:block;width:100%;max-width:30px;border-radius:8px 8px 4px 4px;background:var(--red-soft);min-height:6px}
+.chart .c.today i{background:var(--red)}
+.chart .c em{font-style:normal;font-size:11px;color:var(--muted);white-space:nowrap}
+.chart .c b{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.rowlist{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.rowlist .r{display:flex;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--line)}
+.rowlist .r:first-child{border-top:0}
+.rowlist .r .bub{width:36px;height:36px;border-radius:12px;background:var(--red-soft);display:grid;place-items:center;flex:none}
+.rowlist .r .bub .ic{width:18px;height:18px;color:var(--red)}
+.rowlist .r .m{flex:1;min-width:0}
+.rowlist .r .m b{display:block;font-size:15px;font-weight:600}
+.rowlist .r .m small{font-size:13px;color:var(--soft)}
+.rowlist .r>b{font-variant-numeric:tabular-nums;font-weight:600}
+.rowlist .r.zero>b,.rowlist .r.zero .m b{color:var(--muted);font-weight:500}
+/* ---------- leaderboard ---------- */
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px;box-shadow:var(--shadow)}
+.seg button{flex:1;height:40px;border:0;border-radius:10px;background:none;font:inherit;font-weight:500;color:var(--soft)}
+.seg button[aria-selected=true]{background:var(--red);color:#fff}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;padding:8px 0 0}
+.pod{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;min-width:0}
+.pod .ring{position:relative;border-radius:50%;padding:3px;background:var(--silver);display:block}
+.pod.p1 .ring{background:linear-gradient(140deg,#F3D27A,#B8860B)}
+.pod.p3 .ring{background:linear-gradient(140deg,#D9A07A,#9A5B33)}
+.pod.p2 .ring{background:linear-gradient(140deg,#DADDE0,#8E959C)}
+.pod .ring .avatar{width:64px;height:64px;font-size:22px;box-shadow:none;border:3px solid #fff}
+.pod.p1 .ring .avatar{width:84px;height:84px;font-size:28px}
+.pod .crown{position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:28px;height:28px;color:var(--gold);fill:var(--gold-2);stroke-width:1.5}
+.pod .rank{position:absolute;bottom:-6px;inset-inline-start:-4px;width:26px;height:26px;border-radius:13px;display:grid;place-items:center;font-size:13px;font-weight:600;color:#fff;background:var(--silver);box-shadow:0 0 0 2px #fff}
+.pod.p1 .rank{background:var(--gold)}
+.pod.p3 .rank{background:var(--bronze)}
+.pod .plinth{width:100%;border-radius:14px 14px 10px 10px;padding:10px 6px;background:var(--card);box-shadow:var(--shadow)}
+.pod.p1 .plinth{background:var(--gold-soft);padding-top:14px;padding-bottom:14px}
+.pod .plinth b{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.pod .plinth span{font-size:13px;color:var(--soft)}
+.pod.me .plinth{box-shadow:inset 0 0 0 2px var(--red)}
+.mecard{display:flex;align-items:center;gap:14px}
+.mecard .avatar{width:52px;height:52px;font-size:20px;background:var(--red-soft);color:var(--red-deep)}
+.mecard .m{flex:1;min-width:0}
+.mecard .m span{display:block;font-size:13px;color:var(--soft)}
+.mecard .m b{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+.mecard .m b small{font-size:14px;font-weight:500;color:var(--soft)}
+.banner{display:flex;align-items:center;gap:10px;background:var(--gold-soft);color:#6E5207;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:500}
+.banner .ic{width:20px;height:20px;color:var(--gold);flex:none}
+.banner.up{background:var(--ok-wash);color:var(--ok)}
+.banner.up .ic{color:var(--ok)}
+/* ---------- account ---------- */
+.profile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:22px 16px}
+.profile .ring{border-radius:50%;padding:3px;background:var(--red);display:block}
+.profile .avatar{width:84px;height:84px;font-size:30px;box-shadow:none;border:3px solid #fff}
+.profile .name{font-size:22px;font-weight:600}
+.profile .lbl{font-size:14px}
+.menu{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.menu>*{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:start;min-height:56px}
+.menu>*:first-child{border-top:0}
+.menu .bub{width:36px;height:36px;border-radius:12px;background:var(--off);display:grid;place-items:center;flex:none}
+.menu .bub .ic{width:18px;height:18px;color:var(--ink)}
+.menu .m{flex:1;min-width:0}
+.menu .m small{display:block;font-size:12px;color:var(--soft)}
+.menu .go{width:18px;height:18px;color:var(--muted)}
+.menu .danger{color:var(--red-deep)}
+.menu .danger .bub{background:var(--red-soft)}
+.menu .danger .bub .ic{color:var(--red)}
+.trk{border-radius:14px}
+/* ---------- login ---------- */
+.brandtop{margin:-16px -16px 0;background:var(--red);color:#fff;padding:36px 16px 64px;display:flex;flex-direction:column;align-items:center;gap:10px;border-radius:0 0 32px 32px}
+.brandtop img{width:104px;height:auto;filter:brightness(0) invert(1)}
+.brandtop b{font-size:24px;font-weight:600}
+.brandtop span{font-size:14px;opacity:.85}
+.login{background:var(--card);border-radius:22px;padding:20px;box-shadow:var(--shadow);margin-top:-44px}
+.login h1{display:none}
+.login input{border-radius:12px;background:var(--off);border:1px solid var(--line)}
+body.loginview header.bar{display:none}
+/* scan / confirm */
+.video{border-radius:22px;overflow:hidden}
 </style>
 </head>
 <body>
 <header class="bar"><div class="wrap"><b id="barTitle">Shoppies Driver</b><span id="barRight"></span></div></header>
 <div class="wrap"><main id="app"></main></div>
-<nav class="tabs" id="tabs" hidden aria-label="أقسام"><div class="wrap">
-  <button type="button" data-tab="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>الطلبيات</span></button><button type="button" data-tab="earn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><span>الشارج</span></button><button type="button" data-tab="me"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg><span>حسابي</span></button>
-</div></nav>
+<nav class="tabs" id="tabs" hidden aria-label="أقسام"><div class="wrap"><button type="button" data-tab="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/></svg><span>الرئيسية</span></button><button type="button" data-tab="earn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><span>شارجي</span></button><button type="button" data-tab="board"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span>الترتيب</span></button><button type="button" data-tab="me"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>حسابي</span></button></div></nav>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -479,7 +669,7 @@ window.appResume=()=>{if(st.refreshToken)refresh()};
 let appUpdate=false;
 /* Which version each driver has: shown on his "me" page and sent to the shop's drivers map. */
 function appVer(){if(!APP)return 'browser';let v=0;try{v=+DriverApp.version()||0}catch(e){}return v?'1.0.'+v:'app'}
-const PAGE_VER='20.12.5';   // bump on every change to this page, so everyone can tell which one they have
+const PAGE_VER='20.12.6';   // bump on every change to this page, so everyone can tell which one they have
 function verTxt(v){return (v==='browser'?'صفحة الدرايفر (آيفون/متصفّح)':v==='app'?'التطبيق: نسخة قديمة':'التطبيق '+v)+' · نسخة الصفحة '+PAGE_VER}
 let verSent='';
 function reportVer(){const v=appVer()+'|'+PAGE_VER;if(!st.uid||verSent===v)return;
@@ -801,53 +991,58 @@ function render(){
   const app=$('#app');
   if(ui.view!=='order'&&navOn){navOn=false;if(window.speechSynthesis)speechSynthesis.cancel()}
   if(mini&&ui.view!=='order'){try{mini.remove()}catch(e){}mini=null;miniMe=null}
-  $('#barTitle').textContent=ui.view==='order'&&ui.current?`#${codeOf(ui.current)}`:(/^omar/.test(st.company||'')?'الحاج عمر · دليفري':'شوبيز · دليفري');
+  $('#barTitle').textContent=ui.view==='order'&&ui.current?`#${codeOf(ui.current)}`:({earn:'شارجي',board:'الترتيب',me:'حسابي',scan:'كود طلبية',confirm:'الطلبية'})[ui.view]||(/^omar/.test(st.company||'')?'الحاج عمر · دليفري':'شوبيز · دليفري');
   $('#barTitle').dir=ui.view==='order'?'ltr':'auto';
-  $('#barRight').innerHTML=ui.view==='login'?'':`<button type="button" id="back" aria-label="رجوع">رجوع</button>`;
+  $('#barRight').innerHTML=ui.view==='login'?'':`<button type="button" id="back" aria-label="رجوع"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>رجوع</button>`;
   const back=$('#back');if(back)back.onclick=()=>{stopScan();ui.view='home';ui.err='';render();refresh()};
   document.body.classList.toggle('mapview',ui.view==='home'||ui.view==='order');
   if(ui.view!=='home'&&homeMap){try{homeMap.remove()}catch(e){}homeMap=null;homeMe=null}
-  const tabbed=false;
+  const tabbed=['home','earn','board','me'].includes(ui.view);document.body.classList.toggle('loginview',ui.view==='login');
   $('#tabs').hidden=!tabbed;document.body.classList.toggle('withtabs',tabbed);
   $('#tabs').querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab===ui.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
-    b.onclick=()=>{ui.view=b.dataset.tab;ui.err='';render();if(ui.view==='earn')loadWeek()}});
+    b.onclick=()=>{stopScan();ui.view=b.dataset.tab;ui.err='';render();if(ui.view==='earn')loadWeek();if(ui.view==='board')loadBoard()}});
   if(ui.view==='board'){
     const P={day:'اليوم',week:'هالأسبوع',month:'هالشهر'},PREV={day:'مبارح',week:'الأسبوع الماضي',month:'الشهر الماضي'},p=ui.boardP;
     const m=(ui.boardMe&&ui.boardMe[p])||{n:0,prev:0},top=(ui.board&&ui.board[p])||[],d=m.n-m.prev;
-    const mine=m.place?`<span class="lbl">ترتيبك ${P[p]}</span><div class="big">${m.place} <small>من الأوائل</small></div>
-        <div class="lbl">${m.n} توصيلة${m.place===1?' · إنت الأول':m.ahead?` · ناقصك ${m.gap} ${m.gap===1?'توصيلة':'توصيلات'} تا تسبق ${esc(m.ahead)}`:''}</div>`
-      :`<span class="lbl">توصيلاتك ${P[p]}</span><div class="big">${m.n}</div>
-        <div class="lbl">${PREV[p]} ${m.prev}${d>0?` · زدت ${d}`:d===0&&m.n?' · متل قبل':''}</div>`;
+    const ini=n=>esc(String(n||'?').replace(/^تجربة:\s*/,'').trim().charAt(0));
+    const pod=(x,i)=>x?`<div class="pod p${i+1}${x.uid===st.uid?' me':''}"><div class="ring">${i===0?'<svg class="ic crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18 4 7l5 4 3-6 3 6 5-4 2 11z"/></svg>':''}<span class="avatar">${ini(x.name)}</span><span class="rank">${i+1}</span></div>
+        <div class="plinth"><b>${esc(x.name)}${x.uid===st.uid?' (إنت)':''}</b><span>${x.n} توصيلة</span></div></div>`:'<div></div>';
     app.innerHTML=`<div class="seg" role="tablist">${Object.keys(P).map(k=>`<button type="button" role="tab" aria-selected="${k===p}" data-p="${k}">${P[k]}</button>`).join('')}</div>
-      <div class="card">${mine}</div>
-      <span class="lbl">الأوائل ${P[p]}</span>
-      <ol class="board">${top.map((x,i)=>`<li class="${x.uid===st.uid?'me':''}"><span class="pos top">${i+1}</span><span class="nm">${esc(x.name)}${x.uid===st.uid?' <small>(إنت)</small>':''}</span><b>${x.n}</b></li>`).join('')||(ui.board&&ui.board.startsAt?`<li class="lbl">الأوائل بيبلّشوا يبيّنوا بـ ${esc(ui.board.startsAt.slice(8,10)+'/'+ui.board.startsAt.slice(5,7))}، بعد ما تمرق جمعة</li>`:'<li class="lbl">بعد ما في توصيلات</li>')}</ol>
-      <p class="lbl" style="text-align:center">بتنحسب بس الطلبيات يلي كبست عليها «توصّلت»${ui.board&&ui.board.updatedAt?' · آخر تحديث '+esc(new Date(ui.board.updatedAt).toLocaleTimeString('ar-LB-u-nu-latn',{hour:'2-digit',minute:'2-digit'})):''}</p>`;
+      <div class="card mecard"><span class="avatar">${esc(String(st.name||'?').trim().charAt(0))}</span><div class="m">
+        <span>${m.place?'ترتيبك '+P[p]:'توصيلاتك '+P[p]}</span><b>${m.place?m.place+' <small>من الأوائل</small>':m.n}</b>
+        <span>${m.place?m.n+' توصيلة':PREV[p]+' '+m.prev}</span></div></div>
+      ${m.place===1?`<div class="banner"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18 4 7l5 4 3-6 3 6 5-4 2 11z"/></svg>إنت الأول ${P[p]}</div>`:m.place&&m.ahead?`<div class="banner"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>ناقصك ${m.gap} ${m.gap===1?'توصيلة':'توصيلات'} تا تسبق ${esc(m.ahead)}</div>`:!m.place&&d>0?`<div class="banner up"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>زدت ${d} عن ${PREV[p]}</div>`:!m.place&&d===0&&m.n?`<div class="banner up"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>متل قبل</div>`:''}
+      <div class="sec">الأوائل ${P[p]}</div>
+      ${top.length?`<div class="podium">${pod(top[1],1)}${pod(top[0],0)}${pod(top[2],2)}</div>`:(ui.board&&ui.board.startsAt?`<div class="card lbl" style="text-align:center">الأوائل بيبلّشوا يبيّنوا بـ ${esc(ui.board.startsAt.slice(8,10)+'/'+ui.board.startsAt.slice(5,7))}، بعد ما تمرق جمعة</div>`:'<div class="card lbl" style="text-align:center">بعد ما في توصيلات</div>')}
+      <p class="lbl" style="text-align:center;font-size:13px">بتنحسب بس الطلبيات يلي كبست عليها «توصّلت»${ui.board&&ui.board.updatedAt?' · آخر تحديث '+esc(new Date(ui.board.updatedAt).toLocaleTimeString('ar-LB-u-nu-latn',{hour:'2-digit',minute:'2-digit'})):''}</p>`;
     app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ui.boardP=b.dataset.p;render()});
     return;
   }
   if(ui.view==='earn'){
     const w=ui.week||[];const max=Math.max(1,...w.map(d=>d.pay));
-    app.innerHTML=`<div class="card"><span class="lbl">شارجك اليوم</span><div class="big">${Math.round(ui.payToday||0).toLocaleString('en-US')} <small>ل.ل.</small></div>
-        <div class="lbl">${ui.delivered} توصيلة${ui.payMissing?' · في طلبية حصّتها بعد ما انحسبت بالدفتر':''}</div>
-        ${(ui.today||[]).map(r=>`<div class="day"><span><b dir="ltr">#${esc(codeOf(r))}</b> ${esc(r.name||'')}<span class="lbl" style="display:block">${esc(String(r.deliveredAt||'').slice(11,16)?new Date(r.deliveredAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'')}</span></span><b>${r.driverPay!=null?Math.round(+r.driverPay).toLocaleString('en-US'):'—'}</b></div>`).join('')}</div>
-      <div class="card"><span class="lbl">آخر 7 أيام</span>
-        <div class="big" style="font-size:24px">${Math.round(w.reduce((a,d)=>a+d.pay,0)).toLocaleString('en-US')} <small>ل.ل. · ${w.reduce((a,d)=>a+d.n,0)} توصيلة</small></div>
-        ${ui.weekErr?`<div class="note err">${esc(ui.weekErr)}</div>`:w.length?w.map(d=>`<div class="day"><span>${esc(d.label)} <span class="lbl">· ${d.n} توصيلة</span>${d.pay?`<div class="bar" style="width:${Math.max(3,Math.round(d.pay/max*100))}%"></div>`:''}</span><b>${Math.round(d.pay).toLocaleString('en-US')}</b></div>`).join(''):'<div class="lbl" style="margin-top:6px">عم يحمّل…</div>'}</div>`;
+    const tot=Math.round(w.reduce((a,d)=>a+d.pay,0)),totN=w.reduce((a,d)=>a+d.n,0);
+    const short=d=>d.label==='اليوم'||d.label==='مبارح'?d.label:String(d.label).split('،')[0];
+    app.innerHTML=`<div class="earnhero"><span>شارجك اليوم</span><b>${Math.round(ui.payToday||0).toLocaleString('en-US')} <small>ل.ل.</small></b>
+        <div class="row"><span class="chip">${ui.delivered} توصيلة</span>${ui.payMissing?'<span class="chip">في طلبية حصّتها بعد ما انحسبت بالدفتر</span>':''}</div></div>
+      ${(ui.today||[]).length?`<div class="sec">توصيلات اليوم</div><div class="rowlist">${(ui.today||[]).map(r=>`<div class="r"><span class="bub"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg></span><div class="m"><b><bdi dir="ltr">#${esc(codeOf(r))}</bdi> ${esc(r.name||'')}</b><small>${esc(String(r.deliveredAt||'').slice(11,16)?new Date(r.deliveredAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'')}</small></div><b>${r.driverPay!=null?Math.round(+r.driverPay).toLocaleString('en-US'):'—'}</b></div>`).join('')}</div>`:''}
+      <div class="card"><div class="sec" style="margin:0"><span>آخر 7 أيام</span><small>${tot.toLocaleString('en-US')} ل.ل. · ${totN} توصيلة</small></div>
+        ${ui.weekErr?`<div class="note err">${esc(ui.weekErr)}</div>`:w.length?`<div class="chart" role="img" aria-label="الشارج بآخر 7 أيام">${w.slice().reverse().map(d=>`<div class="c${d.label==='اليوم'?' today':''}"><b>${d.n||''}</b><i style="height:${Math.max(4,Math.round(d.pay/max*100))}%"></i><em>${esc(short(d))}</em></div>`).join('')}</div>`:'<div class="lbl" style="margin-top:6px">عم يحمّل…</div>'}</div>
+      ${w.length&&!ui.weekErr?`<div class="rowlist">${w.map(d=>`<div class="r${d.pay?'':' zero'}"><div class="m"><b>${esc(d.label)}</b><small>${d.n} توصيلة</small></div><b>${Math.round(d.pay).toLocaleString('en-US')}</b></div>`).join('')}</div>`:''}`;
     return;
   }
   if(ui.view==='me'){
-    app.innerHTML=`<div class="card"><div class="name">${esc(st.name||'')}</div><div class="lbl">${esc(st.email||'')} · ${/^omar/.test(st.company||'')?'الحاج عمر':'شوبيز'}</div></div>
+    app.innerHTML=`<div class="card profile"><span class="ring"><span class="avatar">${esc(String(st.name||'?').trim().charAt(0).toUpperCase())}</span></span>
+        <div class="name">${esc(st.name||'')}</div><div class="lbl">${esc(st.email||'')}</div><span class="chip red"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8"/></svg>${/^omar/.test(st.company||'')?'الحاج عمر':'شوبيز'}</span></div>
       <div id="trk">${trackHtml()}</div>
-      <p class="lbl" style="text-align:center">${verTxt(appVer())}</p>
       ${appUpdate?`<a class="okbtn" style="display:grid;place-items:center;text-decoration:none" href="driver-app/ShoppiesDriver.apk">في نسخة جديدة من التطبيق، نزّلها</a>`:''}
-      <button class="ghost" type="button" id="codeBtn">عندك كود طلبية؟ (أو جرّب طلبية تجربة)</button>
-      <div class="foot">${ui.orders.length?'<p class="lbl" style="text-align:center">معك طلبية، فيك تطلع من الحساب بعد ما توصّلها</p>':''}<button type="button" class="link" id="outBtn"${ui.orders.length?' hidden':''}>خروج من الحساب</button></div>`;
+      <div class="menu"><button type="button" id="codeBtn"><span class="bub"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 21v-4M17 21h4"/></svg></span><span class="m">عندك كود طلبية؟<small>أو جرّب طلبية تجربة</small></span><svg class="ic go" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <div><span class="bub"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="m">النسخة<small>${verTxt(appVer())}</small></span></div></div>
+      <div class="foot">${ui.orders.length?'<p class="lbl" style="text-align:center">معك طلبية، فيك تطلع من الحساب بعد ما توصّلها</p>':''}<div class="menu"${ui.orders.length?' hidden':''}><button type="button" class="danger" id="outBtn"${ui.orders.length?' hidden':''}><span class="bub"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg></span><span class="m">خروج من الحساب</span></button></div></div>`;
     $('#codeBtn').onclick=startScan;$('#outBtn').onclick=()=>signOut('',true);
     return;
   }
   if(ui.view==='login'){
-    app.innerHTML=`<form class="login" id="loginForm" novalidate><h1>أبليكيشن الدرايفر</h1><p>ادخل بالحساب اللي عطاك ياه المدير.</p>
+    app.innerHTML=`<div class="brandtop"><img src="img/shop-cart.svg" alt=""><b>أبليكيشن الدرايفر</b><span>Shoppies Driver</span></div><form class="login" id="loginForm" novalidate><h1>أبليكيشن الدرايفر</h1><p>ادخل بالحساب اللي عطاك ياه المدير.</p>
       <label for="em">الإيميل</label><input id="em" type="email" autocomplete="username" inputmode="email" value="${esc(st.email||'')}">
       <label for="pw">كلمة السر</label><input id="pw" type="password" autocomplete="current-password">
       <button class="primary" style="margin-top:20px" type="submit" id="loginBtn">دخول</button></form>
@@ -860,27 +1055,27 @@ function render(){
   }
   if(ui.view==='home'){
     const mine=myOrders(),busy=ui.orders.length>0,online=st.onShift||busy,ini=esc(String(st.name||'?').trim().charAt(0).toUpperCase());
+    const chip=busy?'<span class="chip on"><i></i>معك طلبية</span>':online?'<span class="chip on"><i></i>أونلاين</span>':'<span class="chip off"><i></i>أوفلاين</span>';
     app.innerHTML=`<div class="stage"><div class="map"><div class="lf" id="homeMap"></div>
-        <button type="button" class="round float start" id="meBtn" aria-label="حسابي">${ini}</button>
-        <button type="button" class="pill float mid" id="earnBtn"><bdi>${Math.round(ui.payToday||0).toLocaleString('en-US')}</bdi> <small>ل.ل. اليوم</small></button>
+        <div class="topcard"><button type="button" class="avatar" id="meBtn" aria-label="حسابي">${ini}</button><div class="t"><b>${/^omar/.test(st.company||'')?'الحاج عمر دليفري':'شوبيز دليفري'}</b><small>${/^omar/.test(st.company||'')?'AL HAJJ OMAR DELIVERY':'SHOPPIES DELIVERY'}</small></div>${chip}</div>
+        <button type="button" class="earnchip" id="earnBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><bdi>${Math.round(ui.payToday||0).toLocaleString('en-US')}</bdi> <small>ل.ل. اليوم</small></button>
       </div>
       <section class="sheet" aria-live="polite">
-        ${appUpdate?`<a class="gobtn" style="display:grid;place-items:center;text-decoration:none;background:var(--ink)" href="driver-app/ShoppiesDriver.apk">نسخة جديدة من التطبيق، نزّلها</a>`:''}
-        ${busy?`<h2><i class="live on" aria-hidden="true"></i>معك ${mine.length===1?'طلبية':mine.length+' طلبيات'}</h2>
-          <div class="rows">${mine.map(r=>`<button type="button" class="ord" data-id="${esc(r.id)}">
-            <span class="n" dir="ltr">#${esc(codeOf(r))}</span><span><b>${esc(r.name||'—')}</b><span>${esc(areaOf(r))}</span>
-            <span class="step ${hasPhoto(r)?'go':'wait'}">${hasPhoto(r)?'بالطريق':'صوّر الفاتورة'}</span>${changeTxt(r)?`<span class="chgs">${esc(changeTxt(r))}</span>`:''}</span>
-            <span class="amt">${+r.invoiceTotal>0?esc(money(r.invoiceTotal)):''}</span></button>`).join('')}</div>`
-        :online?`<h2><i class="live on" aria-hidden="true"></i>أونلاين</h2><p class="sub">ناطر طلبية. بس المحل يعطيك وحدة، التلفون بيرنّ وبتنفتح لحالها.</p>
-          <button type="button" class="textbtn" id="shiftBtn">خلّصت الشفت</button>`
-        :`<h2><i class="live" aria-hidden="true"></i>أوفلاين</h2><p class="sub">${APP?'ولو أوفلاين، بس المحل يعطيك طلبية بتنفتح لحالها.':'بلّش الشفت تا يوصل لوكيشنك للمحل.'}</p>
+        ${appUpdate?`<a class="gobtn" style="display:grid;place-items:center;text-decoration:none;background:var(--char)" href="driver-app/ShoppiesDriver.apk">نسخة جديدة من التطبيق، نزّلها</a>`:''}
+        ${busy?`<div class="statehead"><h2>${mine.length===1?'الطلب الحالي':'معك '+mine.length+' طلبيات'}</h2></div>
+          ${mine.map(r=>`<button type="button" class="ord ocard" data-id="${esc(r.id)}"><span class="hd"><span><b>طلبية </b><bdi dir="ltr">#${esc(codeOf(r))}</bdi></span><span class="chip ${hasPhoto(r)?'on':'red'}">${hasPhoto(r)?'بالطريق':'صوّر الفاتورة'}</span></span>
+            <span class="ln big2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>${esc(r.name||'—')}</span><span class="ln"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(areaOf(r))}</span>${changeTxt(r)?`<span class="ln"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg><span class="chgs">${esc(changeTxt(r))}</span></span>`:''}
+            ${+r.invoiceTotal>0?`<span class="ln money"><span class="lbl">من الزبون</span><b>${esc(money(r.invoiceTotal))}</b></span>`:''}</button>`).join('')}`
+        :online?`<div class="statehead"><div><h2>ناطر طلبية</h2><p>بس المحل يعطيك وحدة، التلفون بيرنّ وبتنفتح لحالها.</p></div></div>
+          <button type="button" class="ghost" id="shiftBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>خلّصت الشفت</button>`
+        :`<div class="statehead"><div><h2>إنت أوفلاين</h2><p>${APP?'ولو أوفلاين، بس المحل يعطيك طلبية بتنفتح لحالها.':'بلّش الشفت تا يوصل لوكيشنك للمحل.'}</p></div></div>
           <button type="button" class="gobtn" id="shiftBtn">بلّش الشفت</button>`}
         <div id="trk">${online?homeTrk():''}</div>
-        ${APP&&!appPermsOk()?`<div class="note err" role="alert">لازم تسمح بالموقع «طول الوقت» (Allow all the time) تا تفتح الطلبية لحالها، حتى لو ما بلّشت الشفت</div><button type="button" class="gobtn" style="background:var(--ink)" id="permBtn">اسمح بالموقع</button>`:''}
+        ${APP&&!appPermsOk()?`<div class="note err" role="alert">لازم تسمح بالموقع «طول الوقت» (Allow all the time) تا تفتح الطلبية لحالها، حتى لو ما بلّشت الشفت</div><button type="button" class="gobtn" style="background:var(--char)" id="permBtn">اسمح بالموقع</button>`:''}
         ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
-        ${(()=>{const m=ui.boardMe&&ui.boardMe.week;if(!m)return '';return `<button type="button" class="kv rankrow" id="rankBtn"><span>${m.place?'ترتيبك هالأسبوع':'توصيلاتك هالأسبوع'}</span><b>${m.place?m.place+' <small style="font-size:15px;font-weight:500;color:var(--soft)">من الأوائل</small>':m.n}</b></button>`})()}
-        <p class="sub" style="font-size:13px;text-align:center;margin-top:-4px">${esc(verTxt(appVer()))}</p>
-        <p class="sub" style="font-size:14px">${ui.delivered} توصيلة اليوم${ui.lastDelivered?' · آخر وحدة <bdi>'+esc(ui.lastDelivered)+'</bdi>':''}</p>
+        <div class="stats3"><div class="stat"><span class="bub"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg></span><div><span>توصيلات اليوم</span><b>${ui.delivered}${ui.lastDelivered?` <small>· <bdi>${esc(ui.lastDelivered)}</bdi></small>`:''}</b></div></div>
+          ${(()=>{const m=ui.boardMe&&ui.boardMe.week;if(!m)return '';return `<button type="button" class="stat" id="rankBtn"><span class="bub gold"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span><div><span>${m.place?'ترتيبك هالأسبوع':'توصيلاتك هالأسبوع'}</span><b>${m.place?m.place+' <small>من الأوائل</small>':m.n}</b></div></button>`})()}</div>
+        <p class="ver">${esc(verTxt(appVer()))}</p>
       </section></div>`;
     app.querySelectorAll('.ord').forEach(b=>b.onclick=()=>{ui.current=myOrders().find(r=>r.id===b.dataset.id);ui.view='order';ui.err='';render()});
     $('#meBtn').onclick=()=>{ui.view='me';render()};
@@ -919,13 +1114,13 @@ function render(){
     const r=ui.current;if(!r){ui.view='home';return render()}
     const hasLoc=typeof r.lat==='number'&&typeof r.lng==='number';
     if(!hasPhoto(r)){
-      app.innerHTML=`<div class="stage"><div class="map" style="background:var(--wash)"><button type="button" class="round float start" id="back" aria-label="رجوع"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+      app.innerHTML=`<div class="stage"><div class="map"><div class="camhero"><div class="disc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></div></div><button type="button" class="round float start" id="back" aria-label="رجوع"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
         <section class="sheet"><ol class="route" aria-label="مراحل الطلبية"><li class="now" aria-current="step">صوّر الفاتورة</li><li>بالطريق</li><li>سلّمت وقبضت</li></ol>
-        <div class="camcircle"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></div>
-        <h2 style="justify-content:center;text-align:center">صوّر الفاتورة قبل ما تطلع</h2>
-        <p class="sub" style="text-align:center"><bdi dir="ltr">#${esc(codeOf(r))}</bdi> · ${esc(r.name||'—')}${r.invoiceNo?` · فاتورة <bdi>${esc(r.invoiceNo)}</bdi>`:''}<br>${hasLoc?'بعدها بتنفتح الخريطة والطريق':'بعدها بتطلعلك الطلبية'}</p>
-        <label class="gobtn" style="display:grid;place-items:center;cursor:pointer">صوّر الفاتورة<input type="file" accept="image/*" capture="environment" id="photoIn" hidden></label></section></div>`;
-      $('#back').onclick=()=>{ui.view='home';render()};
+        <div class="ordhead"><div class="t"><span>طلبية</span><bdi dir="ltr">#${esc(codeOf(r))}</bdi></div><span class="chip red">صوّر الفاتورة</span></div>
+        <div class="details"><div class="ln"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>${esc(r.name||'—')}</div>${r.invoiceNo?`<div class="ln"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>فاتورة <bdi>${esc(r.invoiceNo)}</bdi></div>`:''}</div>
+        <p class="sub" style="text-align:center;margin:0">صوّر الفاتورة قبل ما تطلع · ${hasLoc?'بعدها بتنفتح الخريطة والطريق':'بعدها بتطلعلك الطلبية'}</p>
+        <label class="gobtn" style="display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>صوّر الفاتورة<input type="file" accept="image/*" capture="environment" id="photoIn" hidden></label></section></div>`;
+      app.querySelector('#back').onclick=()=>{ui.view='home';render()};
       $('#photoIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)takePhoto(r,f)};
       return;
     }
@@ -934,18 +1129,16 @@ function render(){
       <section class="sheet" style="max-height:none">
         ${r.demo?'<div class="demo">طلبية تجربة: جرّب كل الأزرار، ما في شي بينبعت</div>':''}
         <ol class="route" aria-label="مراحل الطلبية"><li class="done">صوّرت الفاتورة</li><li class="now" aria-current="step">بالطريق</li><li>سلّمت وقبضت</li></ol>
-        <div class="who"><span class="lbl"><bdi dir="ltr">#${esc(codeOf(r))}</bdi>${r.invoiceNo?` · فاتورة <bdi>${esc(r.invoiceNo)}</bdi>`:''}</span><div class="name">${esc(r.name||'—')}</div><span class="lbl">${esc(areaOf(r))}</span>
-          ${r.arrivedAt?'<span class="lbl" style="color:var(--ok);font-weight:600">وصلت عند الزبون</span>':''}</div>
-        ${changeTxt(r)?`<div class="chg">${esc(changeTxt(r))}</div>`:''}
-        <div class="kv"><span>من الزبون بتقبض</span>${+r.invoiceTotal>0?`<b><bdi>${Math.round(+r.invoiceTotal).toLocaleString('en-US')}</bdi> <small style="font-size:15px;font-weight:500;color:var(--soft)">ل.ل.</small></b>`:'<b style="font-size:17px">المبلغ يلي عالفاتورة</b>'}</div>
-        <p class="sub" style="font-size:14px;margin-top:-8px">الشارج محسوب جوّا الفاتورة، لا تزيد شي فوقها</p>
-        <div class="two"><button class="ghost" type="button" id="callShop"${askState(r,'call')==='wait'?' disabled':''}>${askState(r,'call')==='wait'?'المحل عم يحكي الزبون…':askState(r,'call')==='done'?'المحل حكى الزبون · اطلب كمان':'خلّوا المحل يحكي الزبون'}</button><button class="ghost" type="button" id="arrived"${askState(r,'arrived')?' disabled':''}>${askState(r,'arrived')==='done'?'الزبون عرف إنك تحت':askState(r,'arrived')==='wait'?'عم يخبّروا الزبون…':'وصلت، خبّروا الزبون'}</button></div>
+        <div class="ordhead"><div class="t"><span>الطلب الحالي</span><bdi dir="ltr">#${esc(codeOf(r))}</bdi></div><span class="chip ${r.arrivedAt?'on':'red'}">${r.arrivedAt?'وصلت عند الزبون':'بالطريق'}</span></div>
+        <div class="details"><div class="ln big2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>${esc(r.name||'—')}</div><div class="ln"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(areaOf(r))}</div>${r.invoiceNo?`<div class="ln"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>فاتورة <bdi>${esc(r.invoiceNo)}</bdi></div>`:''}${changeTxt(r)?`<div class="ln"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg><span class="chgs">${esc(changeTxt(r))}</span></div>`:''}</div>
+        <div class="plate"><span class="bub"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span><div><span>من الزبون بتقبض</span>${+r.invoiceTotal>0?`<b><bdi>${Math.round(+r.invoiceTotal).toLocaleString('en-US')}</bdi> <small>ل.ل.</small></b>`:'<b style="font-size:20px">المبلغ يلي عالفاتورة</b>'}<em>الشارج محسوب جوّا الفاتورة، لا تزيد شي فوقها</em></div></div>
+        <div class="two"><button class="ghost" type="button" id="callShop"${askState(r,'call')==='wait'?' disabled':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>${askState(r,'call')==='wait'?'المحل عم يحكي الزبون…':askState(r,'call')==='done'?'المحل حكى الزبون · اطلب كمان':'خلّوا المحل يحكي الزبون'}</button><button class="ghost" type="button" id="arrived"${askState(r,'arrived')?' disabled':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>${askState(r,'arrived')==='done'?'الزبون عرف إنك تحت':askState(r,'arrived')==='wait'?'عم يخبّروا الزبون…':'وصلت، خبّروا الزبون'}</button></div>
         ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
-        <div class="swipe" id="doneSwipe" role="button" tabindex="0" aria-label="سلّمت وقبضت"><span>اسحب تا تأكّد إنك سلّمت وقبضت</span><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></i></div>
+        <div class="swipe" id="doneSwipe" role="button" tabindex="0" aria-label="سلّمت وقبضت"><span>اسحب تا تأكّد إنك سلّمت وقبضت</span><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></i></div>
         ${hasLoc?`<a class="textbtn" style="text-align:center" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}" target="_blank" rel="noopener">افتح الطريق بـ Google Maps (بيوقّف التتبع)</a>`:''}
         <button class="okbtn" type="button" id="doneBtn" hidden></button>
       </section></div>`;
-    {const b=$('#back');if(b)b.onclick=()=>{ui.view='home';render();refresh()}}
+    {const b=app.querySelector('#back');if(b)b.onclick=()=>{ui.view='home';render();refresh()}}
     const cs=$('#callShop');if(cs)cs.onclick=()=>askShop(r,'call');
     const ar=$('#arrived');if(ar)ar.onclick=()=>askShop(r,'arrived');
     $('#doneBtn').onclick=()=>deliver();
