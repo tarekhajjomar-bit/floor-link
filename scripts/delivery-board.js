@@ -45,17 +45,21 @@ const dayMs = 864e5;
     }
   });
 
+  // He asked (20 Dec 2026): no leaders for the first week, until there is enough to compare.
+  // Until then each driver still sees his own numbers, without any place.
+  const BOARD_FROM = "2026-12-27";
+  const ready = today >= BOARD_FROM;
   const companies = [...new Set(Object.values(drivers).map((d) => d.company))];
   const updatedAt = now.toISOString();
   const batch = db.batch();
   for (const co of companies) {
     const team = Object.values(drivers).filter((d) => d.company === co);
-    const board = { updatedAt, company: co, size: team.length };
+    const board = { updatedAt, company: co, size: team.length, startsAt: ready ? null : BOARD_FROM };
     const ranked = {};
     for (const p of ["day", "week", "month"]) {
       ranked[p] = team.map((d) => ({ uid: d.uid, name: d.name, n: (count[d.uid] || {})[p] || 0 }))
         .filter((x) => x.n > 0).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
-      board[p] = ranked[p].slice(0, 3);
+      board[p] = ready ? ranked[p].slice(0, 3) : [];
     }
     batch.set(db.doc("delivery_board/" + co), board);
     for (const d of team) {
@@ -63,7 +67,7 @@ const dayMs = 864e5;
       for (const p of ["day", "week", "month"]) {
         const i = ranked[p].findIndex((x) => x.uid === d.uid);
         const m = { n: c[p] || 0, prev: c["p" + p] || 0 };
-        if (i >= 0 && i < 3) { m.place = i + 1; if (i > 0) { m.ahead = ranked[p][i - 1].name; m.gap = ranked[p][i - 1].n - ranked[p][i].n + 1; } }
+        if (ready && i >= 0 && i < 3) { m.place = i + 1; if (i > 0) { m.ahead = ranked[p][i - 1].name; m.gap = ranked[p][i - 1].n - ranked[p][i].n + 1; } }
         me[p] = m;
       }
       batch.set(db.doc("delivery_board_me/" + d.uid), me);

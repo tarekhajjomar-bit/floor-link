@@ -150,7 +150,7 @@ body.withtabs .wrap main{padding-bottom:76px}
 :root{--paper:#F4F4F3;--card:#FFFFFF;--ink:#1B1B1C;--soft:#5E5F63;--muted:#8B8C90;--line:rgba(27,27,28,.09);--wash:#EEEEEC;
   --ok:#1C7A3E;--ok-wash:#E7F3EB;--accent:#D71920;--accent-ink:#B0141A;--on-accent:#FFFFFF;--r:16px;--ease:cubic-bezier(.2,.7,.2,1)}
 body.omar{--accent:#2E4A1E;--accent-ink:#2E4A1E;--on-accent:#FFFFFF;--paper:#F4F5F2;--line:rgba(27,27,28,.09);--wash:#EEF0EB}
-body{line-height:1.6;letter-spacing:0;font-family:system-ui,Roboto,"Segoe UI",sans-serif;font-feature-settings:"tnum" 1}
+body{line-height:1.6;letter-spacing:0;font-family:-apple-system,"SF Arabic","SF Pro Text",system-ui,Roboto,"Segoe UI",sans-serif;font-feature-settings:"tnum" 1}
 button,input{font-family:inherit}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
 header.bar{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 0 12px}
@@ -479,7 +479,7 @@ window.appResume=()=>{if(st.refreshToken)refresh()};
 let appUpdate=false;
 /* Which version each driver has: shown on his "me" page and sent to the shop's drivers map. */
 function appVer(){if(!APP)return 'browser';let v=0;try{v=+DriverApp.version()||0}catch(e){}return v?'1.0.'+v:'app'}
-const PAGE_VER='20.12.2';   // bump on every change to this page, so everyone can tell which one they have
+const PAGE_VER='20.12.5';   // bump on every change to this page, so everyone can tell which one they have
 function verTxt(v){return (v==='browser'?'صفحة الدرايفر (آيفون/متصفّح)':v==='app'?'التطبيق: نسخة قديمة':'التطبيق '+v)+' · نسخة الصفحة '+PAGE_VER}
 let verSent='';
 function reportVer(){const v=appVer()+'|'+PAGE_VER;if(!st.uid||verSent===v)return;
@@ -821,7 +821,7 @@ function render(){
     app.innerHTML=`<div class="seg" role="tablist">${Object.keys(P).map(k=>`<button type="button" role="tab" aria-selected="${k===p}" data-p="${k}">${P[k]}</button>`).join('')}</div>
       <div class="card">${mine}</div>
       <span class="lbl">الأوائل ${P[p]}</span>
-      <ol class="board">${top.map((x,i)=>`<li class="${x.uid===st.uid?'me':''}"><span class="pos top">${i+1}</span><span class="nm">${esc(x.name)}${x.uid===st.uid?' <small>(إنت)</small>':''}</span><b>${x.n}</b></li>`).join('')||'<li class="lbl">بعد ما في توصيلات</li>'}</ol>
+      <ol class="board">${top.map((x,i)=>`<li class="${x.uid===st.uid?'me':''}"><span class="pos top">${i+1}</span><span class="nm">${esc(x.name)}${x.uid===st.uid?' <small>(إنت)</small>':''}</span><b>${x.n}</b></li>`).join('')||(ui.board&&ui.board.startsAt?`<li class="lbl">الأوائل بيبلّشوا يبيّنوا بـ ${esc(ui.board.startsAt.slice(8,10)+'/'+ui.board.startsAt.slice(5,7))}، بعد ما تمرق جمعة</li>`:'<li class="lbl">بعد ما في توصيلات</li>')}</ol>
       <p class="lbl" style="text-align:center">بتنحسب بس الطلبيات يلي كبست عليها «توصّلت»${ui.board&&ui.board.updatedAt?' · آخر تحديث '+esc(new Date(ui.board.updatedAt).toLocaleTimeString('ar-LB-u-nu-latn',{hour:'2-digit',minute:'2-digit'})):''}</p>`;
     app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ui.boardP=b.dataset.p;render()});
     return;
