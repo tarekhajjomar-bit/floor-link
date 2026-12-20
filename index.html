@@ -1780,7 +1780,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v124</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v125</span>
         <script>/* Shown as v1.2.0 style: 120 -> 1.2.0, 121 -> 1.2.1, 200 -> 2.0.0. The "build vNNN" text stays the source. */
         (function(){ var e=document.getElementById("appBuild"); var m=e && e.textContent.match(/build v(\d+)/); if(!m) return; var n=+m[1];
           e.textContent="v"+Math.floor(n/100)+"."+(Math.floor(n/10)%10)+"."+(n%10); e.title="build "+n; })();</script>
@@ -7711,6 +7711,12 @@ function dlvShiftDay(delta){
   if(s > dlvTodayStr()) return;
   dlvSetDay(s);
 }
+/* The delivery book writes "zone 2 · 6 water boxes · needs change for 100$" into one area text. For "top areas" only the place counts,
+   so the water / change parts are dropped and the same zone is always one row (Dec 2026, when most orders come with a location). */
+function dlvAreaKey(a){
+  return String(a || "").split(" · ").map(function(x){ return x.trim(); })
+    .filter(function(x){ return x && !/صناديق مي|فراطة|water box|needs change/i.test(x); }).join(" · ");
+}
 function dlvAgg(docs){
   var r = {t:0, c:0, am:{t:0,c:0}, pm:{t:0,c:0}, drivers:{}, hours:{}, areas:{}, shifts:docs.length};
   docs.forEach(function(d){
@@ -7723,7 +7729,7 @@ function dlvAgg(docs){
     (d.orders || []).forEach(function(o){
       var h = parseInt(String(o.time||"").split(":")[0], 10);
       if(!isNaN(h)){ var hh = r.hours[h] || (r.hours[h] = {t:0,c:0}); hh.t += +o.charge || 0; hh.c++; }
-      var a = String(o.area||"").trim(); if(a){ var aa = r.areas[a] || (r.areas[a] = {t:0,c:0}); aa.t += +o.charge || 0; aa.c++; }
+      var a = dlvAreaKey(o.area); if(a){ var aa = r.areas[a] || (r.areas[a] = {t:0,c:0}); aa.t += +o.charge || 0; aa.c++; }
     });
   });
   r.dl = Object.keys(r.drivers).map(function(k){ return {n:k, t:r.drivers[k].t, c:r.drivers[k].c, br:Object.keys(r.drivers[k].br)}; })
