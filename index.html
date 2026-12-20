@@ -1780,7 +1780,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v125</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v126</span>
         <script>/* Shown as v1.2.0 style: 120 -> 1.2.0, 121 -> 1.2.1, 200 -> 2.0.0. The "build vNNN" text stays the source. */
         (function(){ var e=document.getElementById("appBuild"); var m=e && e.textContent.match(/build v(\d+)/); if(!m) return; var n=+m[1];
           e.textContent="v"+Math.floor(n/100)+"."+(Math.floor(n/10)%10)+"."+(n%10); e.title="build "+n; })();</script>
@@ -2109,7 +2109,7 @@ en:{
   dlvToday:"Today", dlvBackToday:"Back to today", dlvDaySub:"Today's delivery from the handed-over shifts. Only managers can see this page.",
   dlvSeeMonth:"See the whole month:", dlvBackToDay:"Back to today", dlvMonthTitle:"Delivery this month", dlvAvgOrder:"Average order",
   dlvTopDriverDay:"Best driver today", dlvAmWon:"The morning shift did more orders today.", dlvPmWon:"The night shift did more orders today.",
-  dlvCompare:"Branches today", dlvLeads:"Ahead today", dlvDriversDay:"Drivers today", dlvByHour:"Orders by hour", dlvTopAreas:"Top areas today",
+  dlvTimes:"Delivery time today", dlvTimesAvg:"Average", dlvTimesSlow:"Slowest", dlvTimesMin:"min", dlvTimesNote:"From leaving the shop to pressing delivered. Orders over 3 hours are left out (probably forgotten).", dlvTimesLoading:"Loading times…", dlvTimesNone:"No delivered orders from the driver app for this day.", dlvTimesN:"%d orders measured", dlvCompare:"Branches today", dlvLeads:"Ahead today", dlvDriversDay:"Drivers today", dlvByHour:"Orders by hour", dlvTopAreas:"Top areas today",
   dlvDayEmptyToday:"No shift has been handed over today yet. The numbers show up as soon as a branch hands over its shift.", dlvDayEmpty:"No shifts were handed over on this day.",
   locationDetailsTitle:"Location",
   scanIntroSub:"Scan a barcode to log a new batch for expiry tracking.",
@@ -2513,7 +2513,7 @@ ar:{
   dlvToday:"اليوم", dlvBackToday:"رجوع لليوم", dlvDaySub:"دليفري اليوم من الشفتات المسلّمة. هذه الصفحة للمدير فقط.",
   dlvSeeMonth:"عرض الشهر كاملاً:", dlvBackToDay:"رجوع لليوم", dlvMonthTitle:"الدليفري هذا الشهر", dlvAvgOrder:"معدّل الطلبية",
   dlvTopDriverDay:"أفضل درايفر اليوم", dlvAmWon:"شفت الصبح أخذ طلبيات أكثر اليوم.", dlvPmWon:"شفت الليل أخذ طلبيات أكثر اليوم.",
-  dlvCompare:"الفرعين اليوم", dlvLeads:"الأعلى اليوم", dlvDriversDay:"الدرايفرز اليوم", dlvByHour:"الطلبيات حسب الساعة", dlvTopAreas:"أكثر المناطق اليوم",
+  dlvTimes:"وقت التوصيل اليوم", dlvTimesAvg:"المتوسط", dlvTimesSlow:"الأبطأ", dlvTimesMin:"د", dlvTimesNote:"من لحظة طلوعو من المحل لحد ما بيضغط تسليم. الطلبيات فوق 3 ساعات مش محسوبة (غالباً نسي يضغط).", dlvTimesLoading:"عم نجيب الأوقات…", dlvTimesNone:"ما في طلبيات مسلّمة من تطبيق الدرايفر بهاليوم.", dlvTimesN:"%d طلبية انحسبت", dlvCompare:"الفرعين اليوم", dlvLeads:"الأعلى اليوم", dlvDriversDay:"الدرايفرز اليوم", dlvByHour:"الطلبيات حسب الساعة", dlvTopAreas:"أكثر المناطق اليوم",
   dlvDayEmptyToday:"لم يُسلَّم أي شفت اليوم بعد. الأرقام تظهر فور تسليم أي فرع لشفته.", dlvDayEmpty:"لا توجد شفتات مسلّمة في هذا اليوم.",
   locationDetailsTitle:"الموقع",
   scanIntroSub:"امسح باركود لتسجيل دفعة جديدة للتتبع.",
@@ -7736,6 +7736,49 @@ function dlvAgg(docs){
     .sort(function(a,b){ return b.t - a.t || b.c - a.c; });
   return r;
 }
+/* Delivery time (Dec 2026): the driver app stamps outAt (left the shop) and deliveredAt on each order in delivery_requests.
+   Manager only (the rules let only managers read them). One read per day, kept for 2 minutes; a single-field range so no index is needed. */
+S.dlv.times = {day:"", at:0, rows:null, loading:false};
+function dlvTimesLoad(day){
+  var T = S.dlv.times;
+  if(!S.db || !isManagerUser() || isViewerUser()) return;
+  if(T.loading || (T.day === day && Date.now() - T.at < 120000)) return;
+  var p = day.split("-"), a = new Date(+p[0], +p[1]-1, +p[2], 7, 0, 0), b = new Date(a.getTime() + 864e5);
+  if(T.day !== day) T.rows = null;
+  T.loading = true; T.day = day;
+  S.db.collection("delivery_requests").where("deliveredAt", ">=", a.toISOString()).where("deliveredAt", "<", b.toISOString()).get().then(function(snap){
+    if(T.day !== day){ T.loading = false; dlvTimesLoad(S.dlv.day); return; }
+    T.rows = snap.docs.map(function(d){ return d.data() || {}; }).filter(function(r){ return r.status === "delivered"; });
+    T.at = Date.now(); T.loading = false;
+    if(S.appMode === "delivery" && S.dlv.view === "day" && S.dlv.day === day) renderDelivery();
+  }).catch(function(){ T.rows = []; T.at = Date.now(); T.loading = false; });
+}
+function dlvTimesHtml(A){
+  if(!isManagerUser() || isViewerUser()) return "";
+  var T = S.dlv.times, day = S.dlv.day;
+  if(T.day !== day || !T.rows){ dlvTimesLoad(day); return '<div class="card"><div class="section-title">'+t("dlvTimes")+'</div><div class="empty">'+t("dlvTimesLoading")+'</div></div>'; }
+  dlvTimesLoad(day);
+  var allowed = S.dlv.branch === "all" ? null : A.drivers, per = {}, list = [];
+  T.rows.forEach(function(r){
+    if(!r.outAt || !r.deliveredAt) return;
+    var m = (new Date(r.deliveredAt) - new Date(r.outAt)) / 60000;
+    if(!(m >= 0) || m > 180) return;
+    var n = String(r.driverName || "—").trim() || "—";
+    if(allowed && !allowed[n]) return;
+    var q = per[n] || (per[n] = {n:n, c:0, sum:0}); q.c++; q.sum += m;
+    list.push({m:m, n:n, code:r.code || r.id || ""});
+  });
+  var head = '<div class="card"><div class="section-title">'+t("dlvTimes")+'</div>';
+  if(!list.length) return head + '<div class="empty">'+t("dlvTimesNone")+'</div></div>';
+  var avg = list.reduce(function(x, y){ return x + y.m; }, 0) / list.length, slow = list.reduce(function(x, y){ return y.m > x.m ? y : x; }, list[0]);
+  var rows = Object.keys(per).map(function(k){ return {n:k, c:per[k].c, a:per[k].sum / per[k].c}; }).sort(function(x, y){ return x.a - y.a; });
+  var mx = Math.max.apply(null, rows.map(function(x){ return x.a; }).concat([1]));
+  return head + '<div class="stat-row"><div class="stat"><b>'+Math.round(avg)+' '+t("dlvTimesMin")+'</b><span>'+t("dlvTimesAvg")+'</span></div>' +
+    '<div class="stat"><b>'+Math.round(slow.m)+' '+t("dlvTimesMin")+'</b><span>'+t("dlvTimesSlow")+' · '+esc(slow.n)+'</span></div>' +
+    '<div class="stat"><b>'+list.length+'</b><span>'+t("dlvOrders")+'</span></div></div>' +
+    rows.map(function(x){ return '<div class="dlv-row"><span class="nm">'+esc(x.n)+'</span><span class="dlv-track"><i style="width:'+(x.a/mx*100)+'%"></i></span><span class="val"><b>'+Math.round(x.a)+' '+t("dlvTimesMin")+'</b><small>'+t("dlvTimesN").replace("%d", x.c)+'</small></span></div>'; }).join("") +
+    '<p class="hint" style="margin:8px 4px 0;">'+t("dlvTimesNote")+'</p></div>';
+}
 function renderDeliveryDay(){
   var main = document.getElementById("main"), D = S.dlv, cur = "LBP";
   var today = dlvTodayStr(), isToday = D.day === today;
@@ -7814,6 +7857,7 @@ function renderDeliveryDay(){
       ar.map(function(x){ return '<div class="dlv-row"><span class="nm">'+esc(x.n)+'</span><span class="dlv-track"><i style="width:'+(x.c/amax*100)+'%"></i></span><span class="val"><b>'+x.c+' '+t("dlvOrdersWord")+'</b><small class="m-ltr">'+esc(dlvMoney(x.t,cur))+'</small></span></div>'; }).join("") + '</div>';
   }
 
+  html += dlvTimesHtml(A);
   html += dlvShiftListHtml(docs, cur) + monthBtn;
   main.innerHTML = html;
   dlvWire();
