@@ -33,14 +33,14 @@ window.run = async function(){
 };
 </script>`;
 (async () => {
-  fs.writeFileSync("/tmp/qr.html", html);
+  const tmp = fs.mkdtempSync(require("path").join(require("os").tmpdir(), "qr-")); fs.writeFileSync(tmp + "/qr.html", html);
   const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox", "--allow-file-access-from-files"] });
   const p = await b.newPage();
   p.on("console", (m) => console.log("page:", m.text()));
   p.on("pageerror", (e) => console.log("pageerror:", e.message));
-  await p.goto("file:///tmp/qr.html", { waitUntil: "networkidle0" });
+  await p.goto("file://" + tmp + "/qr.html", { waitUntil: "networkidle0" });
   const out = await p.evaluate(() => window.run());
-  fs.writeFileSync("/tmp/card.png", Buffer.from(out.cardPng.split(",")[1], "base64"));
+  fs.writeFileSync(tmp + "/card.png", Buffer.from(out.cardPng.split(",")[1], "base64"));
   console.log("::notice::expected=" + out.url + " | card reads=" + out.card);
   await b.close();
 })().catch((e) => { console.log("::error::" + e.message); process.exit(1); });
