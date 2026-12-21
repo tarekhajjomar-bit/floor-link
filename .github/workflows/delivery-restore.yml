@@ -9,7 +9,7 @@ on:
         description: "Base64 of an RSA public key (PEM); the file is encrypted with it"
         required: true
 permissions:
-  contents: read
+  contents: write
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -37,10 +37,11 @@ jobs:
           openssl enc -aes-256-cbc -pbkdf2 -salt -in restore.json -out restore.enc -pass file:k.bin
           openssl pkeyutl -encrypt -pubin -inkey pub.pem -in k.bin -out k.enc
           rm -f restore.json k.bin
-      - uses: actions/upload-artifact@v4
-        with:
-          name: restore
-          path: |
-            scripts/restore.enc
-            scripts/k.enc
-          retention-days: 1
+      - name: Put the encrypted file on a short-lived branch
+        working-directory: scripts
+        run: |
+          mkdir -p /tmp/out && cp restore.enc k.enc /tmp/out/
+          cd /tmp/out && git init -q && git checkout -q -b restore-out
+          git config user.name "restore" && git config user.email "restore@users.noreply.github.com"
+          git add . && git commit -qm "encrypted restore file"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" restore-out
