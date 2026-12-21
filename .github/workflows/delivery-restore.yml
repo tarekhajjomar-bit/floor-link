@@ -1,0 +1,46 @@
+name: Delivery — restore lost book rows (encrypted)
+on:
+  workflow_dispatch:
+    inputs:
+      want:
+        description: 'JSON list of rows to rebuild: [{"time":"11:18","driver":"said","date":"2026-12-21","shift":"صبح"}]'
+        required: true
+      pubkey:
+        description: "Base64 of an RSA public key (PEM); the file is encrypted with it"
+        required: true
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies
+        working-directory: scripts
+        run: npm install
+      - name: Rebuild rows
+        working-directory: scripts
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          WANT: ${{ github.event.inputs.want }}
+        run: node delivery-restore.js
+      - name: Encrypt
+        working-directory: scripts
+        env:
+          PUBKEY: ${{ github.event.inputs.pubkey }}
+        run: |
+          echo "$PUBKEY" | base64 -d > pub.pem
+          openssl rand -out k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in restore.json -out restore.enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -in k.bin -out k.enc
+          rm -f restore.json k.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: restore
+          path: |
+            scripts/restore.enc
+            scripts/k.enc
+          retention-days: 1
