@@ -1780,7 +1780,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v129</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v130</span>
         <script>/* Shown as v1.2.0 style: 120 -> 1.2.0, 121 -> 1.2.1, 200 -> 2.0.0. The "build vNNN" text stays the source. */
         (function(){ var e=document.getElementById("appBuild"); var m=e && e.textContent.match(/build v(\d+)/); if(!m) return; var n=+m[1];
           e.textContent="v"+Math.floor(n/100)+"."+(Math.floor(n/10)%10)+"."+(n%10); e.title="build "+n; })();</script>
@@ -1981,7 +1981,7 @@ en:{
   markReviewed:"Approve", reviewed:"Approved by manager",
   chatTitle:"Messages", chatFromMgr:"New message from management", chatMgr:"Management", chatPh:"Write a message…", chatSend:"Send", chatEmpty:"No messages yet — start the conversation.", chatNone:"No conversations yet. Pick someone to message.", chatPick:"Message an employee", chatBack:"Back", chatYou:"You", chatRead:"Read", chatSentLbl:"Sent", ideaTitle:"Got an idea?", ideaSub:"Something that would make the work easier or the shop better — tell the manager. Good ideas get adopted and thanked.", ideaBtn:"Send an idea", ideaPh:"Write your idea in a few lines…", ideaSend:"Send to the manager", ideaSent:"Thank you! Your idea was sent.", ideaCat_shelves:"Shelves", ideaCat_customers:"Customers", ideaCat_team:"Team & work", ideaCat_other:"Other", ideaStNew:"Sent", ideaStSeen:"Seen", ideaStAdopted:"Adopted — thank you!", ideaStRewarded:"Best idea of the quarter!", ideaRewardTitle:"Best idea of the quarter wins a reward!", ideaRewardText:"Every adopted idea gets a thank-you. The best idea that was put into action and worked each quarter wins 1 day off or 1 extra paid day.", ideaStWorked:"It worked!", ideaWorkedBtn:"It worked", ideaBest:"Best idea of the quarter", ideaBoardTitle:"Hall of fame — ideas that worked", ideaExTitle:"Not sure what to write? Tap an example to start from it:", ideaMgrReply:"Manager", ideaBoxTitle:"Ideas box", ideaNewWord:"new", ideaNone:"No ideas yet.", ideaAdopt:"Adopt", ideaMarkSeen:"Mark seen", ideaReplyPh:"Short reply or thanks (the employee will see it)…", ideaDelConfirm:"Delete this idea?",
   omar:"Al-Hajj Omar Kashkaval", omarSub:"Daily check — required before you can submit", omarQ:"Is Al-Hajj Omar Kashkaval available on the shelf right now?", omarYes:"Available", omarNo:"Not available", omarPhoto:"Take a photo of the Al-Hajj Omar kashkaval on the shelf", omarPhotoEmpty:"Take a photo of the empty spot on the shelf", omarLive:"The photo must be taken live with the camera, not from the gallery.", omarNotePh:"How much is left / since when / what did you tell customers?", omarNeedStatus:"Answer the Al-Hajj Omar kashkaval question first.", omarNeedPhoto:"Take a live photo for the Al-Hajj Omar kashkaval check.", omarNeedNote:"Write a short note: why is the Al-Hajj Omar kashkaval not available?", chefLines:["The dairy & cheese fridge is the first thing a customer's eye lands on — and you decide how it looks.", "Your section is not just a fridge, it is the face of the shop.", "Customers judge a shop by how clean its fridge is, and yours is always in order.", "Management made you responsible for this section because they trust you.", "Every photo you take is proof of your work.", "A real chef cares about the small details, and you are one of them.", "A tidy fridge means customers who come back.", "You are management's eyes in this section.", "A new day, a fresh fridge, and you are the right person for it.", "Well-organised, fresh stock — that is your signature.", "Your tidy work lets the whole branch run with peace of mind.", "Dairy and cheese need a skilled hand, and you have it.", "Many customers decide what to buy from the first glance at the fridge — and that first glance is yours.", "Behind every cheese sold is the effort of many people, and you are the last and most important link.", "The right date in the right place is respect for the customer, and you give it.", "Not just anyone is handed this phone. You were chosen because you are different.", "Quality shows in the details: tidy, clean, fresh. You know that.", "The customer doesn't know your name, but they know your work from the fridge.", "Every morning you open the fridge, you open the reputation of the whole branch.", "Good work doesn't need an audience, but you photograph it and it shows.", "You are not an ordinary employee, you are responsible for a whole section.", "Being honest at receiving protects the shop from big losses, and you are the honest one.", "Logging a problem early saves the shop a lot.", "A section that runs right shows there is a real chef behind it.", "Knowing what is in the fridge and what is missing is professional work.", "Your work isn't always watched, but its result is seen on the shelf every day.", "Cheese takes patience and care, and you have both.", "Day after day, you are building a name for this section.", "The whole branch relies on you in this section, and you deserve that trust.", "We are proud of you, Chef. Keep going."], chefRole:"In charge of the Dairy & Cheese section", chefGm:"Good morning", chefGa:"Good afternoon", chefGe:"Good evening", chefStreak:"%d days in a row", chefMonth:"%d reports this month", chefThanks:"Well done, Chef {name} 👏", chefWelcome:"Welcome, Chef {name}", chefWelcomeSub:"Start with the morning receiving, then photograph the fridge when you finish.", recvTitle:"Morning receiving", recvSub:"Did today's delivery arrive correctly? Log any problem.", recvOkLbl:"All received correctly", recvIssueLbl:"There is a problem", recvNotePh:"What is the problem? (missing, damaged, wrong item, warm…)", recvNeedStatus:"Answer the morning receiving first.", recvNeedNote:"Write what the receiving problem is.", fridgeTitle:"Fridge photo", fridgeSub:"Photograph the fridge when you finish — required.", fridgeNeedPhoto:"Photograph the fridge before you submit.", omarM:"Al-Hajj Omar products", omarMQ:"Are the Al-Hajj Omar products in your department on the shelf right now?", omarMNote:"What is missing? Write which products are not available", omarMPhoto:"Photograph the Al-Hajj Omar products on the shelf", omarMPhotoEmpty:"Photograph the empty spot on the shelf", omarMNeedAll:"Answer for every Al-Hajj Omar product first.", omarMNeedNote:"Write which Al-Hajj Omar products are missing.",
-  mgrNotePh:"Write what to fix or keep doing — they'll see it on their next handover…", mgrNoteLbl:"Note for the team", mnTitle:"Note from the manager", mnSub:"On your handover", mnGotIt:"Got it — I'll sort it", mnSeenBtn:"I saw it", mnDoneBtn:"Followed up ✓", mnSeenBy:"Seen by %n · %t", mnFollow:"Follow it up on your next shift, then tap the button.", mnNotSeen:"Not seen yet", mnFollowed:"Followed up", todayNotes:"Notes not seen yet",
+  mgrNotePh:"Write what to fix or keep doing — they'll see it on their next handover…", mgrNoteLbl:"Note for the team", mnForceLbl:"Must-read: they cannot start the next opening / handover / closing until they confirm they saw it", mnForceTitle:"Read this first", mnForceSub:"The manager left a note — confirm you saw it to continue.", mnForceBtn:"I saw it — continue", mnForceTag:"Must-read", mnTitle:"Note from the manager", mnSub:"On your handover", mnGotIt:"Got it — I'll sort it", mnSeenBtn:"I saw it", mnDoneBtn:"Followed up ✓", mnSeenBy:"Seen by %n · %t", mnFollow:"Follow it up on your next shift, then tap the button.", mnNotSeen:"Not seen yet", mnFollowed:"Followed up", todayNotes:"Notes not seen yet",
   saveNote:"Save note",
   photos:"Photos",
   noPhotos:"No photos attached.",
@@ -2385,7 +2385,7 @@ ar:{
   markReviewed:"موافقة", reviewed:"تمت الموافقة من المدير",
   chatTitle:"الرسائل", chatFromMgr:"رسالة جديدة من الإدارة", chatMgr:"الإدارة", chatPh:"اكتب رسالة…", chatSend:"إرسال", chatEmpty:"ما في رسائل لسا — ابدأ المحادثة.", chatNone:"ما في محادثات لسا. اختار موظف لتبعتله.", chatPick:"ابعت رسالة لموظف", chatBack:"رجوع", chatYou:"إنت", chatRead:"قرأها", chatSentLbl:"انبعتت", ideaTitle:"عندك فكرة؟", ideaSub:"أي شي بيسهّل الشغل أو بيحسّن المحل — خبّر المدير. الأفكار الحلوة بتنعتمد وبتنشكر.", ideaBtn:"ابعت فكرة", ideaPh:"اكتب فكرتك بكم سطر…", ideaSend:"ابعتها للمدير", ideaSent:"يسلمو! وصلت فكرتك.", ideaCat_shelves:"الرفوف", ideaCat_customers:"الزباين", ideaCat_team:"الفريق والشغل", ideaCat_other:"غير هيك", ideaStNew:"انبعتت", ideaStSeen:"انشافت", ideaStAdopted:"انعتمدت — يعطيك العافية!", ideaStRewarded:"أفضل فكرة الربع!", ideaRewardTitle:"أفضل فكرة بالربع بتربح مكافأة!", ideaRewardText:"كل فكرة معتمدة بتنشكر. وأفضل فكرة انطبقت ونجحت بكل ربع بتربح يوم إجازة أو يوم إضافي مدفوع.", ideaStWorked:"نجحت!", ideaWorkedBtn:"نجحت", ideaBest:"أفضل فكرة الربع", ideaBoardTitle:"لوحة الشرف — أفكار نجحت", ideaExTitle:"مش عارف شو تكتب؟ دوس على مثال وعدّل عليه:", ideaMgrReply:"المدير", ideaBoxTitle:"صندوق الأفكار", ideaNewWord:"جديدة", ideaNone:"ما في أفكار لسا.", ideaAdopt:"اعتمدها", ideaMarkSeen:"شفتها", ideaReplyPh:"رد قصير أو شكر (بيوصل للموظف)…", ideaDelConfirm:"بدك تمسح هالفكرة؟",
   omar:"قشقوان الحاج عمر", omarSub:"فحص يومي — إلزامي قبل ما تقدر ترسل", omarQ:"هل قشقوان الحاج عمر موجود على الرف هلق؟", omarYes:"موجود", omarNo:"مش موجود", omarPhoto:"صوّر قشقوان الحاج عمر على الرف", omarPhotoEmpty:"صوّر مكانه الفاضي على الرف", omarLive:"لازم الصورة تنصوّر مباشرة بالكاميرا، مش من الجاليري.", omarNotePh:"قديش ضايل / من إمتى / شو قلت للزباين؟", omarNeedStatus:"جاوب على سؤال قشقوان الحاج عمر أول.", omarNeedPhoto:"صوّر صورة مباشرة لفحص قشقوان الحاج عمر.", omarNeedNote:"اكتب ملاحظة قصيرة: ليش قشقوان الحاج عمر مش موجود؟", chefLines:["براد الألبان والأجبان هو أول شي بتقع عليه عين الزبون، وإنت اللي بتخلّيه يبيّن.", "قسمك مش براد بس، هو واجهة المحل.", "الزبون بيحكم على المحل من نضافة براده، وبرادك دايماً مرتّب.", "الإدارة اختارتك مسؤول هالقسم لأنها بتثق فيك.", "كل صورة بتصوّرها هي شهادة على شغلك.", "الشيف الحقيقي بيهتم بالتفاصيل الصغيرة، وإنت منهن.", "براد مرتّب يعني زبون بيرجع.", "إنت عيون الإدارة بهالقسم.", "يوم جديد وبراد جديد، وإنت أهل له.", "بضاعة منظّمة وطازة، هيدا توقيعك.", "شغلك المرتّب هو اللي بيخلّي الفرع يشتغل مرتاح.", "الأجبان والألبان بدها إيد شاطرة، وإنت الشاطر.", "كتير زباين بيقرروا شو بيشتروا من أول نظرة على البراد، ونظرتهم الأولى عندك.", "ورا كل جبنة بتنباع في تعب ناس كتير، وإنت آخر حلقة بالسلسلة وأهمها.", "التاريخ الصح بالمكان الصح هو احترام للزبون، وإنت بتحترمه.", "مش أي حدا بيسلّموه التلفون هيدا. اختاروك لأنك مختلف.", "الجودة بتبيّن بالتفاصيل: مرتّب، نضيف، طازة. وإنت بتعرف هالشي.", "الزبون ما بيعرف اسمك، بس بيعرف شغلك من براده.", "كل صباح بتفتح البراد، بتفتح معه سمعة الفرع كله.", "الشغل المتقن ما بيحتاج مين يشوفه، بس إنت بتصوّره وبيبيّن.", "إنت مش موظف عادي، إنت مسؤول عن قسم كامل.", "الأمانة بالاستلام بتحمي المحل من خسارة كبيرة، وإنت الأمين.", "لما تسجّل مشكلة بكير، بتوفّر على المحل كتير.", "القسم اللي بيمشي مزبوط بيبيّن إنو وراه شيف حقيقي.", "بتعرف شو بالبراد وشو ناقص، وهاد هو الشغل الاحترافي.", "شغلك مش مشاهَد دايماً، بس نتيجته مشاهَدة كل يوم عالرف.", "الأجبان بتحتاج صبر وعناية، وإنت عندك الصبر والعناية.", "يوم بعد يوم، بتبني اسم لهالقسم.", "الفرع كله بيعتمد عليك بهالقسم، وإنت أهل للاعتماد.", "فخورين فيك شيف، كمّل."], chefRole:"مسؤول قسم الألبان والأجبان", chefGm:"صباح الخير", chefGa:"نهارك سعيد", chefGe:"مساء الخير", chefStreak:"%d أيام متتالية", chefMonth:"%d تقارير هالشهر", chefThanks:"تسلم إيدك شيف {name} 👏", chefWelcome:"أهلاً شيف {name}", chefWelcomeSub:"ابدأ بالاستلام الصبحي، ولما تخلّص صوّر البراد.", recvTitle:"استلام الصبح", recvSub:"البضاعة اللي إجت اليوم مستلمة مزبوط؟ سجّل أي مشكلة.", recvOkLbl:"كل شي مستلم مزبوط", recvIssueLbl:"في مشكلة", recvNotePh:"شو المشكلة؟ (ناقص، تالف، صنف غلط، مش بارد…)", recvNeedStatus:"جاوب عن استلام الصبح أول.", recvNeedNote:"اكتب شو مشكلة الاستلام.", fridgeTitle:"صورة البراد", fridgeSub:"صوّر البراد لما تخلّص — إلزامي.", fridgeNeedPhoto:"صوّر البراد قبل ما ترسل.", omarM:"بضاعة الحاج عمر", omarMQ:"هل بضاعة الحاج عمر اللي بقسمك موجودة على الرف هلق؟", omarMNote:"شو الناقص؟ اكتب أي منتج مش موجود", omarMPhoto:"صوّر بضاعة الحاج عمر على الرف", omarMPhotoEmpty:"صوّر مكان الناقص على الرف", omarMNeedAll:"جاوب عن كل منتج من بضاعة الحاج عمر أول.", omarMNeedNote:"اكتب أي منتجات من الحاج عمر مش موجودة.",
-  mgrNotePh:"اكتب شو لازم يصلحوا أو يكملوا عليه — بتظهرلهم بالهاندأوفر الجاية…", mgrNoteLbl:"ملاحظة للفريق", mnTitle:"ملاحظة من المدير", mnSub:"على هاندأوفرك", mnGotIt:"تمام، رح صلّحها", mnSeenBtn:"شفتها", mnDoneBtn:"تابعتها ✓", mnSeenBy:"شافها %n · %t", mnFollow:"تابعها بالشيفت الجاي وبعدين كبس الزر.", mnNotSeen:"لسا ما شافها", mnFollowed:"تابعها", todayNotes:"ملاحظات لسا ما انشافت",
+  mgrNotePh:"اكتب شو لازم يصلحوا أو يكملوا عليه — بتظهرلهم بالهاندأوفر الجاية…", mgrNoteLbl:"ملاحظة للفريق", mnForceLbl:"إلزامية: ما بيقدروا يبلّشوا الاوبننج / الهاندأوفر / الكلوزنج الجاي قبل ما يأكدوا إنهم شافوها", mnForceTitle:"اقرأ هيدا أول شي", mnForceSub:"المدير تارك ملاحظة — أكّد إنك شفتها لتكمّل.", mnForceBtn:"شفتها — كمّل", mnForceTag:"إلزامية", mnTitle:"ملاحظة من المدير", mnSub:"على هاندأوفرك", mnGotIt:"تمام، رح صلّحها", mnSeenBtn:"شفتها", mnDoneBtn:"تابعتها ✓", mnSeenBy:"شافها %n · %t", mnFollow:"تابعها بالشيفت الجاي وبعدين كبس الزر.", mnNotSeen:"لسا ما شافها", mnFollowed:"تابعها", todayNotes:"ملاحظات لسا ما انشافت",
   saveNote:"حفظ الملاحظة",
   photos:"الصور",
   noPhotos:"لا توجد صور مرفقة.",
@@ -4010,6 +4010,8 @@ function hsBarsHtml(slides){
 function renderForm(){
   document.body.classList.remove("hs-lock");
   ensureSubs();
+  var forcedNotes = mgrForcedPending();
+  if(forcedNotes.length){ document.getElementById("main").innerHTML = mgrForceGateHtml(forcedNotes); return; }
   var f = S.form;
   if(!f.omar) f.omar = {status:"", notes:"", photos:[]};   // drafts saved before the Al-Hajj Omar check existed
 
@@ -5272,6 +5274,32 @@ function mnBtnHtml(l){
   return '<p class="mn-sub" style="margin:0 0 8px;">✓ '+esc(t("mnSeenBy").replace("%n", l.mnSeenName || "").replace("%t", mnTime(l.mnSeenAt)))+' · '+esc(t("mnFollow"))+'</p>' +
     '<button type="button" class="btn btn-primary mn-ok" data-mn-done="'+esc(l.id)+'">'+esc(t("mnDoneBtn"))+'</button>';
 }
+function mgrForcedPending(){
+  var u = S.currentUser; if(!u || isManagerUser()) return [];
+  var since = Date.now() - 30*86400000;
+  return (S.logs || []).filter(function(l){
+    if(!l || !l.managerNoteForce || !l.managerNoteAt || !String(l.managerNote || "").trim()) return false;
+    if(l.outgoingUserId !== u.id && l.incomingUserId !== u.id) return false;
+    if(new Date(l.createdAt || 0).getTime() < since) return false;
+    return !l.mnSeenAt;
+  }).sort(function(a, b){ return String(b.createdAt || "").localeCompare(String(a.createdAt || "")); });
+}
+function mgrForceGateHtml(list){
+  return '<div class="card"><div class="section-title"><span>📝 '+esc(t("mnForceTitle"))+'</span></div><p class="section-sub">'+esc(t("mnForceSub"))+'</p></div>' +
+    list.map(function(l){
+      return '<div class="mn-card"><div class="mn-h"><span class="mn-ico">📝</span><b>'+esc(t("mnTitle"))+'</b></div>' +
+        '<div class="mn-sub">'+esc(t("mnSub"))+' · '+esc(fmtDate(l.createdAt))+(l.company ? ' · '+esc(companyName(l.company)) : '')+'</div>' +
+        '<p class="mn-text">'+esc(l.managerNote)+'</p>' +
+        '<button type="button" class="btn btn-primary mn-ok" data-mn-force="'+esc(l.id)+'">'+esc(t("mnForceBtn"))+'</button></div>';
+    }).join("");
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("[data-mn-force]"); if(!b || b.disabled) return;
+  var id = b.getAttribute("data-mn-force"), l = (S.logs || []).filter(function(x){ return x.id === id; })[0], u = S.currentUser; if(!l || !u) return;
+  var now = new Date().toISOString(), upd = {mnSeenAt: now, mnSeenBy: u.id, mnSeenName: u.fullName || ""};
+  b.disabled = true;
+  S.db.doc("handovers/"+id).update(upd).then(function(){ Object.assign(l, upd); renderForm(); }).catch(function(){ b.disabled = false; toast(t("connError")); });
+});
 function mgrNotesHtml(){
   return mgrNotesForMe().map(function(l){
     return '<div class="mn-card" data-mn-card="'+esc(l.id)+'"><div class="mn-h"><span class="mn-ico">📝</span><b>'+esc(t("mnTitle"))+'</b></div>' +
@@ -5795,6 +5823,7 @@ function logCard(l){
       body += '<div class="mgr-box">';
       body += '<label class="mgr-lbl">'+t("mgrNoteLbl")+'</label>';
       body += '<div class="field"><textarea placeholder="'+t("mgrNotePh")+'" data-mgrnote="'+l.id+'">'+esc(l.managerNote||"")+'</textarea></div>';
+      body += '<label class="hint" style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;"><input type="checkbox" data-mgrforce="'+l.id+'"'+(l.managerNoteForce ? ' checked' : '')+' style="width:auto;margin-top:3px;"><span>'+esc(t("mnForceLbl"))+'</span></label>';
       if(l.managerNote && l.managerNoteAt){
         body += '<p class="mn-status '+(l.mnDoneAt ? "done" : (l.mnSeenAt ? "seen" : "wait"))+'">' +
           (l.mnDoneAt ? '✓ '+esc(t("mnFollowed"))+' · '+esc(l.mnDoneName||"")+' · '+esc(mnTime(l.mnDoneAt))
@@ -5945,6 +5974,7 @@ function wireDashboard(){
       var upd = {managerReviewed:true, updatedAt:new Date().toISOString()};
       if(ta && ta.value.trim()) upd.managerNote = ta.value;
       if(ta) Object.assign(upd, mnStamp(id, ta.value));
+      var fcb = document.querySelector('[data-mgrforce="'+id+'"]'); if(fcb) upd.managerNoteForce = !!fcb.checked;
       S.db.doc("handovers/"+id).update(upd).catch(function(){ toast(t("connError")); });
     };
   });
@@ -5952,7 +5982,8 @@ function wireDashboard(){
     btn.onclick = function(){
       var id = this.getAttribute("data-savenote");
       var ta = document.querySelector('[data-mgrnote="'+id+'"]');
-      S.db.doc("handovers/"+id).update(Object.assign({managerNote: ta.value, updatedAt:new Date().toISOString()}, mnStamp(id, ta.value))).then(function(){
+      var fcb2 = document.querySelector('[data-mgrforce="'+id+'"]');
+      S.db.doc("handovers/"+id).update(Object.assign({managerNote: ta.value, managerNoteForce: !!(fcb2 && fcb2.checked), updatedAt:new Date().toISOString()}, mnStamp(id, ta.value))).then(function(){
         toast(t("savedToast"));
       }).catch(function(){ toast(t("connError")); });
     };
