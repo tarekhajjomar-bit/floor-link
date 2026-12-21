@@ -7,6 +7,7 @@ const db = admin.firestore();
   const last = {};
   q.docs.forEach((d) => { const x = d.data(), b = x.branch || "?", t = (d.updateTime && d.updateTime.toDate().toISOString()) || "";
     if (t > "2026-12-18") console.log("  SHIFTDOC", d.id, "| branch:", b, "| status:", x.status, "| orders:", (x.orders || []).length, "| write:", t, "| charges:", (x.orders || []).map((o) => o.charge + "/" + o.driverPay).join(","));
+    if (t > new Date(Date.now() - 12 * 36e5).toISOString()) (x.orders || []).forEach((o, i) => console.log("    ORD", d.id.slice(-13), i + 1, "| time:", o.time, "| driver:", o.driver, "| area:", o.area, "| charge:", o.charge, "| id:", o.id, "| req:", o.reqId || "-", "| app:", o.app || "-", "| st:", o.st || "-"));
     if (!last[b] || t > last[b].t) last[b] = { t, id: d.id, orders: Array.isArray(x.orders) ? x.orders.length : (x.count || "") , status: x.status || "" }; });
   console.log("LAST WRITE PER BRANCH:"); Object.keys(last).forEach((b) => console.log(" ", b, JSON.stringify(last[b])));
   // Call-center orders in the latest shift docs: charge vs driver share (no names)
