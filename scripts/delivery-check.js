@@ -32,6 +32,17 @@ const db = admin.firestore();
     const own = cs.filter((c) => c.phone && r.phone && String(c.phone).slice(-8) === String(r.phone).slice(-8)).map((c) => Math.round(km(c, r) * 1000));
     console.log("  LOC", r.id, r.createdAt, "| saved:", r.saved, "| nearest saved m:", near[0] ? Math.round(near[0].d * 1000) : "-", "| same-number customer m:", own.join(",") || "none", "| src:", (r.locSrc || "").replace(/[?&](entry|g_ep|skid|hl|utm_[a-z]+)=[^&]*/g, "").slice(0, 160));
   });
+  // Delivery times today (how Floor Link's "delivery time" card counts them: deliveredAt - outAt)
+  { const SHOP = { lat: 34.45083, lng: 35.81094 }, since = new Date(Date.now() - 20 * 36e5).toISOString();
+    const t = await db.collection("delivery_requests").where("deliveredAt", ">=", since).get();
+    const rows = t.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => r.status === "delivered" && r.outAt && r.deliveredAt);
+    rows.sort((a, b) => String(a.outAt).localeCompare(String(b.outAt)));
+    for (const r of rows) {
+      const m = (x, y) => Math.round((new Date(y) - new Date(x)) / 6e4);
+      const overlap = rows.filter((o) => o.id !== r.id && o.driverName === r.driverName && o.outAt < r.deliveredAt && o.deliveredAt > r.outAt).map((o) => o.id);
+      console.log("TIME", r.id, "| driver:", r.driverName, "| src:", r.source, "| out->delivered:", m(r.outAt, r.deliveredAt), "min | photo->delivered:", r.photoAt ? m(r.photoAt, r.deliveredAt) : "-",
+        "| out->photo:", r.photoAt ? m(r.outAt, r.photoAt) : "-", "| km:", typeof r.lat === "number" ? km(SHOP, r).toFixed(1) : "-", "| zone:", r.zone, "| same trip:", overlap.join(",") || "-");
+    } }
   // Saved customers close to each other (same building): distance only, no names or numbers
   { const L = cs.filter((c) => typeof c.lat === "number"); const pairs = [];
     for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const m = Math.round(km(L[i], L[j]) * 1000); if (m < 150) pairs.push({ m, i, j, samePhone: !!(L[i].phone && L[j].phone && String(L[i].phone).slice(-8) === String(L[j].phone).slice(-8)) }); }
