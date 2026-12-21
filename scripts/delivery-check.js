@@ -51,5 +51,5 @@ const db = admin.firestore();
   const ud = await db.collection("users").get();
   ud.docs.filter((d) => ["delivery", "driver"].includes(d.data().role)).forEach((d) => console.log("ROLE", d.id, d.data().role, d.data().company || "", d.data().disabled ? "disabled" : "", "| name:", d.data().role === "driver" ? (d.data().fullName || "") : "", "| approved:", d.data().approved));
   const dl = await db.collection("driver_locations").get();
-  dl.docs.forEach((d) => console.log("DRIVERLOC", d.id, "| name:", d.data().name, "| company:", d.data().company, "| onShift:", d.data().onShift, "| at:", d.data().at, "| bg:", d.data().bg || false));
+  dl.docs.forEach((d) => console.log("DRIVERLOC", d.id, "| name:", d.data().name, "| company:", d.data().company, "| onShift:", d.data().onShift, "| at:", d.data().at, "| bg:", d.data().bg || false, "| appVer:", d.data().appVer || "-", "| pageVer:", d.data().pageVer || "-", "| appVerAt:", d.data().appVerAt || "-", "| locOff:", d.data().locOff, "| locOffAt:", d.data().locOffAt || "-", "| acc:", d.data().acc || "-", "| active:", d.data().active ?? "-"));
 })().catch((e) => { console.error(e); process.exit(1); });
