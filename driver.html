@@ -669,7 +669,7 @@ window.appResume=()=>{if(st.refreshToken)refresh()};
 let appUpdate=false;
 /* Which version each driver has: shown on his "me" page and sent to the shop's drivers map. */
 function appVer(){if(!APP)return 'browser';let v=0;try{v=+DriverApp.version()||0}catch(e){}return v?'1.0.'+v:'app'}
-const PAGE_VER='20.12.6';   // bump on every change to this page, so everyone can tell which one they have
+const PAGE_VER='21.12.1';   // bump on every change to this page, so everyone can tell which one they have
 function verTxt(v){return (v==='browser'?'صفحة الدرايفر (آيفون/متصفّح)':v==='app'?'التطبيق: نسخة قديمة':'التطبيق '+v)+' · نسخة الصفحة '+PAGE_VER}
 let verSent='';
 function reportVer(){const v=appVer()+'|'+PAGE_VER;if(!st.uid||verSent===v)return;
@@ -690,8 +690,10 @@ let watchId=null,lastSent=null,lastPos=null,wake=null,trackState='off';
 function dist(a,b){const R=6371e3,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng);
   const h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 async function sendPos(force){
-  if(!lastPos||!st.onShift)return;
-  if(appTracking()){trackState='on';if(ui.view==='home')renderTrack();return}   // the app sends it
+  if(!lastPos||(!st.onShift&&!ui.orders.length))return;
+  // The app's background service also sends; but if the phone stops giving it fixes (seen 21 Dec: a driver on
+  // shift whose location stayed 13 hours old), nothing reached the shop. So while this screen is open the page
+  // sends too, at most once a minute; a second copy of the same position is harmless.
   const now=Date.now();
   if(!force&&lastSent&&now-lastSent.at<SEND_EVERY_MS&&dist(lastSent,lastPos)<MOVE_M)return;
   lastSent={at:now,lat:lastPos.lat,lng:lastPos.lng};
