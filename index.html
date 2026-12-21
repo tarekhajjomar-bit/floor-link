@@ -2109,7 +2109,7 @@ en:{
   dlvToday:"Today", dlvBackToday:"Back to today", dlvDaySub:"Today's delivery from the handed-over shifts. Only managers can see this page.",
   dlvSeeMonth:"See the whole month:", dlvBackToDay:"Back to today", dlvMonthTitle:"Delivery this month", dlvAvgOrder:"Average order",
   dlvTopDriverDay:"Best driver today", dlvAmWon:"The morning shift did more orders today.", dlvPmWon:"The night shift did more orders today.",
-  dlvTimes:"Delivery time today", dlvTimesAvg:"Average", dlvTimesSlow:"Slowest", dlvTimesMin:"min", dlvTimesNote:"From leaving the shop to pressing delivered. Orders over 3 hours are left out (probably forgotten).", dlvTimesLoading:"Loading times…", dlvTimesNone:"No delivered orders from the driver app for this day.", dlvTimesN:"%d orders measured", dlvCompare:"Branches today", dlvLeads:"Ahead today", dlvDriversDay:"Drivers today", dlvByHour:"Orders by hour", dlvTopAreas:"Top areas today",
+  dlvTimes:"Delivery time today", dlvTimesAvg:"Average", dlvTimesSlow:"Slowest", dlvTimesMin:"min", dlvTimesNote:"Only orders through the driver app with a location: from the invoice photo (left the shop) to pressing delivered, compared with the distance (expected: 5 min at each door + 4 min per km). Orders carried together count as one trip; the bar shows who is slower than expected. Book-only orders and trips over 3 hours are left out.", dlvTimesPerOrder:"min per order", dlvTimesKmAvg:"km per order", dlvTimesKm:"km", dlvTimesExp:"expected", dlvTimesTrips:"%d trips · %d orders · %s km", dlvTimesLoading:"Loading times…", dlvTimesNone:"No delivered orders from the driver app for this day.", dlvTimesN:"%d orders measured", dlvCompare:"Branches today", dlvLeads:"Ahead today", dlvDriversDay:"Drivers today", dlvByHour:"Orders by hour", dlvTopAreas:"Top areas today",
   dlvDayEmptyToday:"No shift has been handed over today yet. The numbers show up as soon as a branch hands over its shift.", dlvDayEmpty:"No shifts were handed over on this day.",
   locationDetailsTitle:"Location",
   scanIntroSub:"Scan a barcode to log a new batch for expiry tracking.",
@@ -2513,7 +2513,7 @@ ar:{
   dlvToday:"اليوم", dlvBackToday:"رجوع لليوم", dlvDaySub:"دليفري اليوم من الشفتات المسلّمة. هذه الصفحة للمدير فقط.",
   dlvSeeMonth:"عرض الشهر كاملاً:", dlvBackToDay:"رجوع لليوم", dlvMonthTitle:"الدليفري هذا الشهر", dlvAvgOrder:"معدّل الطلبية",
   dlvTopDriverDay:"أفضل درايفر اليوم", dlvAmWon:"شفت الصبح أخذ طلبيات أكثر اليوم.", dlvPmWon:"شفت الليل أخذ طلبيات أكثر اليوم.",
-  dlvTimes:"وقت التوصيل اليوم", dlvTimesAvg:"المتوسط", dlvTimesSlow:"الأبطأ", dlvTimesMin:"د", dlvTimesNote:"من لحظة طلوعو من المحل لحد ما بيضغط تسليم. الطلبيات فوق 3 ساعات مش محسوبة (غالباً نسي يضغط).", dlvTimesLoading:"عم نجيب الأوقات…", dlvTimesNone:"ما في طلبيات مسلّمة من تطبيق الدرايفر بهاليوم.", dlvTimesN:"%d طلبية انحسبت", dlvCompare:"الفرعين اليوم", dlvLeads:"الأعلى اليوم", dlvDriversDay:"الدرايفرز اليوم", dlvByHour:"الطلبيات حسب الساعة", dlvTopAreas:"أكثر المناطق اليوم",
+  dlvTimes:"وقت التوصيل اليوم", dlvTimesAvg:"المتوسط", dlvTimesSlow:"الأبطأ", dlvTimesMin:"د", dlvTimesNote:"بس الطلبيات يلي مرقت عتطبيق الدرايفر ومعها لوكيشن: من صورة الفاتورة (طلع من المحل) لحد ما كبس توصّلت، ومقارن بالمسافة (المتوقّع: 5 د عند كل باب + 4 د لكل كم). يلي حاملهن سوا بينحسبوا رحلة وحدة، والخط بيبيّن مين أبطأ من المتوقّع. طلبيات الدفتر بلا تطبيق والرحلات فوق 3 ساعات مش محسوبين.", dlvTimesPerOrder:"د للطلبية", dlvTimesKmAvg:"كم للطلبية", dlvTimesKm:"كم", dlvTimesExp:"المتوقّع", dlvTimesTrips:"%d رحلة · %d طلبية · %s كم", dlvTimesLoading:"عم نجيب الأوقات…", dlvTimesNone:"ما في طلبيات مسلّمة من تطبيق الدرايفر بهاليوم.", dlvTimesN:"%d طلبية انحسبت", dlvCompare:"الفرعين اليوم", dlvLeads:"الأعلى اليوم", dlvDriversDay:"الدرايفرز اليوم", dlvByHour:"الطلبيات حسب الساعة", dlvTopAreas:"أكثر المناطق اليوم",
   dlvDayEmptyToday:"لم يُسلَّم أي شفت اليوم بعد. الأرقام تظهر فور تسليم أي فرع لشفته.", dlvDayEmpty:"لا توجد شفتات مسلّمة في هذا اليوم.",
   locationDetailsTitle:"الموقع",
   scanIntroSub:"امسح باركود لتسجيل دفعة جديدة للتتبع.",
@@ -7758,25 +7758,53 @@ function dlvTimesHtml(A){
   var T = S.dlv.times, day = S.dlv.day;
   if(T.day !== day || !T.rows){ dlvTimesLoad(day); return '<div class="card"><div class="section-title">'+t("dlvTimes")+'</div><div class="empty">'+t("dlvTimesLoading")+'</div></div>'; }
   dlvTimesLoad(day);
-  var allowed = S.dlv.branch === "all" ? null : A.drivers, per = {}, list = [];
-  T.rows.forEach(function(r){
-    if(!r.outAt || !r.deliveredAt) return;
-    var m = (new Date(r.deliveredAt) - new Date(r.outAt)) / 60000;
-    if(!(m >= 0) || m > 180) return;
+  // Fair delivery time (21 Dec 2026, Tarek's call): only orders through the driver app that have a location;
+  // clock from the invoice photo (he left the shop) to "delivered"; orders whose times overlap for the same driver
+  // are one trip (shop → each drop in the order he delivered them); the measure is minutes per km of that trip.
+  var allowed = S.dlv.branch === "all" ? null : A.drivers;
+  var SHOPS = {shoppies:[34.45083,35.81094], omar_abrin:[34.2715,35.7255]};
+  function kmBetween(a, b){ var r = Math.PI/180, dl = (b[0]-a[0])*r, dn = (b[1]-a[1])*r, x = Math.sin(dl/2)*Math.sin(dl/2) + Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)*Math.sin(dn/2); return 2*6371*Math.asin(Math.sqrt(x)); }
+  var ok = T.rows.filter(function(r){
+    if(!r.photoAt || !r.deliveredAt || typeof r.lat !== "number" || typeof r.lng !== "number") return false;
+    var m = (new Date(r.deliveredAt) - new Date(r.photoAt)) / 60000;
+    if(!(m > 0)) return false;   // book confirmations stamp both at once: no real clock
     var n = String(r.driverName || "—").trim() || "—";
-    if(allowed && !allowed[n]) return;
-    var q = per[n] || (per[n] = {n:n, c:0, sum:0}); q.c++; q.sum += m;
-    list.push({m:m, n:n, code:r.code || r.id || ""});
+    return !(allowed && !allowed[n]);
+  });
+  var byDrv = {};
+  ok.forEach(function(r){ var n = String(r.driverName || "—").trim() || "—"; (byDrv[n] = byDrv[n] || []).push(r); });
+  var per = {}, trips = [];
+  Object.keys(byDrv).forEach(function(n){
+    var L = byDrv[n].sort(function(x, y){ return String(x.photoAt).localeCompare(String(y.photoAt)); }), cur = null;
+    L.forEach(function(r){
+      if(cur && String(r.photoAt) < cur.end){ cur.rs.push(r); if(String(r.deliveredAt) > cur.end) cur.end = String(r.deliveredAt); }
+      else { cur = {n:n, start:String(r.photoAt), end:String(r.deliveredAt), rs:[r]}; trips.push(cur); }
+    });
+  });
+  var list = [];
+  trips.forEach(function(tr){
+    var mins = (new Date(tr.end) - new Date(tr.start)) / 60000;
+    if(!(mins > 0) || mins > 180) return;
+    var drops = tr.rs.slice().sort(function(x, y){ return String(x.deliveredAt).localeCompare(String(y.deliveredAt)); });
+    var at = SHOPS[drops[0].company] || SHOPS.shoppies, km = 0;
+    drops.forEach(function(r){ var p = [r.lat, r.lng]; km += kmBetween(at, p); at = p; });
+    km = Math.max(km, 0.3);   // very short hops: avoid dividing by almost nothing
+    var q = per[tr.n] || (per[tr.n] = {n:tr.n, trips:0, orders:0, mins:0, km:0, exp:0}); q.trips++; q.orders += drops.length; q.mins += mins; q.km += km; q.exp += 5*drops.length + 4*km;
+    // expected time for this trip on a scooter in town: 5 min at each door + 4 min per km. Slower = more than expected.
+    var exp = 5*drops.length + 4*km;
+    list.push({n:tr.n, mins:mins, km:km, exp:exp, ratio:mins/exp, codes:drops.map(function(r){ return r.code || r.id || ""; })});
   });
   var head = '<div class="card"><div class="section-title">'+t("dlvTimes")+'</div>';
-  if(!list.length) return head + '<div class="empty">'+t("dlvTimesNone")+'</div></div>';
-  var avg = list.reduce(function(x, y){ return x + y.m; }, 0) / list.length, slow = list.reduce(function(x, y){ return y.m > x.m ? y : x; }, list[0]);
-  var rows = Object.keys(per).map(function(k){ return {n:k, c:per[k].c, a:per[k].sum / per[k].c}; }).sort(function(x, y){ return x.a - y.a; });
-  var mx = Math.max.apply(null, rows.map(function(x){ return x.a; }).concat([1]));
-  return head + '<div class="stat-row"><div class="stat"><b>'+Math.round(avg)+' '+t("dlvTimesMin")+'</b><span>'+t("dlvTimesAvg")+'</span></div>' +
-    '<div class="stat"><b>'+Math.round(slow.m)+' '+t("dlvTimesMin")+'</b><span>'+t("dlvTimesSlow")+' · '+esc(slow.n)+'</span></div>' +
-    '<div class="stat"><b>'+list.length+'</b><span>'+t("dlvOrders")+'</span></div></div>' +
-    rows.map(function(x){ return '<div class="dlv-row"><span class="nm">'+esc(x.n)+'</span><span class="dlv-track"><i style="width:'+(x.a/mx*100)+'%"></i></span><span class="val"><b>'+Math.round(x.a)+' '+t("dlvTimesMin")+'</b><small>'+t("dlvTimesN").replace("%d", x.c)+'</small></span></div>'; }).join("") +
+  if(!list.length) return head + '<div class="empty">'+t("dlvTimesNone")+'</div><p class="hint" style="margin:8px 4px 0;">'+t("dlvTimesNote")+'</p></div>';
+  var tot = list.reduce(function(a, x){ a.m += x.mins; a.k += x.km; a.o += x.codes.length; return a; }, {m:0, k:0, o:0});
+  var slow = list.reduce(function(x, y){ return y.ratio > x.ratio ? y : x; }, list[0]);
+  var rows = Object.keys(per).map(function(k){ var q = per[k]; return {n:k, ratio:q.mins/q.exp, perOrder:q.mins/q.orders, kmOrder:q.km/q.orders, trips:q.trips, orders:q.orders, km:q.km}; }).sort(function(x, y){ return x.ratio - y.ratio; });
+  var mx = Math.max.apply(null, rows.map(function(x){ return x.ratio; }).concat([1]));
+  var f1 = function(v){ return (Math.round(v*10)/10).toString(); };
+  return head + '<div class="stat-row"><div class="stat"><b>'+Math.round(tot.m/tot.o)+' '+t("dlvTimesPerOrder")+'</b><span>'+t("dlvTimesAvg")+' · '+f1(tot.k/tot.o)+' '+t("dlvTimesKmAvg")+'</span></div>' +
+    '<div class="stat"><b>'+Math.round(slow.mins)+' '+t("dlvTimesMin")+'</b><span>'+t("dlvTimesSlow")+' · '+esc(slow.n)+' · '+f1(slow.km)+' '+t("dlvTimesKm")+' ('+t("dlvTimesExp")+' '+Math.round(slow.exp)+')</span></div>' +
+    '<div class="stat"><b>'+tot.o+'</b><span>'+t("dlvOrders")+'</span></div></div>' +
+    rows.map(function(x){ return '<div class="dlv-row"><span class="nm">'+esc(x.n)+'</span><span class="dlv-track"><i style="width:'+(x.ratio/mx*100)+'%"></i></span><span class="val"><b>'+Math.round(x.perOrder)+' '+t("dlvTimesPerOrder")+'</b><small>'+f1(x.kmOrder)+' '+t("dlvTimesKmAvg")+' · '+t("dlvTimesTrips").replace("%d", x.trips).replace("%d", x.orders).replace("%s", f1(x.km))+'</small></span></div>'; }).join("") +
     '<p class="hint" style="margin:8px 4px 0;">'+t("dlvTimesNote")+'</p></div>';
 }
 function renderDeliveryDay(){
