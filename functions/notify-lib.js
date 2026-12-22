@@ -153,10 +153,11 @@ async function sendDailyExpirySummary() {
     const d = doc.data();
     const who = (d.createdBy && (d.createdBy.fullName || d.createdBy.username)) || "موظف";
     const key = who + "|" + (d.company || "");
-    (groups[key] = groups[key] || { who, company: d.company, n: 0 }).n += 1;
+    (groups[key] = groups[key] || { who, company: d.company, n: 0, short: 0 }).n += 1;
+    if (d.shortDated === true) groups[key].short += 1;
   });
   const list = Object.values(groups).sort((a, b) => b.n - a.n);
-  const lines = list.slice(0, 8).map((g) => `• ${g.who} (${branchName(g.company)}): ${g.n} ${g.n === 1 ? "منتج" : "منتجات"}`);
+  const lines = list.slice(0, 8).map((g) => `• ${g.who} (${branchName(g.company)}): ${g.n} ${g.n === 1 ? "منتج" : "منتجات"}${g.short ? ` — ⚠️ ${g.short} أقل من شهر` : ""}`);
   if (list.length > 8) lines.push(`• و${list.length - 8} غيرهن`);
   const title = `📦 ملخّص الإكسبايري اليوم: ${fresh.length} ${fresh.length === 1 ? "منتج" : "منتجات"}`;
   await sendToTokens(managerTokens, title, lines.join("\n"), { type: "expiry-summary" });

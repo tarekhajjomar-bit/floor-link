@@ -1780,7 +1780,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v130</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v131</span>
         <script>/* Shown as v1.2.0 style: 120 -> 1.2.0, 121 -> 1.2.1, 200 -> 2.0.0. The "build vNNN" text stays the source. */
         (function(){ var e=document.getElementById("appBuild"); var m=e && e.textContent.match(/build v(\d+)/); if(!m) return; var n=+m[1];
           e.textContent="v"+Math.floor(n/100)+"."+(Math.floor(n/10)%10)+"."+(n%10); e.title="build "+n; })();</script>
@@ -2124,7 +2124,7 @@ en:{
   trackQtyLabel:"Quantity (pieces with this expiry date)", trackQtyPh:"Quantity",
   trackExpiryLabel:"Expiry date",
   saveProductBtn:"Save product", scanNextBtn:"Scan next product",
-  productSavedToast:"Product saved and tracked.",
+  productSavedToast:"Product saved and tracked.", expShortWarn:"⚠️ This item has less than 1 month left (%d days). Items must have at least 1 month. The manager will be told you entered it.", expShortBadge:"⚠️ Entered with less than 1 month (%d d) — %n", expShortBanner:"⚠️ %d item(s) were entered with less than 1 month left",
   productReqError:"Please scan or enter a barcode, and fill in the product name, quantity, and expiry date.",
   itemsEmptyState:"No tracked products yet.",
   daysLeftLabel:"days left", expiredTag:"Expired", expiresTodayTag:"Expires today", dayLeftLabel:"day left",
@@ -2528,7 +2528,7 @@ ar:{
   trackQtyLabel:"الكمية (عدد القطع بنفس تاريخ الصلاحية)", trackQtyPh:"الكمية",
   trackExpiryLabel:"تاريخ الصلاحية",
   saveProductBtn:"حفظ المنتج", scanNextBtn:"مسح منتج تاني",
-  productSavedToast:"تم حفظ المنتج وتسجيله للتتبع.",
+  productSavedToast:"تم حفظ المنتج وتسجيله للتتبع.", expShortWarn:"⚠️ هيدا الايتم باقي عليه أقل من شهر (%d يوم). المفروض الايتم يكون معه شهر عالأقل. المدير رح ينعلم إنك أدخلته.", expShortBadge:"⚠️ انحط وباقي أقل من شهر (%d يوم) — %n", expShortBanner:"⚠️ %d ايتم انحطوا وباقي عليهم أقل من شهر",
   productReqError:"يرجى مسح أو إدخال باركود، وتعبئة اسم المنتج والكمية وتاريخ الصلاحية.",
   itemsEmptyState:"ما في منتجات متتبَّعة لسا.",
   daysLeftLabel:"يوم متبقي", expiredTag:"منتهي", expiresTodayTag:"ينتهي اليوم", dayLeftLabel:"يوم واحد متبقي",
@@ -9694,6 +9694,8 @@ function expirySummaryHtml(){
   list.forEach(function(l){ var lv = expiryLevel(computeDaysLeft(l.expiryDate)); c[lv === "today" ? "expired" : lv]++; });
   function tile(lv, key, n){ return '<button type="button" class="exp-tile lv-'+lv+(n ? " has" : "")+(S.trackLevel === lv ? " on" : "")+'" data-exp-level="'+lv+'"><span class="exp-ic">'+expIcon(lv)+'</span><b>'+n+'</b><small>'+t(key)+'</small></button>'; }
   var out = '<div class="exp-sum">' + tile("expired","expSumExpired",c.expired) + tile("soon","expSumSoon",c.soon) + tile("ok","expSumOk",c.ok) + '</div>';
+  var shortN = isManagerUser() ? list.filter(function(l){ return l.shortDated; }).length : 0;
+  if(shortN) out += '<div class="exp-banner">'+expIcon("expired")+'<span>'+esc(t("expShortBanner").replace("%d", shortN))+'</span></div>';
   if(c.expired) out += '<div class="exp-banner">'+expIcon("expired")+'<span>'+esc(c.expired === 1 ? t("expBanner1") : t("expBannerN").replace("%d", c.expired))+'</span></div>';
   return out;
 }
@@ -9708,6 +9710,7 @@ function trackedItemCard(l, inAlerts){
       '<span>'+esc(companyName(l.company))+' · '+esc(l.qty)+(l.category ? ' · '+esc(deptLabel(l.category)) : '')+'</span>' +
       (itemDiscountKind(l) ? '<span><span class="badge badge-pending">'+t(itemDiscountKind(l) === "cost" ? "itemCostNote" : "itemHalfNote")+'</span></span>' : '') +
       (l.deleteRequest ? '<span style="color:var(--red);">'+t("delReqPending")+'</span>' : '') +
+      (l.shortDated && isManagerUser() ? '<span style="color:var(--red);font-weight:700;">'+esc(t("expShortBadge").replace("%d", Math.max(l.shortDays || 0, 0)).replace("%n", (l.createdBy||{}).fullName || ""))+'</span>' : '') +
     '</div>' +
     '<div class="log-head-right">'+expiryBadgeHtml(d)+'<span class="log-chevron">'+ICONS.chevron+'</span></div>' +
   '</div>';
@@ -10104,6 +10107,7 @@ function renderScanner(){
           '<div class="field"><label>'+t("trackQtyLabel")+'</label><input type="text" id="tf_qty" placeholder="'+t("trackQtyPh")+'" value="'+esc(tf.qty)+'"></div>' +
           '<div class="field"><label>'+t("trackExpiryLabel")+'</label><input type="date" id="tf_expiry" value="'+esc(tf.expiryDate)+'"></div>' +
         '</div>' +
+        '<div id="tf_shortwarn">'+expShortWarnHtml(tf.expiryDate)+'</div>' +
         '<button type="button" class="btn btn-primary" id="saveTrackBtn">'+t("saveProductBtn")+'</button>' +
       '</div>' +
     '</div>';
@@ -10148,7 +10152,7 @@ function wireScanner(){
     document.getElementById("tf_size").oninput = function(){ tf.size = this.value; };
     document.getElementById("tf_supplier").oninput = function(){ tf.supplier = this.value; };
     document.getElementById("tf_qty").oninput = function(){ tf.qty = this.value; };
-    document.getElementById("tf_expiry").onchange = function(){ tf.expiryDate = this.value; };
+    document.getElementById("tf_expiry").onchange = function(){ tf.expiryDate = this.value; var w = document.getElementById("tf_shortwarn"); if(w) w.innerHTML = expShortWarnHtml(tf.expiryDate); };
     var imgAdd = document.getElementById("trackImgAdd");
     if(imgAdd) imgAdd.onchange = function(){
       var file = this.files && this.files[0];
@@ -10171,6 +10175,12 @@ function wireScanner(){
   }
 }
 
+var EXP_MIN_DAYS = 30;   // the manager's rule: an item must have at least 1 month left to be entered
+function expShortDays(expiryDate){ if(!expiryDate) return null; var d = computeDaysLeft(expiryDate); return d < EXP_MIN_DAYS ? d : null; }
+function expShortWarnHtml(expiryDate){
+  var d = expShortDays(expiryDate); if(d === null) return "";
+  return '<div class="exp-banner" style="margin:6px 0 10px;">'+expIcon("expired")+'<span>'+esc(t("expShortWarn").replace("%d", Math.max(d, 0)))+'</span></div>';
+}
 function submitTrackedProduct(){
   var tf = S.trackForm;
   if(!tf.barcode || !tf.productName.trim() || !tf.qty.toString().trim() || !tf.expiryDate){
@@ -10198,6 +10208,7 @@ function submitTrackedProduct(){
     company: tf.company, category: tf.category || "",
     status: "active",
     createdBy: who, createdAt: nowIso, updatedAt: nowIso,
+    shortDated: expShortDays(tf.expiryDate) !== null, shortDays: expShortDays(tf.expiryDate),
     history: [{action:"created", qty: tf.qty.toString().trim(), expiryDate: tf.expiryDate, userId: who.userId, username: who.username || "", fullName: who.fullName, at: nowIso}]
   };
 
