@@ -839,7 +839,7 @@ async function drawHomeMap(){
   try{await loadLeaflet()}catch(e){return}
   const el=$('#homeMap');if(!el||ui.view!=='home')return;
   if(homeMap){try{homeMap.remove()}catch(e){}homeMap=null;homeMe=null}
-  const shop=/^omar_abrin/.test(st.company||'')?[34.2715,35.7255]:[34.45083,35.81094];
+  const shop=/^omar_abrin/.test(st.company||'')?[34.43801,35.83240]:[34.45083,35.81094];
   homeMap=L.map(el,{zoomControl:false,attributionControl:false}).setView(lastPos?[lastPos.lat,lastPos.lng]:shop,15);
   const C='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
   L.tileLayer(C+'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:16}).addTo(homeMap);

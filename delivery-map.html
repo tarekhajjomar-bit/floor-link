@@ -78,7 +78,7 @@ const FB={projectId:'floor-link',apiKey:'AIzaSyD_lwucPFiMylSs3G0lTYbbn_wcNwwhKg8
 const DOCS=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
 const KEY='delivery_map_v1', REFRESH=10000, FRESH_MIN=3;
 // Each store on the map (Dec 2026: the Abrin branch gets the same map). Opened from a book, the map starts on that book's store.
-const STORES={shoppies:[34.45083,35.81094],omar_abrin:[34.2715,35.7255],omar_mina:[34.4505,35.8167]};
+const STORES={shoppies:[34.45083,35.81094],omar_abrin:[34.43801,35.83240],omar_mina:[34.4505,35.8167]};
 const BOOK_CO=(()=>{const bk=new URLSearchParams(location.search).get('book')||'';return /alhajjomar|omar/i.test(bk)?'omar_abrin':'shoppies'})();
 const SHOP=STORES[BOOK_CO];
 const $=s=>document.querySelector(s);

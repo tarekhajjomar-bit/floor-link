@@ -79,7 +79,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-
 <script>
 document.documentElement.classList.add("js");
 var COLORS=["--z1","--z2","--z3","--z4"].map(function(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); });
-var DEFAULT={ shoppies:{store:[34.4497,35.8106]}, abrin:{store:[34.2715,35.7255]}, mina:{store:[34.4497,35.8106]} };
+var DEFAULT={ shoppies:{store:[34.4497,35.8106]}, abrin:{store:[34.43801,35.83240]}, mina:{store:[34.4497,35.8106]} };
 var branch=localStorage.getItem("zb")||"shoppies", data={}, map, storeMk, circles=[], testMk;
 function fmt(n){ return Number(n||0).toLocaleString("en-US"); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }

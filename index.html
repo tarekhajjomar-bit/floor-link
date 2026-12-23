@@ -7793,7 +7793,7 @@ function dlvTimesHtml(A){
   // clock from the invoice photo (he left the shop) to "delivered"; orders whose times overlap for the same driver
   // are one trip (shop → each drop in the order he delivered them); the measure is minutes per km of that trip.
   var allowed = S.dlv.branch === "all" ? null : A.drivers;
-  var SHOPS = {shoppies:[34.45083,35.81094], omar_abrin:[34.2715,35.7255]};
+  var SHOPS = {shoppies:[34.45083,35.81094], omar_abrin:[34.43801,35.83240]};
   function kmBetween(a, b){ var r = Math.PI/180, dl = (b[0]-a[0])*r, dn = (b[1]-a[1])*r, x = Math.sin(dl/2)*Math.sin(dl/2) + Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)*Math.sin(dn/2); return 2*6371*Math.asin(Math.sqrt(x)); }
   var ok = T.rows.filter(function(r){
     if(!r.photoAt || !r.deliveredAt || typeof r.lat !== "number" || typeof r.lng !== "number") return false;

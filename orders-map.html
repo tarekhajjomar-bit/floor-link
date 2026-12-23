@@ -80,7 +80,7 @@ const KEY='delivery_map_v1', PREF='orders_map_pref_v1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COMPANY={shoppies:'شوبيز',omar_abrin:'الحاج عمر عبرين',omar_mina:'الحاج عمر الميناء'};
-const STORE={shoppies:[34.45083,35.81094],omar_abrin:[34.2715,35.7255],omar_mina:[34.4505,35.8167]};
+const STORE={shoppies:[34.45083,35.81094],omar_abrin:[34.43801,35.83240],omar_mina:[34.4505,35.8167]};
 const PERIODS=[['7','آخر 7 أيام'],['30','آخر 30 يوم'],['90','آخر 3 شهور'],['all','كل شي']];
 let pref={company:'shoppies',period:'30'};try{Object.assign(pref,JSON.parse(localStorage.getItem(PREF)||'{}'))}catch(e){}
 let auth=null;try{auth=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
