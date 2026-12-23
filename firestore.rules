@@ -469,15 +469,16 @@ service cloud.firestore {
                         && resource.data.driverUid == request.auth.uid
                         && request.resource.data.status == 'out'
                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photoAt']))
-                    // ...and asks the shop to talk to the customer, or says he arrived (Dec 2026). The shop talks to
+                    // ...and asks the shop to talk to the customer, says he arrived, or that he saw the order (Dec 2026). The shop talks to
                     // the customer from the shop's number; the driver never calls from his own.
                     || (isDriver()
                         && resource.data.status == 'out'
                         && resource.data.driverUid == request.auth.uid
                         && request.resource.data.status == 'out'
-                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['callReqAt', 'arrivedAt'])
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['callReqAt', 'arrivedAt', 'seenAt'])
                         && (!('callReqAt' in request.resource.data) || request.resource.data.callReqAt is string)
-                        && (!('arrivedAt' in request.resource.data) || request.resource.data.arrivedAt is string));
+                        && (!('arrivedAt' in request.resource.data) || request.resource.data.arrivedAt is string)
+                        && (!('seenAt' in request.resource.data) || request.resource.data.seenAt is string));
       allow delete: if isManager();
     }
 

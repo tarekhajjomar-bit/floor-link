@@ -150,6 +150,9 @@ async function main() {
     await assertFails(d2.doc("delivery_requests/out2").update({ callReqAt: "t", phone: "1" }));
     await assertFails(d2.doc("delivery_requests/out2").update({ callDoneAt: "t" }));
     await assertFails(d2.doc("delivery_requests/out2").update({ arrivedAt: 5 }));
+    await assertSucceeds(d2.doc("delivery_requests/out2").update({ seenAt: "2026-12-23T17:00:00Z" }));
+    await assertFails(d1.doc("delivery_requests/out2").update({ seenAt: "t" }));
+    await assertFails(d2.doc("delivery_requests/out2").update({ seenAt: 1 }));
   });
   await check("driver adds the photo of own order", async () => {
     await assertSucceeds(d2.doc("delivery_photos/out2").set({ img, driverUid: "drv2", driverName: "حسن", company: "shoppies", at: "t", code: "out2" }));
