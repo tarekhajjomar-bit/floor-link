@@ -513,10 +513,13 @@ service cloud.firestore {
     }
     // Each driver's main shift for the leaderboard, set from the cash book (or by a manager).
     match /delivery_driver_shift/{uid} {
-      allow read: if isManager() || (isStaff() && myRole() == 'delivery');
+      // Dec 2026: the driver reads his own doc only, to know the book sent him on an errand for the shop
+      // ("errand": when it started, '' when over) so his app keeps his location on until he is back.
+      allow read: if isManager() || (isStaff() && myRole() == 'delivery') || (isDriver() && request.auth.uid == uid);
       allow write: if (isManager() || (isStaff() && myRole() == 'delivery'))
-                   && request.resource.data.keys().hasOnly(['mainShift', 'company', 'name', 'at'])
-                   && request.resource.data.mainShift in ['', 'صبح', 'ليل'];
+                   && request.resource.data.keys().hasOnly(['mainShift', 'company', 'name', 'at', 'errand'])
+                   && request.resource.data.get('mainShift', '') in ['', 'صبح', 'ليل']
+                   && request.resource.data.get('errand', '') is string;
     }
     match /delivery_board_me/{uid} {
       allow read: if isManager() || (isDriver() && request.auth.uid == uid);

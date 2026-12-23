@@ -67,9 +67,18 @@ async function main() {
   await check("other staff cannot read drivers' numbers", async () => { await assertFails(employee.doc("delivery_board_me/drv1").get()); });
   await check("cash book sets a driver's main shift", async () => { await assertSucceeds(book.doc("delivery_driver_shift/drv1").set({ mainShift: "ليل", company: "shoppies", name: "علي", at: "t" })); });
   await check("main shift only morning, night or all", async () => { await assertFails(book.doc("delivery_driver_shift/drv1").set({ mainShift: "x" })); });
-  await check("drivers cannot set or read main shifts", async () => {
+  await check("drivers cannot set main shifts or errands", async () => {
     await assertFails(d1.doc("delivery_driver_shift/drv1").set({ mainShift: "" }));
-    await assertFails(d1.doc("delivery_driver_shift/drv1").get());
+    await assertFails(d1.doc("delivery_driver_shift/drv1").set({ errand: "" }, { merge: true }));
+  });
+  await check("cash book sends a driver on an errand (and ends it)", async () => {
+    await assertSucceeds(book.doc("delivery_driver_shift/drv2").set({ errand: "2026-12-23T19:00:00Z", company: "shoppies" }, { merge: true }));
+    await assertSucceeds(book.doc("delivery_driver_shift/drv2").set({ errand: "" }, { merge: true }));
+    await assertFails(book.doc("delivery_driver_shift/drv2").set({ errand: true }, { merge: true }));
+  });
+  await check("a driver reads his own errand only", async () => {
+    await assertSucceeds(d1.doc("delivery_driver_shift/drv1").get());
+    await assertFails(d2.doc("delivery_driver_shift/drv1").get());
   });
   await check("other staff cannot set main shifts", async () => { await assertFails(employee.doc("delivery_driver_shift/drv1").set({ mainShift: "" })); });
 
