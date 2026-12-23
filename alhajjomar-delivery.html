@@ -1358,7 +1358,7 @@ const CC_QR_PREFIX='SHPDLV:';
 // Step by step (Dec 2026): for now the cashier only picks the driver; the charge goes on his name like before.
 // The invoice amount and the driver's QR scan come later: set to true then.
 const CC_USE_QR=false;
-const CC_BUILD='20261220a'; /* ccBuild:20261220a */
+const CC_BUILD='20261223a'; /* ccBuild:20261223a */
 const CC_EN=()=>document.documentElement.lang==='en';
 const CCT=k=>({
   title:['جايي من الكول سنتر','From the call center'],
@@ -1792,7 +1792,10 @@ const ccStTxt=o=>{const en=CC_EN();
   if(o.st==='delivered')return [en?'Delivered':'توصّلت','ok'];
   if(o.st==='cancelled')return [en?'Cancelled':'انلغت','bad'];
   if(o.pick)return [en?'On the road (invoice photographed)':'بالطريق، صوّر الفاتورة','go'];
-  return [en?'Waiting for the driver to take it':'ناطرة الدرايفر ياخدها','wait']};
+  // Dec 2026: his phone rings until he presses "شفتها"; after 2 minutes unseen the row turns red
+  if(o.seen){const t=new Date(o.seen);return [(en?'Seen ':'شافها ')+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+(en?' · waiting for him to take it':' · ناطرين ياخدها'),'wait']}
+  if(Date.now()-(o.ts||0)>120000)return [en?'Not seen yet · his phone is ringing':'ما شافها بعد · التلفون عم يرنّ عندو','bad'];
+  return [en?'Ringing on his phone':'عم ترنّ عند الدرايفر','wait']};
 const ccPending=()=>db.orders.filter(o=>o.app&&o.reqId&&o.st!=='delivered'&&o.st!=='cancelled'&&Date.now()-(o.ts||0)<2*864e5);
 async function ccTrackApp(){
   if(!fbReady()||document.hidden)return;
@@ -1800,7 +1803,7 @@ async function ccTrackApp(){
   for(const o of ccPending()){
     try{const d=ccDoc(await ccApi(ccDocUrl(o.reqId)));const st=d.status||o.st,pick=!!d.photoAt;
       if(st==='out'&&d.driverUid)carrying[d.driverUid]=d.driverName||o.driver||'';
-      if(st!==o.st||pick!==!!o.pick){o.st=st;o.pick=pick;if(d.deliveredAt)o.delAt=d.deliveredAt;changed=true}}catch(e){}
+      if(st!==o.st||pick!==!!o.pick||(d.seenAt||'')!==(o.seen||'')){o.st=st;o.pick=pick;o.seen=d.seenAt||'';if(d.deliveredAt)o.delAt=d.deliveredAt;changed=true}}catch(e){}
   }
   if(changed){save();try{renderTable()}catch(e){}ccRender()}
   // A driver who switched his location off while carrying an order: a red bar at the top until it is back on.

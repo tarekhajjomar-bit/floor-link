@@ -625,8 +625,19 @@ async function takePhoto(r,file){
 }
 /* An order the cashier gave this driver: open it straight away with its map, and keep tracking on while it is carried. */
 function seenIds(){try{return JSON.parse(localStorage.getItem('drv_seen_'+st.uid)||'[]')}catch(e){return[]}}
+/* "He saw it" (Dec 2026): the phone rings until he presses "شفتها" on the alert or opens the app and sees his
+   orders here. Seeing them on this screen counts too: the ring stops and the shop sees when. */
+function markSeen(){
+  if(document.hidden||!ui.orders.length)return;
+  const un=ui.orders.filter(r=>!r.seenAt&&!r.photoAt&&!r.demo);if(!un.length)return;
+  if(APP){try{DriverApp.seen();un.forEach(r=>r.seenAt=new Date().toISOString());return}catch(e){}}
+  const t=new Date().toISOString();
+  un.forEach(r=>{r.seenAt=t;patch('/delivery_requests/'+encodeURIComponent(r.id),{seenAt:t},true).catch(()=>{r.seenAt=''})});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)markSeen()});
 function gotOrders(){
   if(APP)try{DriverApp.orders(ui.orders.length)}catch(e){}
+  markSeen();
   const seen=seenIds(),fresh=ui.orders.filter(r=>!seen.includes(r.id));
   if(ui.orders.length&&!st.onShift){st.onShift=true;saveSt()}
   if(ui.orders.length){startTracking();sendPos(true)}
@@ -669,7 +680,7 @@ window.appResume=()=>{if(st.refreshToken)refresh()};
 let appUpdate=false;
 /* Which version each driver has: shown on his "me" page and sent to the shop's drivers map. */
 function appVer(){if(!APP)return 'browser';let v=0;try{v=+DriverApp.version()||0}catch(e){}return v?'1.0.'+v:'app'}
-const PAGE_VER='21.12.1';   // bump on every change to this page, so everyone can tell which one they have
+const PAGE_VER='23.12.1';   // bump on every change to this page, so everyone can tell which one they have
 function verTxt(v){return (v==='browser'?'صفحة الدرايفر (آيفون/متصفّح)':v==='app'?'التطبيق: نسخة قديمة':'التطبيق '+v)+' · نسخة الصفحة '+PAGE_VER}
 let verSent='';
 function reportVer(){const v=appVer()+'|'+PAGE_VER;if(!st.uid||verSent===v)return;
