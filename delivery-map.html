@@ -76,7 +76,11 @@ h2{margin:0 0 6px;font-size:16px}
 'use strict';
 const FB={projectId:'floor-link',apiKey:'AIzaSyD_lwucPFiMylSs3G0lTYbbn_wcNwwhKg8'};
 const DOCS=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
-const KEY='delivery_map_v1', SHOP=[34.45083,35.81094], REFRESH=10000, FRESH_MIN=3;
+const KEY='delivery_map_v1', REFRESH=10000, FRESH_MIN=3;
+// Each store on the map (Dec 2026: the Abrin branch gets the same map). Opened from a book, the map starts on that book's store.
+const STORES={shoppies:[34.45083,35.81094],omar_abrin:[34.2715,35.7255],omar_mina:[34.4505,35.8167]};
+const BOOK_CO=(()=>{const bk=new URLSearchParams(location.search).get('book')||'';return /alhajjomar|omar/i.test(bk)?'omar_abrin':'shoppies'})();
+const SHOP=STORES[BOOK_CO];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>`${Math.round(+n||0).toLocaleString('en-US')} ل.ل.`;
@@ -121,7 +125,9 @@ function initMap(){
   if(map)return;
   map=L.map('map',{zoomControl:true}).setView(SHOP,14);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}).addTo(map);
-  L.marker(SHOP,{icon:L.divIcon({className:'',html:'<div style="width:40px;height:40px;flex:none;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #D71920;box-shadow:0 1px 5px rgba(0,0,0,.3);display:grid;place-items:center"><img src="img/shop-cart.svg" alt="" style="width:30px;height:auto;display:block"></div>',iconSize:[40,40],iconAnchor:[20,20]}),zIndexOffset:1000}).addTo(map).bindTooltip('شوبيز');
+  const CART='<div style="width:40px;height:40px;flex:none;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #D71920;box-shadow:0 1px 5px rgba(0,0,0,.3);display:grid;place-items:center"><img src="img/shop-cart.svg" alt="" style="width:30px;height:auto;display:block"></div>';
+  const OMAR='<div style="width:40px;height:40px;flex:none;box-sizing:border-box;border-radius:50%;background:#2E4A1E;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3);display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px">ع</div>';
+  Object.keys(STORES).forEach(k=>L.marker(STORES[k],{zIndexOffset:1000,icon:L.divIcon({className:'',html:k==='shoppies'?CART:OMAR,iconSize:[40,40],iconAnchor:[20,20]})}).bindTooltip(COMPANY[k]).addTo(map));
   layer=L.layerGroup().addTo(map);
 }
 async function refresh(){
