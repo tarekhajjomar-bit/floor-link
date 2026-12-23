@@ -1373,7 +1373,7 @@ const CC_QR_PREFIX='SHPDLV:';
 // Step by step (Dec 2026): for now the cashier only picks the driver; the charge goes on his name like before.
 // The invoice amount and the driver's QR scan come later: set to true then.
 const CC_USE_QR=false;
-const CC_BUILD='20261223b'; /* ccBuild:20261223b */
+const CC_BUILD='20261223c'; /* ccBuild:20261223c */
 const CC_EN=()=>document.documentElement.lang==='en';
 const CCT=k=>({
   title:['جايي من الكول سنتر','From the call center'],
@@ -1857,7 +1857,11 @@ function ccQFirst(){const e=ccQ().list.find(x=>!x.away);return e?e.n:''}
 function ccQSort(ds){const L=ccQ().list.map(x=>x.n);
   ds.sort((a,b)=>{const ia=L.findIndex(n=>ccNorm(n)===ccNorm(a)),ib=L.findIndex(n=>ccNorm(n)===ccNorm(b));
     const pa=ia<0||ccQ().list[ia].away?1e3+ia:ia,pb=ib<0||ccQ().list[ib].away?1e3+ib:ib;return pa-pb})}
-function ccQOut(n){const q=ccQ();q.list=q.list.filter(x=>ccNorm(x.n)!==ccNorm(n));q.out[n]=Date.now()}
+// Tells the driver's app about the errand so it keeps his location on until he is back (Dec 2026)
+function ccQErrand(n,on){const uid=ccDrvUid(n);if(!uid||uid==='manual'||!fbReady())return;
+  ccApi(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/delivery_driver_shift/${encodeURIComponent(uid)}?updateMask.fieldPaths=errand&updateMask.fieldPaths=company`,
+    {method:'PATCH',body:JSON.stringify({fields:toFs({errand:on?new Date().toISOString():'',company:ccCompany()}).mapValue.fields})}).catch(()=>{})}
+function ccQOut(n){const q=ccQ();if(q.list.some(x=>ccNorm(x.n)===ccNorm(n)&&x.away))ccQErrand(n,false);q.list=q.list.filter(x=>ccNorm(x.n)!==ccNorm(n));q.out[n]=Date.now()}
 function ccQIn(n,at){const q=ccQ();if(q.list.some(x=>ccNorm(x.n)===ccNorm(n)))return;q.list.push({n,at:at||new Date().toISOString()})}
 const ccQCarrying=()=>new Set(ccPending().map(o=>ccNorm(o.driver)));
 async function ccQTick(){
@@ -1880,7 +1884,7 @@ async function ccQTick(){
       const m=ccQM([+l.lat,+l.lng],shop),e=q.list.find(x=>ccNorm(x.n)===ccNorm(n));
       if(e&&e.away){   // back from the errand: seen away from the shop first, then at the shop
         if(m>250&&!e.left){e.left=true;ch=true}
-        if(m<100&&e.left&&at>Date.parse(e.awayAt||0)){delete e.away;delete e.left;delete e.awayAt;ch=true}
+        if(m<100&&e.left&&at>Date.parse(e.awayAt||0)){delete e.away;delete e.left;delete e.awayAt;ccQErrand(n,false);ch=true}
         continue}
       if(e||carry.has(ccNorm(n))||m>=100)continue;
       if(at<(q.out[n]||0)+2*60000)continue;   // still at the shop right after being given an order
@@ -1911,9 +1915,9 @@ function ccQHtml(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-ccqback],[data-ccqaway],[data-ccqdel]');if(!b)return;
   const q=ccQ();
-  if(b.dataset.ccqaway){const x=q.list.find(x=>x.n===b.dataset.ccqaway);if(x){x.away=true;x.left=false;x.awayAt=new Date().toISOString()}}
-  else if(b.dataset.ccqback){const n=b.dataset.ccqback,x=q.list.find(x=>x.n===n);if(x){delete x.away;delete x.left;delete x.awayAt}else ccQIn(n)}
-  else if(b.dataset.ccqdel){q.list=q.list.filter(x=>x.n!==b.dataset.ccqdel)}
+  if(b.dataset.ccqaway){const x=q.list.find(x=>x.n===b.dataset.ccqaway);if(x){x.away=true;x.left=false;x.awayAt=new Date().toISOString();ccQErrand(x.n,true)}}
+  else if(b.dataset.ccqback){const n=b.dataset.ccqback,x=q.list.find(x=>x.n===n);if(x){if(x.away)ccQErrand(n,false);delete x.away;delete x.left;delete x.awayAt}else ccQIn(n)}
+  else if(b.dataset.ccqdel){const x=q.list.find(x=>x.n===b.dataset.ccqdel);if(x&&x.away)ccQErrand(x.n,false);q.list=q.list.filter(x=>x.n!==b.dataset.ccqdel)}
   save();ccRender();
 });
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='ccQAdd'&&e.target.value){ccQIn(e.target.value);save();ccRender()}});
@@ -1957,7 +1961,7 @@ function ccShiftRender(){
   box.querySelectorAll('[data-shuid]').forEach(sel=>sel.onchange=async()=>{
     const uid=sel.dataset.shuid,v=sel.value;sel.disabled=true;
     const base=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
-    try{await ccApi(`${base}/delivery_driver_shift/${encodeURIComponent(uid)}`,{method:'PATCH',body:JSON.stringify({fields:toFs({mainShift:v,company:ccCompany(),name:sel.dataset.shname,at:new Date().toISOString()}).mapValue.fields})});
+    try{await ccApi(`${base}/delivery_driver_shift/${encodeURIComponent(uid)}?updateMask.fieldPaths=mainShift&updateMask.fieldPaths=company&updateMask.fieldPaths=name&updateMask.fieldPaths=at`,{method:'PATCH',body:JSON.stringify({fields:toFs({mainShift:v,company:ccCompany(),name:sel.dataset.shname,at:new Date().toISOString()}).mapValue.fields})});
       ccShifts[uid]=v;toast(CC_EN()?'Saved':'انحفظ')}
     catch(e){sel.value=ccShifts[uid]||'';toast(CC_EN()?'Not saved, try again':'ما انحفظ، جرّب كمان مرة','err')}
     sel.disabled=false});
