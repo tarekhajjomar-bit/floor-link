@@ -129,7 +129,7 @@ function initMap(){
   map=L.map('map',{zoomControl:true}).setView(SHOP,14);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}).addTo(map);
   const CART='<div style="width:40px;height:40px;flex:none;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #D71920;box-shadow:0 1px 5px rgba(0,0,0,.3);display:grid;place-items:center"><img src="img/shop-cart.svg" alt="" style="width:30px;height:auto;display:block"></div>';
-  const OMAR='<div style="width:40px;height:40px;flex:none;box-sizing:border-box;border-radius:50%;background:#2E4A1E;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3);display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px">ع</div>';
+  const OMAR='<div style="width:40px;height:40px;flex:none;box-sizing:border-box;border-radius:50%;background:#2E4A1E;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3);display:grid;place-items:center"><img src="img/omar-logo-light.png" alt="" style="width:34px;height:34px;object-fit:contain;display:block"></div>'
   Object.keys(STORES).filter(k=>!ONLY||k===ONLY).forEach(k=>L.marker(STORES[k],{zIndexOffset:1000,icon:L.divIcon({className:'',html:k==='shoppies'?CART:OMAR,iconSize:[40,40],iconAnchor:[20,20]})}).bindTooltip(COMPANY[k]).addTo(map));
   layer=L.layerGroup().addTo(map);
 }
