@@ -81,6 +81,9 @@ const KEY='delivery_map_v1', REFRESH=10000, FRESH_MIN=3;
 const STORES={shoppies:[34.45083,35.81094],omar_abrin:[34.43801,35.83240],omar_mina:[34.4505,35.8167]};
 const BOOK_CO=(()=>{const bk=new URLSearchParams(location.search).get('book')||'';return /alhajjomar|omar/i.test(bk)?'omar_abrin':'shoppies'})();
 const SHOP=STORES[BOOK_CO];
+// Opened from a branch's delivery book: that branch's drivers and orders only. Opened on its own (manager): every branch.
+const ONLY=new URLSearchParams(location.search).get('book')?BOOK_CO:'';
+const mine=x=>!ONLY||(x&&x.company)===ONLY;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>`${Math.round(+n||0).toLocaleString('en-US')} ل.ل.`;
@@ -127,7 +130,7 @@ function initMap(){
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}).addTo(map);
   const CART='<div style="width:40px;height:40px;flex:none;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #D71920;box-shadow:0 1px 5px rgba(0,0,0,.3);display:grid;place-items:center"><img src="img/shop-cart.svg" alt="" style="width:30px;height:auto;display:block"></div>';
   const OMAR='<div style="width:40px;height:40px;flex:none;box-sizing:border-box;border-radius:50%;background:#2E4A1E;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3);display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px">ع</div>';
-  Object.keys(STORES).forEach(k=>L.marker(STORES[k],{zIndexOffset:1000,icon:L.divIcon({className:'',html:k==='shoppies'?CART:OMAR,iconSize:[40,40],iconAnchor:[20,20]})}).bindTooltip(COMPANY[k]).addTo(map));
+  Object.keys(STORES).filter(k=>!ONLY||k===ONLY).forEach(k=>L.marker(STORES[k],{zIndexOffset:1000,icon:L.divIcon({className:'',html:k==='shoppies'?CART:OMAR,iconSize:[40,40],iconAnchor:[20,20]})}).bindTooltip(COMPANY[k]).addTo(map));
   layer=L.layerGroup().addTo(map);
 }
 async function refresh(){
@@ -153,6 +156,7 @@ let LATEST='';fetch('driver-app/latest.json?t='+Date.now(),{cache:'no-store'}).t
 function verOf(v){if(!v)return 'النسخة: ما منعرف بعد';if(v==='browser')return 'صفحة عالمتصفّح (آيفون؟)، مش تطبيق الأندرويد';if(v==='app')return 'نسخة قديمة، لازم ينزّل الجديدة';
   return 'نسخة '+esc(v)+(LATEST&&v!==LATEST?' · لازم ينزّل '+esc(LATEST):LATEST?' · آخر نسخة':'')}
 function draw(locs,reqs,accts){
+  locs=locs.filter(mine);reqs=reqs.filter(mine);accts=(accts||[]).filter(mine);
   layer.clearLayers();const pts=[];
   const outs=reqs.filter(r=>r.status==='out'),waits=reqs.filter(r=>r.status!=='out');
   const drivers=locs.filter(d=>typeof d.lat==='number').sort((a,b)=>String(b.at).localeCompare(String(a.at)));
@@ -188,7 +192,7 @@ $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$
   try{await signIn($('#em').value.trim(),$('#pw').value);start()}catch(err){showLogin(err.message)}b.disabled=false});
 $('#logout').onclick=()=>signOut('');
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auth)refresh()});
-function start(){$('#loginView').hidden=true;$('#mainView').hidden=false;initMap();setTimeout(()=>map.invalidateSize(),50);refresh()}
+function start(){if(ONLY){const h=document.querySelector('#mainView h1');if(h)h.textContent='الدليفري هلق، '+COMPANY[ONLY]}$('#loginView').hidden=true;$('#mainView').hidden=false;initMap();setTimeout(()=>map.invalidateSize(),50);refresh()}
 if(auth&&auth.refreshToken)start();else showLogin('');
 })();
 </script>
