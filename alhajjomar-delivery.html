@@ -368,6 +368,21 @@ tfoot td{font-weight:700;border-bottom:0}
 .cc-count{background:var(--cc-accent);color:var(--cc-on-accent);border-radius:12px;padding:1px 10px;font-weight:700;font-variant-numeric:tabular-nums}
 .cc-hint{margin-inline-start:auto;font-size:14px}
 .cc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px}
+.cc-q{border:1px solid var(--cc-border);border-radius:14px;padding:12px 14px;margin:0 0 12px;background:var(--card)}
+.cc-q-head{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.cc-q-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px}
+.cc-q-row+.cc-q-row{border-top:1px solid var(--cc-border)}
+.cc-q-row.now{background:var(--cc-accent);color:var(--cc-on-accent)}
+.cc-q-row.now .ghost-btn{background:transparent;color:inherit;border-color:currentColor}
+.cc-q-row.away{opacity:1;color:var(--muted)}
+.cc-q-n{font-size:18px;text-align:center}
+.cc-q-who{display:flex;flex-direction:column;min-width:0}
+.cc-q-who small{font-size:12px}
+.cc-q-x{padding:4px 10px}
+.cc-q-outs{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.cc-q-out{display:inline-flex;gap:6px;align-items:center}
+.cc-q-add{margin-top:10px}
+.cc-q-empty{margin:4px 0}
 .cc-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--cc-border);border-radius:14px;padding:12px 14px;background:var(--card)}
 .cc-item.taken{border-style:dashed}
 .cc-n b{color:var(--cc-accent);font-variant-numeric:tabular-nums}
@@ -1358,7 +1373,7 @@ const CC_QR_PREFIX='SHPDLV:';
 // Step by step (Dec 2026): for now the cashier only picks the driver; the charge goes on his name like before.
 // The invoice amount and the driver's QR scan come later: set to true then.
 const CC_USE_QR=false;
-const CC_BUILD='20261223a'; /* ccBuild:20261223a */
+const CC_BUILD='20261223b'; /* ccBuild:20261223b */
 const CC_EN=()=>document.documentElement.lang==='en';
 const CCT=k=>({
   title:['جايي من الكول سنتر','From the call center'],
@@ -1474,6 +1489,7 @@ function ccRender(){
       return `<div class="cc-pend" style="margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#FFF4E0">
         <b>${en?'With the drivers, not confirmed yet':'مع الدرايفرية، بعدها مش مأكّدة'} (${pend.length})</b>
         ${pend.map(o=>{const [t]=ccStTxt(o);return `<div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px"><span><b dir="ltr">#${esc(o.reqCode||o.reqId)}</b> ${esc(o.driver)} · ${esc(String(o.customer||'').split(' · ')[0])}</span><span>${t}</span></div>`}).join('')}</div>`})()}
+    ${ccQHtml()}
     <div class="cc-list">${ccList.map(r=>`<div class="cc-item ${r.status==='taken'?'taken':''}">
       <div class="cc-n"><b dir="ltr">#${esc(ccCode(r))}</b><small>${esc(String(r.createdAt||'').slice(11,16))}</small></div>
       <div class="cc-who"><b>${esc(r.name||'—')}</b>${r.saved===false?`<span class="cc-new">${cct('newCust')}</span>`:''}<span class="muted"><span dir="ltr">${esc(ccPhone(r.phone))}</span>${ccArea(r)?' · '+esc(ccArea(r)):''}</span>${ccChange(r)?`<span class="cc-chg">${esc(ccChange(r))}</span>`:''}</div>
@@ -1581,6 +1597,7 @@ async function ccPickDriver(r){
   await Promise.race([ccLoadAppDrivers(),new Promise(ok=>setTimeout(ok,2500))]);
   const ds=(db.settings.drivers||[]).slice();
   ccAppDrv.forEach(a=>{if(!ds.some(n=>ccNorm(n)===ccNorm(a.name)))ds.push(a.name.trim())});
+  ccQSort(ds);const qFirst=ccQFirst();
   openModal(`<h2 dir="auto">#${esc(ccCode(r))} · ${esc(r.name||'')}</h2>
     <p class="muted"><span dir="ltr">${esc(ccPhone(r.phone))}</span>${ccArea(r)?' · '+esc(ccArea(r)):''}</p>
     ${ccChange(r)?`<p class="cc-chg">${esc(ccChange(r))}</p>`:''}
@@ -1589,11 +1606,12 @@ async function ccPickDriver(r){
       <label class="field"><span class="lbl">${ccInvLbl()}</span><input id="ccInv" inputmode="numeric" autocomplete="off" placeholder="${CC_EN()?'from the POS receipt':'من فاتورة الكاش'}"></label>
       <label class="field"><span class="lbl">${ccAmtLbl()}</span>${ccAmtInput('ccAmt')}</label></div>
     <p class="muted" style="margin-top:12px">${cct('pickDrv')}</p>
-    ${ds.length?`<div class="chips">${ds.map(n=>`<button type="button" class="chip" data-ccdrv="${esc(n)}">${esc(n)}${ccDrvUid(n)!=='manual'?`<small style="display:block;font-size:11px;opacity:.75">${CC_EN()?'gets it on the app':'بتوصلو عالأبليكيشن'}</small>`:''}</button>`).join('')}</div>`:`<p class="cc-err">${cct('noDrivers')}</p>`}
+    ${ds.length?`<div class="chips">${ds.map(n=>`<button type="button" class="chip" data-ccdrv="${esc(n)}"${n===qFirst?' style="border-color:var(--cc-accent);box-shadow:inset 0 0 0 1px var(--cc-accent)"':''}>${esc(n)}${n===qFirst?(CC_EN()?' · his turn':' · دورو'):''}${ccDrvUid(n)!=='manual'?`<small style="display:block;font-size:11px;opacity:.75">${CC_EN()?'gets it on the app':'بتوصلو عالأبليكيشن'}</small>`:''}</button>`).join('')}</div>`:`<p class="cc-err">${cct('noDrivers')}</p>`}
     <div class="modal-actions"><button class="ghost-btn" type="button" id="ccCancel">${cct('cancelReq')}</button><button class="ghost-btn" data-close>${cct('close')}</button></div>`);
   $('#modalBody').querySelectorAll('[data-ccdrv]').forEach(b=>b.onclick=async()=>{
     $('#modalBody').querySelectorAll('[data-ccdrv]').forEach(x=>x.disabled=true);
     const now=new Date().toISOString();
+    ccQOut(b.dataset.ccdrv);save();
     const inv=ccInvClean(($('#ccInv')||{}).value),amt=ccAmtNum(($('#ccAmt')||{}).value);
     try{await ccPatch(r.id,{status:'out',driverName:b.dataset.ccdrv,driverUid:ccDrvUid(b.dataset.ccdrv),takenAt:now,outAt:now,takenBook:db.settings.branch||'',invoiceNo:inv,invoiceTotal:amt});
       db.cc.seen[r.id]={at:Date.now()};ccRecord(Object.assign({},r,{status:'out',driverName:b.dataset.ccdrv,driverUid:ccDrvUid(b.dataset.ccdrv),invoiceNo:inv,invoiceTotal:amt}));ccPoll()}
@@ -1819,6 +1837,86 @@ async function ccTrackApp(){
     bar.textContent=(CC_EN()?'Location switched off while carrying an order: ':'سكّر اللوكيشن وهو معو طلبية: ')+off.join('، ')}
 }
 setInterval(ccTrackApp,15000);setTimeout(ccTrackApp,4000);
+/* ---------- Drivers' turn (Dec 2026) ----------
+   Whoever comes back to the shop first is next. A driver joins the turn when the book sees him at the shop
+   (under 100 m, from his app's location) with no order in hand, or when the cashier presses "رجع".
+   Giving him an order takes him out. "مشوار للمحل" (an errand for the shop, no order in the system) keeps
+   his place: the next driver who is at the shop gets the orders meanwhile, and he takes his place back on
+   his return. Kept in the book itself; starts empty every shift. Only shows an order of turn: any driver
+   can still be given any order. */
+const CC_SHOPS={shoppies:[34.45083,35.81094],omar_abrin:[34.43801,35.83240],omar_mina:[34.4505,35.8167]};
+function ccQ(){const w=workNow(),k=w.date+'|'+w.shift;
+  if(!db.q||db.q.k!==k)db.q={k,list:[],out:{},known:null};
+  if(!db.q.out)db.q.out={};return db.q}
+const ccQEn=()=>CC_EN();
+function ccQHm(iso){const t=new Date(iso);return isNaN(t)?'':String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')}
+function ccQM(a,b){const R=6371e3,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);
+  const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+// the first driver in the turn who is at the shop (not on an errand)
+function ccQFirst(){const e=ccQ().list.find(x=>!x.away);return e?e.n:''}
+function ccQSort(ds){const L=ccQ().list.map(x=>x.n);
+  ds.sort((a,b)=>{const ia=L.findIndex(n=>ccNorm(n)===ccNorm(a)),ib=L.findIndex(n=>ccNorm(n)===ccNorm(b));
+    const pa=ia<0||ccQ().list[ia].away?1e3+ia:ia,pb=ib<0||ccQ().list[ib].away?1e3+ib:ib;return pa-pb})}
+function ccQOut(n){const q=ccQ();q.list=q.list.filter(x=>ccNorm(x.n)!==ccNorm(n));q.out[n]=Date.now()}
+function ccQIn(n,at){const q=ccQ();if(q.list.some(x=>ccNorm(x.n)===ccNorm(n)))return;q.list.push({n,at:at||new Date().toISOString()})}
+const ccQCarrying=()=>new Set(ccPending().map(o=>ccNorm(o.driver)));
+async function ccQTick(){
+  if(!fbReady()||document.hidden)return;
+  const q=ccQ();let ch=false;
+  // a new order in the book (typed by hand, scanned, or given from the panel) takes its driver out of the turn
+  const ids=db.orders.map(o=>o.id);
+  if(!q.known){q.known=ids;ch=true}
+  else{const k=new Set(q.known);db.orders.forEach(o=>{if(!k.has(o.id)&&o.driver&&o.driver!=='—'){ccQOut(o.driver);ch=true}});q.known=ids}
+  // where the app drivers are now
+  const shop=CC_SHOPS[ccCompany()];
+  if(shop){try{
+    if(!ccAppDrv.length||Date.now()-(ccQTick.loaded||0)>10*60000){ccQTick.loaded=Date.now();await ccLoadAppDrivers()}   // who has the app
+    const d=await ccApi(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/driver_locations?pageSize=200`);
+    const carry=ccQCarrying(),names=(db.settings.drivers||[]).slice();
+    (ccAppDrv||[]).forEach(a=>{if(a.name&&!names.some(n=>ccNorm(n)===ccNorm(a.name)))names.push(a.name.trim())});
+    const loc={};(d.documents||[]).forEach(x=>{loc[decodeURIComponent(x.name.split('/').pop())]=ccDoc(x)});
+    for(const n of names){const uid=ccDrvUid(n);if(!uid||uid==='manual')continue;const l=loc[uid];if(!l||l.lat==null)continue;
+      const at=Date.parse(l.at||'');if(!at||Date.now()-at>3*60000)continue;
+      const m=ccQM([+l.lat,+l.lng],shop),e=q.list.find(x=>ccNorm(x.n)===ccNorm(n));
+      if(e&&e.away){   // back from the errand: seen away from the shop first, then at the shop
+        if(m>250&&!e.left){e.left=true;ch=true}
+        if(m<100&&e.left&&at>Date.parse(e.awayAt||0)){delete e.away;delete e.left;delete e.awayAt;ch=true}
+        continue}
+      if(e||carry.has(ccNorm(n))||m>=100)continue;
+      if(at<(q.out[n]||0)+2*60000)continue;   // still at the shop right after being given an order
+      ccQIn(n,new Date(at).toISOString());ch=true}
+  }catch(e){}}
+  if(ch){save();ccRender()}
+}
+setInterval(ccQTick,15000);setTimeout(ccQTick,5000);
+window.ccQCheck={q:()=>ccQ(),first:()=>ccQFirst(),tick:()=>ccQTick()};   // for the test runs
+function ccQHtml(){
+  const q=ccQ(),en=ccQEn(),first=ccQFirst(),carry=ccQCarrying(),w=workNow();
+  const inQ=n=>q.list.some(x=>ccNorm(x.n)===ccNorm(n));
+  const worked=[...new Set(db.orders.filter(o=>o.date===w.date&&o.shift===w.shift&&o.driver&&o.driver!=='—').map(o=>o.driver))];
+  const outside=worked.filter(n=>!inQ(n));
+  const others=(db.settings.drivers||[]).filter(n=>!inQ(n)&&!outside.includes(n));
+  const rows=q.list.map((x,i)=>{const now=x.n===first;
+    return `<div class="cc-q-row${now?' now':''}${x.away?' away':''}"><b class="cc-q-n">${i+1}</b>
+      <div class="cc-q-who"><b>${esc(x.n)}</b><small>${x.away?(en?'On an errand for the shop · place kept':'بمشوار للمحل · دورو محفوظ'):(now?(en?'His turn now · ':'دورو هلّق · '):'')+(x.away?'':(en?'back ':'رجع ')+ccQHm(x.at))}</small></div>
+      ${x.away?`<button type="button" class="ghost-btn" data-ccqback="${esc(x.n)}">${en?'Back':'رجع'}</button>`
+        :`<button type="button" class="ghost-btn" data-ccqaway="${esc(x.n)}">${en?'Errand for the shop':'مشوار للمحل'}</button>`}
+      <button type="button" class="ghost-btn cc-q-x" data-ccqdel="${esc(x.n)}" aria-label="${en?'Remove from the turn':'شيلو من الدور'}">×</button></div>`}).join('');
+  const outs=outside.map(n=>`<span class="cc-q-out">${esc(n)}${carry.has(ccNorm(n))?(en?' (carrying)':' (معو طلبية)'):''} <button type="button" class="ghost-btn" data-ccqback="${esc(n)}">${en?'Back':'رجع'}</button></span>`).join('');
+  return `<div class="cc-q"><div class="cc-q-head"><b>${en?'Turn':'الدور'}</b><small class="muted">${en?'Whoever came back to the shop first':'منين رجع عالمحل أول'}</small></div>
+    ${rows||`<p class="muted cc-q-empty">${en?'No driver at the shop yet':'ما في درايفر بالمحل بعد'}</p>`}
+    ${outs?`<div class="cc-q-outs"><span class="muted">${en?'Outside:':'برّا:'}</span> ${outs}</div>`:''}
+    ${others.length?`<div class="cc-q-add"><select id="ccQAdd" aria-label="${en?'Add a driver to the turn':'فوّت درايفر عالدور'}"><option value="">${en?'Add a driver to the turn…':'فوّت درايفر عالدور…'}</option>${others.map(n=>`<option>${esc(n)}</option>`).join('')}</select></div>`:''}</div>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-ccqback],[data-ccqaway],[data-ccqdel]');if(!b)return;
+  const q=ccQ();
+  if(b.dataset.ccqaway){const x=q.list.find(x=>x.n===b.dataset.ccqaway);if(x){x.away=true;x.left=false;x.awayAt=new Date().toISOString()}}
+  else if(b.dataset.ccqback){const n=b.dataset.ccqback,x=q.list.find(x=>x.n===n);if(x){delete x.away;delete x.left;delete x.awayAt}else ccQIn(n)}
+  else if(b.dataset.ccqdel){q.list=q.list.filter(x=>x.n!==b.dataset.ccqdel)}
+  save();ccRender();
+});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='ccQAdd'&&e.target.value){ccQIn(e.target.value);save();ccRender()}});
 /* ---------- Invoice photo the driver took before leaving (Dec 2026) ----------
    A "Photo" button on call-center orders in the table; the photo is kept 30 days. */
 {const _rt=renderTable;renderTable=function(){_rt.apply(this,arguments);
