@@ -7853,7 +7853,9 @@ function dlvShop(docs){
   r.shop = r.t - r.pay;
   return r;
 }
+var DLV_SHOP_FROM = "2026-12-24";   // he asked for it from this day on
 function dlvShopHtml(docs, cur, title, perDay){
+  docs = docs.filter(function(d){ return String(d.date) >= DLV_SHOP_FROM; });
   if(!isManagerUser() || !docs.length) return "";
   var R = dlvShop(docs), bn = Object.keys(R.br).sort();
   var h = '<div class="card dlv-shop"><div class="section-title">'+title+'</div>' +
