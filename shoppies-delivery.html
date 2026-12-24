@@ -1291,7 +1291,7 @@ const CC_QR_PREFIX='SHPDLV:';
 // Step by step (Dec 2026): for now the cashier only picks the driver; the charge goes on his name like before.
 // The invoice amount and the driver's QR scan come later: set to true then.
 const CC_USE_QR=false;
-const CC_BUILD='20261223c'; /* ccBuild:20261223c */
+const CC_BUILD='20261224a'; /* ccBuild:20261224a */
 const CC_EN=()=>document.documentElement.lang==='en';
 const CCT=k=>({
   title:['جايي من الكول سنتر','From the call center'],
@@ -1817,14 +1817,13 @@ function ccQHtml(){
   const inQ=n=>q.list.some(x=>ccNorm(x.n)===ccNorm(n));
   const worked=[...new Set(db.orders.filter(o=>o.date===w.date&&o.shift===w.shift&&o.driver&&o.driver!=='—').map(o=>o.driver))];
   const outside=worked.filter(n=>!inQ(n));
-  const others=(db.settings.drivers||[]).filter(n=>!inQ(n)&&!outside.includes(n));
+  const others=(db.settings.drivers||[]).filter(n=>!inQ(n)&&!carry.has(ccNorm(n)));   // back by itself from the app; the list is only for a driver without it
   const rows=q.list.map((x,i)=>{const now=x.n===first;
     return `<div class="cc-q-row${now?' now':''}${x.away?' away':''}"><b class="cc-q-n">${i+1}</b>
       <div class="cc-q-who"><b>${esc(x.n)}</b><small>${x.away?(en?'On an errand for the shop · place kept':'بمشوار للمحل · دورو محفوظ'):(now?(en?'His turn now · ':'دورو هلّق · '):'')+(x.away?'':(en?'back ':'رجع ')+ccQHm(x.at))}</small></div>
-      ${x.away?`<button type="button" class="ghost-btn" data-ccqback="${esc(x.n)}">${en?'Back':'رجع'}</button>`
-        :`<button type="button" class="ghost-btn" data-ccqaway="${esc(x.n)}">${en?'Errand for the shop':'مشوار للمحل'}</button>`}
+      ${x.away?'<span></span>':`<button type="button" class="ghost-btn" data-ccqaway="${esc(x.n)}">${en?'Errand for the shop':'مشوار للمحل'}</button>`}
       <button type="button" class="ghost-btn cc-q-x" data-ccqdel="${esc(x.n)}" aria-label="${en?'Remove from the turn':'شيلو من الدور'}">×</button></div>`}).join('');
-  const outs=outside.map(n=>`<span class="cc-q-out">${esc(n)}${carry.has(ccNorm(n))?(en?' (carrying)':' (معو طلبية)'):''} <button type="button" class="ghost-btn" data-ccqback="${esc(n)}">${en?'Back':'رجع'}</button></span>`).join('');
+  const outs=outside.map(n=>`<span class="cc-q-out">${esc(n)}${carry.has(ccNorm(n))?(en?' (carrying)':' (معو طلبية)'):''}</span>`).join(', ');
   return `<div class="cc-q"><div class="cc-q-head"><b>${en?'Turn':'الدور'}</b><small class="muted">${en?'Whoever came back to the shop first':'منين رجع عالمحل أول'}</small></div>
     ${rows||`<p class="muted cc-q-empty">${en?'No driver at the shop yet':'ما في درايفر بالمحل بعد'}</p>`}
     ${outs?`<div class="cc-q-outs"><span class="muted">${en?'Outside:':'برّا:'}</span> ${outs}</div>`:''}
