@@ -643,6 +643,7 @@ main{max-width:640px; margin:0 auto; padding:16px; padding-bottom:64px;}
 .dlv-bars i.zero{background:var(--line-soft);}
 .dlv-axis{display:flex; justify-content:space-between; font-size:10.5px; color:var(--ink-soft); margin-top:4px;}
 .dlv-info{font-size:12px; color:var(--ink-soft); min-height:18px;}
+.dlv-shop-big{font-size:32px;font-weight:600;margin:4px 0 6px;font-variant-numeric:tabular-nums}
 .dlv-row{display:grid; grid-template-columns:minmax(70px,1.1fr) 2fr auto; gap:10px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line-soft);}
 .dlv-row:last-child{border-bottom:0;}
 .dlv-row .nm{font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
@@ -2099,7 +2100,7 @@ en:{
   viewerDeliveryHint:"Names come from the delivery shifts already handed over.", viewerDeliveryNone:"No delivery shifts handed over yet.", viewerNeedBranch:"Pick at least one branch for this viewer.",
   deliveryOnlyAccount:"This account is only for the delivery book on branch computers. It can't open Floor Link.",
   dlvTitle:"Delivery cash", dlvSub:"Shifts handed over from the branch delivery books. Only managers can see this page.",
-  dlvAllBranches:"All branches", dlvTotal:"Total", dlvOrders:"Orders", dlvShifts:"Shifts", dlvAvgDay:"Daily average",
+  dlvShopDay:"Stays for the shop today", dlvShopMonth:"Stays for the shop this month", dlvShopFrom:"From charges", dlvShopPay:"drivers got", dlvShopDays:"Day by day", dlvAllBranches:"All branches", dlvTotal:"Total", dlvOrders:"Orders", dlvShifts:"Shifts", dlvAvgDay:"Daily average",
   dlvBestDay:"Best day", dlvByDay:"Delivery by day", dlvByBranch:"By branch", dlvDrivers:"Drivers",
   dlvShiftList:"Handed-over shifts", dlvEmpty:"No shifts handed over for this month yet.",
   dlvMorning:"Morning", dlvNight:"Night", dlvStaff:"Staff", dlvOrdersWord:"orders", dlvDaysWord:"days",
@@ -2503,7 +2504,7 @@ ar:{
   viewerDeliveryHint:"الأسماء مأخوذة من شفتات الدليفري اللي انسلّمت.", viewerDeliveryNone:"ما في شفتات دليفري مسلّمة لسا.", viewerNeedBranch:"اختار فرع واحد على الأقل لهالحساب.",
   deliveryOnlyAccount:"هذا الحساب مخصص لدفتر الدليفري على كمبيوترات الفروع فقط، ولا يمكنه فتح فلور لينك.",
   dlvTitle:"كاش الدليفري", dlvSub:"الشفتات المسلّمة من دفاتر الدليفري في الفروع. هذه الصفحة للمدير فقط.",
-  dlvAllBranches:"كل الفروع", dlvTotal:"المجموع", dlvOrders:"الطلبيات", dlvShifts:"الشفتات", dlvAvgDay:"معدّل اليوم",
+  dlvShopDay:"بيضل للمحل هاليوم", dlvShopMonth:"بيضل للمحل هالشهر", dlvShopFrom:"من شارج", dlvShopPay:"أخدوا الدرايفرية", dlvShopDays:"كل يوم", dlvAllBranches:"كل الفروع", dlvTotal:"المجموع", dlvOrders:"الطلبيات", dlvShifts:"الشفتات", dlvAvgDay:"معدّل اليوم",
   dlvBestDay:"أعلى يوم", dlvByDay:"الدليفري كل يوم", dlvByBranch:"حسب الفرع", dlvDrivers:"الدرايفرز",
   dlvShiftList:"الشفتات المسلّمة", dlvEmpty:"لا توجد شفتات مسلّمة لهذا الشهر بعد.",
   dlvMorning:"صبح", dlvNight:"ليل", dlvStaff:"الموظف", dlvOrdersWord:"طلبية", dlvDaysWord:"يوم",
@@ -7838,6 +7839,36 @@ function dlvTimesHtml(A){
     rows.map(function(x){ return '<div class="dlv-row"><span class="nm">'+esc(x.n)+'</span><span class="dlv-track"><i style="width:'+(x.ratio/mx*100)+'%"></i></span><span class="val"><b>'+Math.round(x.perOrder)+' '+t("dlvTimesPerOrder")+'</b><small>'+f1(x.kmOrder)+' '+t("dlvTimesKmAvg")+' · '+t("dlvTimesTrips").replace("%d", x.trips).replace("%d", x.orders).replace("%s", f1(x.km))+'</small></span></div>'; }).join("") +
     '<p class="hint" style="margin:8px 4px 0;">'+t("dlvTimesNote")+'</p></div>';
 }
+/* What stays for the shop (Dec 2026): the delivery charges minus what the drivers are paid. Manager only: viewers who see this tab
+   don't get it, and the cash books never show it. The books send each driver's pay with every shift. */
+function dlvShop(docs){
+  var r = {t:0, pay:0, br:{}};
+  docs.forEach(function(d){
+    var tt = +d.total || 0, pay = 0;
+    if((d.drivers || []).some(function(x){ return x.pay != null; })) (d.drivers || []).forEach(function(x){ pay += +x.pay || 0; });
+    else (d.orders || []).forEach(function(o){ pay += +o.driverPay || 0; });
+    r.t += tt; r.pay += pay;
+    var b = r.br[d.branch || "—"] || (r.br[d.branch || "—"] = {t:0, pay:0}); b.t += tt; b.pay += pay;
+  });
+  r.shop = r.t - r.pay;
+  return r;
+}
+function dlvShopHtml(docs, cur, title, perDay){
+  if(!isManagerUser() || !docs.length) return "";
+  var R = dlvShop(docs), bn = Object.keys(R.br).sort();
+  var h = '<div class="card dlv-shop"><div class="section-title">'+title+'</div>' +
+    '<div class="dlv-shop-big m-ltr">'+esc(dlvMoney(R.shop, cur))+'</div>' +
+    '<div class="section-sub">'+t("dlvShopFrom")+' <span class="m-ltr">'+esc(dlvMoney(R.t, cur))+'</span> · '+t("dlvShopPay")+' <span class="m-ltr">'+esc(dlvMoney(R.pay, cur))+'</span></div>';
+  if(bn.length > 1) h += bn.map(function(b){ var x = R.br[b];
+    return '<div class="dlv-row"><span class="nm">'+esc(b)+'</span><span></span><span class="val"><b class="m-ltr">'+esc(dlvMoney(x.t - x.pay, cur))+'</b></span></div>'; }).join("");
+  if(perDay){
+    var by = {}; docs.forEach(function(d){ (by[d.date] || (by[d.date] = [])).push(d); });
+    var ds = Object.keys(by).sort().reverse();
+    h += '<div class="section-sub" style="margin-top:12px">'+t("dlvShopDays")+'</div>' + ds.map(function(k){ var x = dlvShop(by[k]);
+      return '<div class="dlv-row"><span class="nm">'+esc(dlvDayLabel(k))+'</span><span></span><span class="val"><b class="m-ltr">'+esc(dlvMoney(x.shop, cur))+'</b></span></div>'; }).join("");
+  }
+  return h + '</div>';
+}
 function renderDeliveryDay(){
   var main = document.getElementById("main"), D = S.dlv, cur = "LBP";
   var today = dlvTodayStr(), isToday = D.day === today;
@@ -7864,6 +7895,7 @@ function renderDeliveryDay(){
     '<div class="stat"><b class="m-ltr">'+esc(dlvMoney(A.t,cur))+'</b><span>'+t("dlvTotal")+'</span></div>' +
     '<div class="stat"><b>'+A.c+'</b><span>'+t("dlvOrders")+'</span></div>' +
     '<div class="stat"><b class="m-ltr">'+esc(dlvMoney(A.c ? A.t/A.c : 0,cur))+'</b><span>'+t("dlvAvgOrder")+'</span></div></div></div>';
+  html += dlvShopHtml(docs, cur, t("dlvShopDay"), false);
 
   if(A.dl[0]){
     var b0 = A.dl[0];
@@ -7985,6 +8017,7 @@ function renderDeliveryMonth(){
     '<div class="stat"><b class="m-ltr">'+esc(dlvMoney(active ? total/active : 0, cur))+'</b><span>'+t("dlvAvgDay")+'</span></div>' +
     '<div class="stat"><b>'+(best >= 0 ? (best+1) : "—")+'</b><span>'+t("dlvBestDay")+(best >= 0 ? ' · <span class="m-ltr">'+esc(dlvMoney(days[best].t,cur))+'</span>' : '')+'</span></div></div>';
   html += '</div>';
+  html += dlvShopHtml(docs, cur, t("dlvShopMonth"), true);
 
   var vmax = Math.max.apply(null, days.map(function(x){ return x.t; }).concat([1]));
   html += '<div class="card"><div class="section-title">'+t("dlvByDay")+'</div><div class="dlv-info" id="dlvInfo"></div><div class="dlv-bars" id="dlvBars">' +
