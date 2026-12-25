@@ -1052,7 +1052,13 @@ $('#tbody').addEventListener('click',e=>{
   if(e.target.closest('[data-del]')){
     openModal(`<h2>${T.deleteQ}</h2><p class="muted">${esc(T.deleteBody(o.customer,o.driver,money(o.charge)))}</p>
       <div class="modal-actions"><button class="ghost-btn" data-close>${T.keep}</button><button class="primary danger" id="confirmDel">${T.confirmDel}</button></div>`);
-    $('#confirmDel').onclick=()=>{db.orders=db.orders.filter(x=>x.id!==o.id);touch(o.date,o.shift);save();closeModal();if(ui.editId===o.id)resetForm();renderShift();toast(T.deleted)};
+    $('#confirmDel').onclick=async()=>{
+      // An order the driver got on his phone (Dec 2026): cancel it there first, or it stays in his account
+      // (and the book would bring it back). If that fails nothing is deleted, so the two never disagree.
+      if(o.reqId){const b=$('#confirmDel');b.disabled=true;
+        try{await ccPatch(o.reqId,{status:'cancelled',cancelledAt:new Date().toISOString(),cancelledFrom:'book-delete'})}
+        catch(e){b.disabled=false;toast(CC_EN()?'Could not remove it from the driver\'s phone. Check the internet and try again':'ما قدرت إمحيها من عند الدرايفر. شيّك عالإنترنت وجرّب كمان مرة','err');return}}
+      db.orders=db.orders.filter(x=>x.id!==o.id);touch(o.date,o.shift);save();closeModal();if(ui.editId===o.id)resetForm();renderShift();toast(T.deleted)};
   }
 });
 
@@ -1373,7 +1379,7 @@ const CC_QR_PREFIX='SHPDLV:';
 // Step by step (Dec 2026): for now the cashier only picks the driver; the charge goes on his name like before.
 // The invoice amount and the driver's QR scan come later: set to true then.
 const CC_USE_QR=false;
-const CC_BUILD='20261224a'; /* ccBuild:20261224a */
+const CC_BUILD='20261225a'; /* ccBuild:20261225a */
 const CC_EN=()=>document.documentElement.lang==='en';
 const CCT=k=>({
   title:['جايي من الكول سنتر','From the call center'],
