@@ -82,5 +82,10 @@ const dayMs = 864e5;
     }
     console.log("BOARD", co, "| drivers:", team.length, "| with photo:", team.filter((d) => d.photo).length, "| hosts:", [...new Set(team.filter((d) => d.photo).map((d) => d.photo.split("/").slice(2, 4).join("/") + " len" + d.photo.length))].join(" "), "| week top:", board.week.map((x) => x.n).join(","));
   }
+  // diagnostic (26 Dec): can a phone open the photos?
+  for (const d of Object.values(drivers).filter((x) => x.photo)) {
+    try { const r = await fetch(d.photo); console.log("PHOTO", d.uid.slice(0, 4), r.status, r.headers.get("content-type"), (await r.arrayBuffer()).byteLength); }
+    catch (e) { console.log("PHOTO", d.uid.slice(0, 4), "ERR", e.message); }
+  }
   await batch.commit();
 })().catch((e) => { console.error(e); process.exit(1); });
