@@ -41,19 +41,30 @@ const dayMs = 864e5;
   const q = await db.collection("delivery_requests").where("status", "==", "delivered").get();
   const periods = { day: [today, null], week: [weekStart, null], month: [monthStart, null] };
   const prev = { day: [yesterday, today], week: [lastWeekStart, weekStart], month: [lastMonthStart, monthStart] };
-  const count = {}; // uid -> {day, week, month, pday, pweek, pmonth}
+  // 27 Dec (his rules): morning and night drivers are ranked apart (the morning has more orders), the day shown
+  // is yesterday once the shifts are closed (a work day runs 03:00 → 03:00, so a night past 1 am stays on its
+  // night), and each month starts from zero, with the month's winners kept.
+  const wdOf = (at) => ymd(new Date(at - 3 * 36e5));   // the night shift ends about 1 am: until 3 am it is still that night
+  const prevDay = (d) => ymd(new Date(new Date(d + "T12:00:00Z") - dayMs));
+  const curWD = wdOf(now), yWD = prevDay(curWD), y2WD = prevDay(yWD);
+  const mon = curWD.slice(0, 7);
+  const lmD = new Date(mon + "-15T12:00:00Z"); lmD.setUTCMonth(lmD.getUTCMonth() - 1);
+  const lastMon = lmD.toISOString().slice(0, 7);
+  const shiftOfHour = (at) => { const h = hourOf(at); return h >= 8 && h < 17 ? "am" : "pm"; };
+  const per = {}; // uid -> { all: {wd: n}, am: {wd: n}, pm: {wd: n} }
   q.docs.forEach((d) => {
     const r = d.data(); if (!r.driverUid || !drivers[r.driverUid] || !r.deliveredAt || r.deliveredAt < since) return;
-    const at = new Date(r.deliveredAt), day = ymd(at);
-    const c = (count[r.driverUid] = count[r.driverUid] || { day: 0, week: 0, month: 0, pday: 0, pweek: 0, pmonth: 0, rday: 0, rweek: 0, rmonth: 0 });
-    for (const p of ["day", "week", "month"]) {
-      if (day >= periods[p][0]) c[p]++;
-      if (day >= prev[p][0] && day < prev[p][1]) c["p" + p]++;
-    }
-    // for the ranking: only his main shift, and a work day runs 08:00 → 08:00 so a night past midnight stays on its night
-    if (inShift(r.driverUid, at)) { const wd = ymd(new Date(at - 8 * 36e5)); for (const p of ["day", "week", "month"]) if (wd >= periods[p][0]) c["r" + p]++; }
+    const at = new Date(r.deliveredAt), wd = wdOf(at), sh = shiftOfHour(at);
+    const c = (per[r.driverUid] = per[r.driverUid] || { all: {}, am: {}, pm: {} });
+    c.all[wd] = (c.all[wd] || 0) + 1; c[sh][wd] = (c[sh][wd] || 0) + 1;
   });
-
+  const sum = (o, f) => Object.keys(o || {}).filter(f).reduce((a, k) => a + o[k], 0);
+  // his shift: the one set in the book, otherwise the one he delivered most in (this month and the last)
+  const shiftOf = (uid) => {
+    if (mainShift[uid] === "صبح") return "am"; if (mainShift[uid] === "ليل") return "pm";
+    const c = per[uid] || {}; const recent = (k) => k.slice(0, 7) >= lastMon;
+    return sum(c.pm, recent) > sum(c.am, recent) ? "pm" : "am";
+  };
   // He asked (20 Dec 2026): no leaders for the first week, until there is enough to compare.
   // Until then each driver still sees his own numbers, without any place.
   const BOARD_FROM = "2026-12-26";   // moved one day earlier on 26 Dec at his request
@@ -66,7 +77,7 @@ const dayMs = 864e5;
     const board = { updatedAt, company: co, size: team.length, startsAt: ready ? null : BOARD_FROM };
     // Photos (from Floor Link) go in the board itself as small pictures, so the phones never load them from
     // another site: on some iPhones the Storage links showed as broken images. Made again only when one changes.
-    const old = ((await db.doc("delivery_board/" + co).get()).data() || {}).pics || {};
+    const oldBoard = (await db.doc("delivery_board/" + co).get()).data() || {}, old = oldBoard.pics || {};
     board.pics = {};
     for (const d of team) {
       if (!d.photo) continue;
@@ -77,24 +88,37 @@ const dayMs = 864e5;
         board.pics[d.uid] = { v: 2, s: d.photo, i: "data:image/jpeg;base64," + small.toString("base64") };
       } catch (e) { console.log("PHOTO failed for", d.uid.slice(0, 4), e.message); }
     }
+    const inRange = { day: (k) => k === yWD, month: (k) => k.slice(0, 7) === mon, last: (k) => k.slice(0, 7) === lastMon };
+    const onlyLive = (f) => (k) => k >= BOARD_FROM && f(k);
+    const rank = (p, sh) => team.filter((d) => shiftOf(d.uid) === sh)
+      .map((d) => ({ uid: d.uid, name: d.name, n: sum((per[d.uid] || {})[sh], onlyLive(inRange[p])) }))
+      .filter((x) => x.n > 0).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
     const ranked = {};
-    for (const p of ["day", "week", "month"]) {
-      ranked[p] = team.map((d) => ({ uid: d.uid, name: d.name, n: (count[d.uid] || {})["r" + p] || 0 }))
-        .filter((x) => x.n > 0).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
-      board[p] = ready ? ranked[p].slice(0, 3) : [];
+    for (const p of ["day", "month"]) {
+      ranked[p] = { am: rank(p, "am"), pm: rank(p, "pm") };
+      board[p] = ready ? { am: ranked[p].am.slice(0, 3), pm: ranked[p].pm.slice(0, 3) } : { am: [], pm: [] };
     }
+    board.day.wd = yWD; board.month.m = mon;
+    // the winners of each finished month stay on the board
+    board.champs = (oldBoard.champs || []).filter((c) => c && c.m);
+    if (lastMon >= BOARD_FROM.slice(0, 7) && !board.champs.some((c) => c.m === lastMon)) {
+      const w = (sh) => { const r = rank("last", sh)[0]; return r ? { uid: r.uid, name: r.name, n: r.n } : null; };
+      board.champs.unshift({ m: lastMon, am: w("am"), pm: w("pm") });
+    }
+    board.champs = board.champs.slice(0, 12);
     batch.set(db.doc("delivery_board/" + co), board);
     for (const d of team) {
-      const c = count[d.uid] || {}, me = { updatedAt, company: co, pic: (board.pics[d.uid] || {}).i || "" };
-      for (const p of ["day", "week", "month"]) {
-        const i = ranked[p].findIndex((x) => x.uid === d.uid);
-        const m = { n: c[p] || 0, prev: c["p" + p] || 0 };
-        if (ready && i >= 0 && i < 3) { m.place = i + 1; if (i > 0) { m.ahead = ranked[p][i - 1].name; m.gap = ranked[p][i - 1].n - ranked[p][i].n + 1; } }
-        me[p] = m;
+      const c = per[d.uid] || {}, sh = shiftOf(d.uid);
+      const me = { updatedAt, company: co, shift: sh, pic: (board.pics[d.uid] || {}).i || "",
+        day: { n: (c.all || {})[yWD] || 0, prev: (c.all || {})[y2WD] || 0 },
+        month: { n: sum(c.all, inRange.month), prev: sum(c.all, inRange.last) } };
+      for (const p of ["day", "month"]) {
+        const L = ranked[p][sh], i = L.findIndex((x) => x.uid === d.uid);
+        if (ready && i >= 0 && i < 3) { me[p].place = i + 1; if (i > 0) { me[p].ahead = L[i - 1].name; me[p].gap = L[i - 1].n - L[i].n + 1; } }
       }
       batch.set(db.doc("delivery_board_me/" + d.uid), me);
     }
-    console.log("BOARD", co, "| drivers:", team.length, "| with photo:", Object.keys(board.pics).length, "| photos KB:", Math.round(JSON.stringify(board.pics).length / 1024), "| week top:", board.week.map((x) => x.n).join(","));
+    console.log("BOARD", co, "| drivers:", team.length, "| with photo:", Object.keys(board.pics).length, "| photos KB:", Math.round(JSON.stringify(board.pics).length / 1024), "| month am:", board.month.am.map((x) => x.n).join(","), "| month pm:", board.month.pm.map((x) => x.n).join(","), "| yesterday", yWD, "am:", board.day.am.map((x) => x.n).join(","), "pm:", board.day.pm.map((x) => x.n).join(","), "| champs:", board.champs.length);
   }
   await batch.commit();
 })().catch((e) => { console.error(e); process.exit(1); });
