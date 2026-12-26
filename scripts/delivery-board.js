@@ -29,7 +29,7 @@ const dayMs = 864e5;
   const users = await db.collection("users").where("role", "==", "driver").get();
   const drivers = {};
   users.docs.forEach((d) => { const u = d.data(); if (u.approved === false) return;
-    drivers[d.id] = { uid: d.id, name: u.fullName || u.name || "درايفر", company: u.company || "shoppies" }; });
+    drivers[d.id] = { uid: d.id, name: u.fullName || u.name || "درايفر", company: u.company || "shoppies", photo: /^https:\/\//.test(u.photoUrl || "") ? u.photoUrl : "" }; });   // photo set in Floor Link
 
   // Main shift per driver (set in the cash book): a driver who works a double is ranked only on his own
   // shift. Morning 08:00–16:59, night 17:00–07:59 (one driver finishes at 1 am). His own numbers count all.
@@ -65,13 +65,13 @@ const dayMs = 864e5;
     const board = { updatedAt, company: co, size: team.length, startsAt: ready ? null : BOARD_FROM };
     const ranked = {};
     for (const p of ["day", "week", "month"]) {
-      ranked[p] = team.map((d) => ({ uid: d.uid, name: d.name, n: (count[d.uid] || {})["r" + p] || 0 }))
+      ranked[p] = team.map((d) => ({ uid: d.uid, name: d.name, photo: d.photo, n: (count[d.uid] || {})["r" + p] || 0 }))
         .filter((x) => x.n > 0).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
       board[p] = ready ? ranked[p].slice(0, 3) : [];
     }
     batch.set(db.doc("delivery_board/" + co), board);
     for (const d of team) {
-      const c = count[d.uid] || {}, me = { updatedAt, company: co };
+      const c = count[d.uid] || {}, me = { updatedAt, company: co, photo: d.photo };
       for (const p of ["day", "week", "month"]) {
         const i = ranked[p].findIndex((x) => x.uid === d.uid);
         const m = { n: c[p] || 0, prev: c["p" + p] || 0 };

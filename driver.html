@@ -325,6 +325,7 @@ body.omar .primary,body.omar .okbtn,body.omar .gobtn{box-shadow:0 6px 16px rgba(
 .avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(#EEE,#E2E0DC);color:var(--char);font-weight:600;font-size:17px;box-shadow:0 0 0 2px #fff}
 /* ---------- home (map) ---------- */
 .topcard{position:absolute;z-index:700;top:calc(10px + env(safe-area-inset-top));inset-inline:12px;background:var(--card);border-radius:20px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;padding:8px 10px}
+.avatar{overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 .topcard .avatar{width:42px;height:42px;border:0;cursor:pointer;font:inherit;font-weight:600}
 .topcard .t{flex:1;min-width:0;text-align:center;line-height:1.2}
 .topcard .t b{display:block;font-size:17px;font-weight:600}
@@ -628,6 +629,9 @@ async function takePhoto(r,file){
 function seenIds(){try{return JSON.parse(localStorage.getItem('drv_seen_'+st.uid)||'[]')}catch(e){return[]}}
 /* "He saw it" (Dec 2026): the phone rings until he presses "شفتها" on the alert or opens the app and sees his
    orders here. Seeing them on this screen counts too: the ring stops and the shop sees when. */
+// Driver photos come from Floor Link (users/{uid}.photoUrl) through the board docs; the first letter when there is none
+function avIn(name,photo){return /^https:\/\//.test(photo||'')?`<img src="${esc(photo)}" alt="" loading="lazy">`:esc(String(name||'?').replace(/^تجربة:\s*/,'').trim().charAt(0))}
+const myPhoto=()=>(ui.boardMe&&ui.boardMe.photo)||'';
 function markSeen(){
   if(document.hidden||!ui.orders.length)return;
   const un=ui.orders.filter(r=>!r.seenAt&&!r.photoAt&&!r.demo);if(!un.length)return;
@@ -681,7 +685,7 @@ window.appResume=()=>{if(st.refreshToken)refresh()};
 let appUpdate=false;
 /* Which version each driver has: shown on his "me" page and sent to the shop's drivers map. */
 function appVer(){if(!APP)return 'browser';let v=0;try{v=+DriverApp.version()||0}catch(e){}return v?'1.0.'+v:'app'}
-const PAGE_VER='24.12.1';   // bump on every change to this page, so everyone can tell which one they have
+const PAGE_VER='26.12.1';   // bump on every change to this page, so everyone can tell which one they have
 function verTxt(v){return (v==='browser'?'صفحة الدرايفر (آيفون/متصفّح)':v==='app'?'التطبيق: نسخة قديمة':'التطبيق '+v)+' · نسخة الصفحة '+PAGE_VER}
 let verSent='';
 // the position writes replace the whole record, so the version is sent again every 5 minutes (it kept disappearing from the map)
@@ -1021,10 +1025,10 @@ function render(){
     const P={day:'اليوم',week:'هالأسبوع',month:'هالشهر'},PREV={day:'مبارح',week:'الأسبوع الماضي',month:'الشهر الماضي'},p=ui.boardP;
     const m=(ui.boardMe&&ui.boardMe[p])||{n:0,prev:0},top=(ui.board&&ui.board[p])||[],d=m.n-m.prev;
     const ini=n=>esc(String(n||'?').replace(/^تجربة:\s*/,'').trim().charAt(0));
-    const pod=(x,i)=>x?`<div class="pod p${i+1}${x.uid===st.uid?' me':''}"><div class="ring">${i===0?'<svg class="ic crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18 4 7l5 4 3-6 3 6 5-4 2 11z"/></svg>':''}<span class="avatar">${ini(x.name)}</span><span class="rank">${i+1}</span></div>
+    const pod=(x,i)=>x?`<div class="pod p${i+1}${x.uid===st.uid?' me':''}"><div class="ring">${i===0?'<svg class="ic crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18 4 7l5 4 3-6 3 6 5-4 2 11z"/></svg>':''}<span class="avatar">${avIn(x.name,x.photo)}</span><span class="rank">${i+1}</span></div>
         <div class="plinth"><b>${esc(x.name)}${x.uid===st.uid?' (إنت)':''}</b><span>${x.n} توصيلة</span></div></div>`:'<div></div>';
     app.innerHTML=`<div class="seg" role="tablist">${Object.keys(P).map(k=>`<button type="button" role="tab" aria-selected="${k===p}" data-p="${k}">${P[k]}</button>`).join('')}</div>
-      <div class="card mecard"><span class="avatar">${esc(String(st.name||'?').trim().charAt(0))}</span><div class="m">
+      <div class="card mecard"><span class="avatar">${avIn(st.name,myPhoto())}</span><div class="m">
         <span>${m.place?'ترتيبك '+P[p]:'توصيلاتك '+P[p]}</span><b>${m.place?m.place+' <small>من الأوائل</small>':m.n}</b>
         <span>${m.place?m.n+' توصيلة':PREV[p]+' '+m.prev}</span></div></div>
       ${m.place===1?`<div class="banner"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18 4 7l5 4 3-6 3 6 5-4 2 11z"/></svg>إنت الأول ${P[p]}</div>`:m.place&&m.ahead?`<div class="banner"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>ناقصك ${m.gap} ${m.gap===1?'توصيلة':'توصيلات'} تا تسبق ${esc(m.ahead)}</div>`:!m.place&&d>0?`<div class="banner up"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>زدت ${d} عن ${PREV[p]}</div>`:!m.place&&d===0&&m.n?`<div class="banner up"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>متل قبل</div>`:''}
@@ -1047,7 +1051,7 @@ function render(){
     return;
   }
   if(ui.view==='me'){
-    app.innerHTML=`<div class="card profile"><span class="ring"><span class="avatar">${esc(String(st.name||'?').trim().charAt(0).toUpperCase())}</span></span>
+    app.innerHTML=`<div class="card profile"><span class="ring"><span class="avatar">${avIn(String(st.name||'?').toUpperCase(),myPhoto())}</span></span>
         <div class="name">${esc(st.name||'')}</div><div class="lbl">${esc(st.email||'')}</div><span class="chip red"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8"/></svg>${/^omar/.test(st.company||'')?'الحاج عمر':'شوبيز'}</span></div>
       <div id="trk">${trackHtml()}</div>
       ${appUpdate?`<a class="okbtn" style="display:grid;place-items:center;text-decoration:none" href="driver-app/ShoppiesDriver.apk">في نسخة جديدة من التطبيق، نزّلها</a>`:''}
@@ -1073,7 +1077,7 @@ function render(){
     const mine=myOrders(),busy=ui.orders.length>0,online=st.onShift||busy,ini=esc(String(st.name||'?').trim().charAt(0).toUpperCase());
     const chip=busy?'<span class="chip on"><i></i>معك طلبية</span>':online?'<span class="chip on"><i></i>أونلاين</span>':'<span class="chip off"><i></i>أوفلاين</span>';
     app.innerHTML=`<div class="stage"><div class="map"><div class="lf" id="homeMap"></div>
-        <div class="topcard"><button type="button" class="avatar" id="meBtn" aria-label="حسابي">${ini}</button><div class="t"><b>${/^omar/.test(st.company||'')?'الحاج عمر دليفري':'شوبيز دليفري'}</b><small>${/^omar/.test(st.company||'')?'AL HAJJ OMAR DELIVERY':'SHOPPIES DELIVERY'}</small></div>${chip}</div>
+        <div class="topcard"><button type="button" class="avatar" id="meBtn" aria-label="حسابي">${myPhoto()?avIn(st.name,myPhoto()):ini}</button><div class="t"><b>${/^omar/.test(st.company||'')?'الحاج عمر دليفري':'شوبيز دليفري'}</b><small>${/^omar/.test(st.company||'')?'AL HAJJ OMAR DELIVERY':'SHOPPIES DELIVERY'}</small></div>${chip}</div>
         <button type="button" class="earnchip" id="earnBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><bdi>${Math.round(ui.payToday||0).toLocaleString('en-US')}</bdi> <small>ل.ل. اليوم</small></button>
       </div>
       <section class="sheet" aria-live="polite">
