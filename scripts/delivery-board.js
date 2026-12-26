@@ -70,11 +70,11 @@ const dayMs = 864e5;
     board.pics = {};
     for (const d of team) {
       if (!d.photo) continue;
-      if (old[d.uid] && old[d.uid].s === d.photo) { board.pics[d.uid] = old[d.uid]; continue; }
+      if (old[d.uid] && old[d.uid].s === d.photo && old[d.uid].v === 2) { board.pics[d.uid] = old[d.uid]; continue; }
       try {
         const r = await fetch(d.photo); if (!r.ok) throw new Error("HTTP " + r.status);
-        const small = await sharp(Buffer.from(await r.arrayBuffer())).rotate().resize(160, 160, { fit: "cover" }).jpeg({ quality: 78 }).toBuffer();
-        board.pics[d.uid] = { s: d.photo, i: "data:image/jpeg;base64," + small.toString("base64") };
+        const small = await sharp(Buffer.from(await r.arrayBuffer())).rotate().resize(112, 112, { fit: "cover" }).jpeg({ quality: 70, mozjpeg: true }).toBuffer();
+        board.pics[d.uid] = { v: 2, s: d.photo, i: "data:image/jpeg;base64," + small.toString("base64") };
       } catch (e) { console.log("PHOTO failed for", d.uid.slice(0, 4), e.message); }
     }
     const ranked = {};
@@ -94,7 +94,7 @@ const dayMs = 864e5;
       }
       batch.set(db.doc("delivery_board_me/" + d.uid), me);
     }
-    console.log("BOARD", co, "| drivers:", team.length, "| with photo:", Object.keys(board.pics).length, "| week top:", board.week.map((x) => x.n).join(","));
+    console.log("BOARD", co, "| drivers:", team.length, "| with photo:", Object.keys(board.pics).length, "| photos KB:", Math.round(JSON.stringify(board.pics).length / 1024), "| week top:", board.week.map((x) => x.n).join(","));
   }
   await batch.commit();
 })().catch((e) => { console.error(e); process.exit(1); });
