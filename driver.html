@@ -325,6 +325,11 @@ body.omar .primary,body.omar .okbtn,body.omar .gobtn{box-shadow:0 6px 16px rgba(
 .avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(#EEE,#E2E0DC);color:var(--char);font-weight:600;font-size:17px;box-shadow:0 0 0 2px #fff}
 /* ---------- home (map) ---------- */
 .topcard{position:absolute;z-index:700;top:calc(10px + env(safe-area-inset-top));inset-inline:12px;background:var(--card);border-radius:20px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;padding:8px 10px}
+.goal .gh{display:flex;justify-content:space-between;align-items:baseline}.goal .gn{display:flex;align-items:baseline;gap:6px;margin:6px 0}.goal .gn b{font-size:30px;font-variant-numeric:tabular-nums}
+.goal .bar{height:10px;border-radius:5px;background:var(--off);overflow:hidden}.goal .bar i{display:block;height:100%;background:var(--red);border-radius:5px}.goal p{margin:8px 0 0}
+.streak{display:flex;gap:12px;align-items:center}.streak .m{display:flex;flex-direction:column}.bub.fl{width:40px;height:40px;border-radius:12px;background:#fff4dc;color:#b06d00;display:grid;place-items:center;flex:none}
+.medals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.medal{display:flex;gap:8px;align-items:center;padding:10px;border-radius:12px;border:1px dashed var(--line);color:var(--soft)}
+.medal div{display:flex;flex-direction:column;min-width:0}.medal small{font-size:12px}.medal.on{border-style:solid}.medal.on.b{background:#f7ebe1;color:#8a4b1f;border-color:#e8cdb6}.medal.on.s{background:#eef0f3;color:#4a5361;border-color:#d5dae1}.medal.on.g{background:#fbf3dc;color:#8a6500;border-color:#efd99a}
 .avatar{overflow:hidden}.avatar.sm{width:32px;height:32px;font-size:14px;flex:none}.avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 .topcard .avatar{width:42px;height:42px;border:0;cursor:pointer;font:inherit;font-weight:600}
 .topcard .t{flex:1;min-width:0;text-align:center;line-height:1.2}
@@ -585,6 +590,8 @@ async function refresh(){
     const today=new Date();const day=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
     const mine=done.filter(r=>{const t=new Date(r.deliveredAt||0);return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`===day});
     ui.delivered=mine.length;
+    // goal counter (27 Dec): his deliveries this work day (03:00 → 03:00, like the board), live
+    {const wd=t=>{const x=new Date(new Date(t)-3*36e5);return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`};const cur=wd(Date.now());ui.wdDone=done.filter(r=>r.deliveredAt&&wd(r.deliveredAt)===cur).length;ui.lifeDone=done.length}
     // His part of the charge for each order he delivered today (written by the cash book), added up.
     ui.today=mine.slice().sort((a,b)=>String(b.deliveredAt).localeCompare(String(a.deliveredAt)));
     ui.payToday=mine.reduce((a,r)=>a+(+r.driverPay||0),0);ui.payMissing=mine.some(r=>r.driverPay==null);
@@ -633,6 +640,31 @@ function seenIds(){try{return JSON.parse(localStorage.getItem('drv_seen_'+st.uid
 function avIn(name,photo){return /^data:image\/(jpeg|png|webp);base64,/.test(photo||'')?`<img src="${esc(photo)}" alt="" loading="lazy">`:esc(String(name||'?').replace(/^تجربة:\s*/,'').trim().charAt(0))}
 const picOf=uid=>(((ui.board||{}).pics||{})[uid]||{}).i||'';
 const myPhoto=()=>(ui.boardMe&&ui.boardMe.pic)||picOf(st.uid);
+
+// ---- 27 Dec: daily goal, streak and medals (his own numbers only) ----
+const IC_FLAME='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-9-1 3-3 4-4 4 0-3-1-6-4-8 0 5-4 7-4 13 0 4 3 7 7 7z"/></svg>';
+const IC_MEDAL='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="15" r="6"/><path d="M8.5 10 6 2h4l2 5 2-5h4l-2.5 8"/></svg>';
+const IC_LOCK='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+function goalHtml(){const me=ui.boardMe||{},g=me.goal;if(!g||!g.target)return '';
+  const n=ui.wdDone||0,pct=Math.min(100,Math.round(n/g.target*100)),left=g.target-n;
+  return `<div class="card goal"><div class="gh"><b>هدفك اليوم</b><span class="lbl">معدّلك ${g.avg}</span></div>
+    <div class="gn"><b>${n}</b><span>من ${g.target}</span></div><div class="bar" role="img" aria-label="${n} من ${g.target}"><i style="width:${pct}%"></i></div>
+    <p class="lbl">${left>0?`ناقصك ${left} تا تكسر معدّلك`:'كسرت معدّلك اليوم'}${g.best?(n>g.best?' · وكسرت أحسن يوم إلك':' · أحسن يوم إلك '+g.best):''}</p></div>`}
+function streakHtml(){const s=(ui.boardMe||{}).streak;if(!s)return '';
+  return `<div class="card streak"><span class="bub fl">${IC_FLAME}</span><div class="m"><b>${s.n} ${s.n===1?'يوم':'أيام'} ورا بعض</b>
+    <span class="lbl">كبست «توصّلت» لكل طلبياتك · أيام العطلة ما بتقطع${s.best>s.n?' · أطول سلسلة إلك '+s.best:''}</span></div></div>`}
+function medalsHtml(){const me=ui.boardMe||{};if(!me.tiers&&me.life==null)return '';
+  const t=me.tiers||{},mon=t.m||'',got=(me.medals||{})[mon]||'',mn=(me.month||{}).n||0,life=Math.max(me.life||0,ui.lifeDone||0),sb=(me.streak||{}).best||0;
+  const T=[['b','برونز'],['s','فضّة'],['g','دهب']],R={'':0,b:1,s:2,g:3};
+  const b=(on,label,sub,cls)=>`<div class="medal${on?' on '+(cls||''):''}">${on?IC_MEDAL:IC_LOCK}<div><b>${label}</b><small>${sub}</small></div></div>`;
+  const nextT=T.find(([k])=>R[k]>R[got]);
+  return `<div class="sec">أوسمة هالشهر</div>
+    <div class="medals">${T.map(([k,l])=>b(R[got]>=R[k],l,R[got]>=R[k]?'ربحتها':(t[k]||'—')+' توصيلة',k)).join('')}</div>
+    ${nextT&&t[nextT[0]]?`<p class="lbl" style="margin:6px 4px 0">عملت ${mn} هالشهر · ناقصك ${Math.max(0,t[nextT[0]]-mn)} للـ${nextT[1]}</p>`:''}
+    <div class="sec">أوسمتك</div>
+    <div class="medals">${[[100,'100 توصيلة'],[500,'500 توصيلة'],[1000,'1000 توصيلة']].map(([n,l])=>b(life>=n,l,life>=n?'ربحتها':'عندك '+life,'g')).join('')}
+      ${b(sb>=7,'أسبوع كامل',sb>=7?'7 أيام ورا بعض':'سلسلة 7 أيام','s')}${b(sb>=30,'شهر كامل',sb>=30?'30 يوم ورا بعض':'سلسلة 30 يوم','g')}
+      ${b(!!me.record,'كسرت رقمك',me.record?esc(me.record.slice(8,10)+'/'+me.record.slice(5,7)):'يوم أكتر من أحسن يوم إلك','b')}</div>`}
 function markSeen(){
   if(document.hidden||!ui.orders.length)return;
   const un=ui.orders.filter(r=>!r.seenAt&&!r.photoAt&&!r.demo);if(!un.length)return;
@@ -686,7 +718,7 @@ window.appResume=()=>{if(st.refreshToken)refresh()};
 let appUpdate=false;
 /* Which version each driver has: shown on his "me" page and sent to the shop's drivers map. */
 function appVer(){if(!APP)return 'browser';let v=0;try{v=+DriverApp.version()||0}catch(e){}return v?'1.0.'+v:'app'}
-const PAGE_VER='27.12.1';   // bump on every change to this page, so everyone can tell which one they have
+const PAGE_VER='27.12.2';   // bump on every change to this page, so everyone can tell which one they have
 function verTxt(v){return (v==='browser'?'صفحة الدرايفر (آيفون/متصفّح)':v==='app'?'التطبيق: نسخة قديمة':'التطبيق '+v)+' · نسخة الصفحة '+PAGE_VER}
 let verSent='';
 // the position writes replace the whole record, so the version is sent again every 5 minutes (it kept disappearing from the map)
@@ -1047,6 +1079,7 @@ function render(){if(st.uid&&!ui.board)boardCache();
       ${top.length?`<div class="podium">${pod(top[1],1)}${pod(top[0],0)}${pod(top[2],2)}</div>`:`<div class="card lbl" style="text-align:center">${p==='day'?'نتيجة مبارح بتبيّن بعد ما يتسكّر الشيفت':'بعد ما في توصيلات هالشهر'}</div>`}
       ${top2.length?`<div class="sec">أوائل ${SH[other]} ${P[p]}</div><div class="rowlist">${top2.map(row).join('')}</div>`:''}
       ${champs.length?`<div class="sec">أبطال الأشهر</div><div class="rowlist">${champs.map(c=>`<div class="r"><div class="m"><b>${M[+c.m.slice(5,7)-1]||esc(c.m)} ${esc(c.m.slice(0,4))}</b><small>الصبح: ${champName(c.am)} · الليل: ${champName(c.pm)}</small></div></div>`).join('')}</div>`:''}
+      ${streakHtml()}${medalsHtml()}
       <p class="lbl" style="text-align:center;font-size:13px">بتنحسب بس الطلبيات يلي كبست عليها «توصّلت»، وكل واحد بشيفتو${B.updatedAt?' · آخر تحديث '+esc(new Date(B.updatedAt).toLocaleTimeString('ar-LB-u-nu-latn',{hour:'2-digit',minute:'2-digit'})):''}</p>`;
     app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ui.boardP=b.dataset.p;render()});
     return;
@@ -1067,6 +1100,7 @@ function render(){if(st.uid&&!ui.board)boardCache();
     app.innerHTML=`<div class="card profile"><span class="ring"><span class="avatar">${avIn(String(st.name||'?').toUpperCase(),myPhoto())}</span></span>
         <div class="name">${esc(st.name||'')}</div><div class="lbl">${esc(st.email||'')}</div><span class="chip red"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8"/></svg>${/^omar/.test(st.company||'')?'الحاج عمر':'شوبيز'}</span></div>
       <div id="trk">${trackHtml()}</div>
+      ${medalsHtml()}
       ${appUpdate?`<a class="okbtn" style="display:grid;place-items:center;text-decoration:none" href="driver-app/ShoppiesDriver.apk">في نسخة جديدة من التطبيق، نزّلها</a>`:''}
       <div class="menu"><button type="button" id="codeBtn"><span class="bub"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 21v-4M17 21h4"/></svg></span><span class="m">عندك كود طلبية؟<small>أو جرّب طلبية تجربة</small></span><svg class="ic go" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
         <div><span class="bub"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="m">النسخة<small>${verTxt(appVer())}</small></span></div></div>
@@ -1106,6 +1140,7 @@ function render(){if(st.uid&&!ui.board)boardCache();
         <div id="trk">${online?homeTrk():''}</div>
         ${APP&&!appPermsOk()?`<div class="note err" role="alert">لازم تسمح بالموقع «طول الوقت» (Allow all the time) تا تفتح الطلبية لحالها، حتى لو ما بلّشت الشفت</div><button type="button" class="gobtn" style="background:var(--char)" id="permBtn">اسمح بالموقع</button>`:''}
         ${ui.err?`<div class="note err" role="alert">${esc(ui.err)}</div>`:''}
+        ${goalHtml()}
         <div class="stats3"><div class="stat"><span class="bub"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg></span><div><span>توصيلات اليوم</span><b>${ui.delivered}${ui.lastDelivered?` <small>· <bdi>${esc(ui.lastDelivered)}</bdi></small>`:''}</b></div></div>
           ${(()=>{const m=ui.boardMe&&ui.boardMe.month;if(!m)return '';return `<button type="button" class="stat" id="rankBtn"><span class="bub gold"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span><div><span>${m.place?'ترتيبك هالشهر':'توصيلاتك هالشهر'}</span><b>${m.place?m.place+' <small>من الأوائل</small>':m.n}</b></div></button>`})()}</div>
         <p class="ver">${esc(verTxt(appVer()))}</p>

@@ -25,7 +25,9 @@ const dayMs = 864e5;
   const monthStart = today.slice(0, 8) + "01";
   const lm = new Date(monthStart + "T12:00:00Z"); lm.setUTCMonth(lm.getUTCMonth() - 1);
   const lastMonthStart = ymd(lm);
-  const since = new Date(Math.min(new Date(lastMonthStart + "T00:00:00Z") - dayMs, new Date(lastWeekStart + "T00:00:00Z") - dayMs)).toISOString();
+  // two months back (27 Dec): the "most improved" of a month compares it with the month before it
+  const l2 = new Date(lastMonthStart + "T12:00:00Z"); l2.setUTCMonth(l2.getUTCMonth() - 1);
+  const since = new Date(new Date(ymd(l2) + "T00:00:00Z") - dayMs).toISOString();
 
   const users = await db.collection("users").where("role", "==", "driver").get();
   const drivers = {};
@@ -39,6 +41,12 @@ const dayMs = 864e5;
   const hourOf = (d) => +new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hour12: false }).format(d) % 24;
   const inShift = (uid, d) => { const sh = mainShift[uid]; if (!sh) return true; const h = hourOf(d); return sh === "صبح" ? h >= 8 && h < 17 : !(h >= 8 && h < 17); };
   const q = await db.collection("delivery_requests").where("status", "==", "delivered").get();
+  // orders still open: a work day where he left one open breaks his streak
+  const openDays = {};
+  (await db.collection("delivery_requests").where("status", "==", "out").get()).docs.forEach((d) => {
+    const r = d.data(); const t = r.outAt || r.photoAt || r.createdAt; if (!r.driverUid || !t) return;
+    (openDays[r.driverUid] = openDays[r.driverUid] || new Set()).add(ymd(new Date(new Date(t) - 3 * 36e5)));
+  });
   const periods = { day: [today, null], week: [weekStart, null], month: [monthStart, null] };
   const prev = { day: [yesterday, today], week: [lastWeekStart, weekStart], month: [lastMonthStart, monthStart] };
   // 27 Dec (his rules): morning and night drivers are ranked apart (the morning has more orders), the day shown
@@ -103,7 +111,12 @@ const dayMs = 864e5;
     board.champs = (oldBoard.champs || []).filter((c) => c && c.m);
     if (lastMon >= BOARD_FROM.slice(0, 7) && !board.champs.some((c) => c.m === lastMon)) {
       const w = (sh) => { const r = rank("last", sh)[0]; return r ? { uid: r.uid, name: r.name, n: r.n } : null; };
-      board.champs.unshift({ m: lastMon, am: w("am"), pm: w("pm") });
+      // most improved of that month in each shift: the biggest rise over the month before it
+      const l2m = ymd(l2).slice(0, 7);
+      const imp = (sh) => { let best = null; team.filter((d) => shiftOf(d.uid) === sh).forEach((d) => {
+        const c = (per[d.uid] || {}).all || {}; const a = sum(c, (k) => k.slice(0, 7) === lastMon), b = sum(c, (k) => k.slice(0, 7) === l2m);
+        if (b > 0 && a - b > 0 && (!best || a - b > best.up)) best = { uid: d.uid, name: d.name, up: a - b }; }); return best; };
+      board.champs.unshift({ m: lastMon, am: w("am"), pm: w("pm"), upAm: imp("am"), upPm: imp("pm") });
     }
     board.champs = board.champs.slice(0, 12);
     batch.set(db.doc("delivery_board/" + co), board);
@@ -116,6 +129,29 @@ const dayMs = 864e5;
         const L = ranked[p][sh], i = L.findIndex((x) => x.uid === d.uid);
         if (ready && i >= 0 && i < 3) { me[p].place = i + 1; if (i > 0) { me[p].ahead = L[i - 1].name; me[p].gap = L[i - 1].n - L[i].n + 1; } }
       }
+      // 27 Dec: his own goal, streak and medals, from his own numbers only
+      const oldMe = (await db.doc("delivery_board_me/" + d.uid).get()).data() || {};
+      const all = c.all || {}, worked = Object.keys(all).filter((k) => k < curWD && all[k] > 0).sort();
+      const last7 = worked.slice(-7), avg = last7.length ? last7.reduce((a, k) => a + all[k], 0) / last7.length : 0;
+      const best = worked.reduce((a, k) => Math.max(a, all[k]), 0);
+      me.goal = { target: avg ? Math.max(Math.ceil(avg * 1.1), Math.floor(avg) + 1) : 0, avg: Math.round(avg * 10) / 10, best, wd: curWD };
+      // streak: back from yesterday, days off are skipped, a day with an order left open stops it
+      let streak = 0; const open = openDays[d.uid] || new Set();
+      for (let k = yWD, i = 0; i < 70; i++, k = prevDay(k)) { if (open.has(k)) break; if (all[k] > 0) streak++; else if (k < (worked[0] || k)) break; }
+      if ((all[curWD] || 0) > 0) streak++;   // today counts once he delivered (an order he carries now is no fault)
+      me.streak = { n: streak, best: Math.max(streak, (oldMe.streak || {}).best || 0) };
+      // month medals on his own level: bronze = his usual month, silver +10 %, gold +20 % (fixed from before this month when there is history)
+      const before = Object.keys(all).filter((k) => k < mon + "-01" && all[k] > 0);
+      const perDay = (ks) => ks.length ? ks.reduce((a, k) => a + all[k], 0) / ks.length : 0;
+      const base = Math.max(26, Math.round((before.length >= 7 ? perDay(before.slice(-30)) : perDay(worked.filter((k) => k.slice(0, 7) === mon))) * 26));
+      me.tiers = { b: base, s: Math.ceil(base * 1.1), g: Math.ceil(base * 1.2), m: mon };
+      const got = me.month.n >= me.tiers.g ? "g" : me.month.n >= me.tiers.s ? "s" : me.month.n >= me.tiers.b ? "b" : "";
+      const rankT = { "": 0, b: 1, s: 2, g: 3 };
+      me.medals = Object.assign({}, oldMe.medals || {});
+      if (got && rankT[got] > rankT[me.medals[mon] || ""]) me.medals[mon] = got;
+      const oldBest = (oldMe.goal || {}).best || 0;   // "you broke your record": a day above his best so far
+      me.record = oldBest && best > oldBest ? worked[worked.length - 1] : (oldMe.record || "");
+      me.life = (await db.collection("delivery_requests").where("driverUid", "==", d.uid).where("status", "==", "delivered").count().get()).data().count;
       batch.set(db.doc("delivery_board_me/" + d.uid), me);
     }
     console.log("BOARD", co, "| drivers:", team.length, "| with photo:", Object.keys(board.pics).length, "| photos KB:", Math.round(JSON.stringify(board.pics).length / 1024), "| month am:", board.month.am.map((x) => x.n).join(","), "| month pm:", board.month.pm.map((x) => x.n).join(","), "| yesterday", yWD, "am:", board.day.am.map((x) => x.n).join(","), "pm:", board.day.pm.map((x) => x.n).join(","), "| champs:", board.champs.length);
