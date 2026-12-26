@@ -84,7 +84,8 @@ const dayMs = 864e5;
   }
   // diagnostic (26 Dec): can a phone open the photos?
   for (const d of Object.values(drivers).filter((x) => x.photo)) {
-    try { const r = await fetch(d.photo); console.log("PHOTO", d.uid.slice(0, 4), r.status, r.headers.get("content-type"), (await r.arrayBuffer()).byteLength); }
+    try { const r = await fetch(d.photo, { headers: { Referer: "https://tarekhajjomar-bit.github.io/floor-link/driver.html", "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1", Accept: "image/webp,image/avif,image/*,*/*" } });
+      const u = new URL(d.photo); console.log("PHOTO", d.uid.slice(0, 4), r.status, r.headers.get("content-type"), (await r.arrayBuffer()).byteLength, "params:", [...u.searchParams.keys()].join(","), "pathEnc:", /%2F/i.test(u.pathname), "amp:", d.photo.includes("&amp;"), "space:", /\s/.test(d.photo)); }
     catch (e) { console.log("PHOTO", d.uid.slice(0, 4), "ERR", e.message); }
   }
   await batch.commit();
