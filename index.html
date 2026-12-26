@@ -1201,7 +1201,7 @@ body{font-feature-settings:"tnum" 1, "cv11" 1;}
 }
 @keyframes xm-fall-a{from{background-position:0 0,0 0,0 0,0 0;} to{background-position:14px 120px,14px 120px,14px 120px,14px 120px;}}
 @keyframes xm-fall-b{from{background-position:0 0,0 0,0 0;} to{background-position:-10px 100px,-10px 100px,-10px 100px;}}
-.app-header > *:not(.xm-snow):not(.xm-lights){position:relative; z-index:1;}
+.app-header > *:not(.xm-snow):not(.xm-lights):not(.xm-ny){position:relative; z-index:1;}
 .xm-lights{position:absolute; inset-inline:0; bottom:0; height:12px; display:flex; justify-content:space-between; padding-inline:6px; pointer-events:none; z-index:2;}
 .xm-lights::before{content:""; position:absolute; inset-inline:0; top:1px; height:1px; background:rgba(0,0,0,.45);}
 .xm-lights b{
@@ -1805,7 +1805,7 @@ html[dir="rtl"] .xm-ny .en{display:none;} html[dir="rtl"] .xm-ny .ar{display:inl
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v135</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v136</span>
         <script>/* Shown as v1.2.0 style: 120 -> 1.2.0, 121 -> 1.2.1, 200 -> 2.0.0. The "build vNNN" text stays the source. */
         (function(){ var e=document.getElementById("appBuild"); var m=e && e.textContent.match(/build v(\d+)/); if(!m) return; var n=+m[1];
           e.textContent="v"+Math.floor(n/100)+"."+(Math.floor(n/10)%10)+"."+(n%10); e.title="build "+n; })();</script>
