@@ -80,7 +80,7 @@ const dayMs = 864e5;
       }
       batch.set(db.doc("delivery_board_me/" + d.uid), me);
     }
-    console.log("BOARD", co, "| drivers:", team.length, "| with photo:", team.filter((d) => d.photo).length, "| week top:", board.week.map((x) => x.n).join(","));
+    console.log("BOARD", co, "| drivers:", team.length, "| with photo:", team.filter((d) => d.photo).length, "| hosts:", [...new Set(team.filter((d) => d.photo).map((d) => d.photo.split("/").slice(2, 4).join("/") + " len" + d.photo.length))].join(" "), "| week top:", board.week.map((x) => x.n).join(","));
   }
   await batch.commit();
 })().catch((e) => { console.error(e); process.exit(1); });
