@@ -89,7 +89,7 @@ const dayMs = 864e5;
       } catch (e) { console.log("PHOTO failed for", d.uid.slice(0, 4), e.message); }
     }
     const inRange = { day: (k) => k === yWD, month: (k) => k.slice(0, 7) === mon, last: (k) => k.slice(0, 7) === lastMon };
-    const onlyLive = (f) => (k) => k >= BOARD_FROM && f(k);
+    const onlyLive = (f) => f;   // 27 Dec: the month counts all its days (BOARD_FROM only held the leaders back until the 26th)
     const rank = (p, sh) => team.filter((d) => shiftOf(d.uid) === sh)
       .map((d) => ({ uid: d.uid, name: d.name, n: sum((per[d.uid] || {})[sh], onlyLive(inRange[p])) }))
       .filter((x) => x.n > 0).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
