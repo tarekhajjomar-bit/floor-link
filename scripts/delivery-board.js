@@ -55,7 +55,7 @@ const dayMs = 864e5;
 
   // He asked (20 Dec 2026): no leaders for the first week, until there is enough to compare.
   // Until then each driver still sees his own numbers, without any place.
-  const BOARD_FROM = "2026-12-27";
+  const BOARD_FROM = "2026-12-26";   // moved one day earlier on 26 Dec at his request
   const ready = today >= BOARD_FROM;
   const companies = [...new Set(Object.values(drivers).map((d) => d.company))];
   const updatedAt = now.toISOString();
