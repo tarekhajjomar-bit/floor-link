@@ -1756,8 +1756,15 @@ main .card > .section-title:first-child::before{display:none !important;}
 :root[data-newyear] .xm-snow i:nth-child(2){background-image:radial-gradient(circle at 30px 40px,#ffd24a 1.2px,transparent 2px),radial-gradient(circle at 90px 18px,#fff 1.3px,transparent 2.1px),radial-gradient(circle at 60px 84px,#ffe9a8 1.1px,transparent 1.9px);}
 :root[data-newyear] .xm-lights b:nth-child(4n+1){--c:#ffd24a;} :root[data-newyear] .xm-lights b:nth-child(4n+2){--c:#fff;}
 :root[data-newyear] .xm-lights b:nth-child(4n+3){--c:#ff8fb1;} :root[data-newyear] .xm-lights b:nth-child(4n){--c:#ffe9a8;}
-.xm-ny{position:absolute; top:-9px; inset-inline-start:-4px; z-index:3; pointer-events:none; padding:1px 6px; border-radius:9px; font-size:10px; font-weight:800; line-height:15px; letter-spacing:.02em; color:#5a3b00; background:linear-gradient(135deg,#ffe28a,#f5b82e); box-shadow:0 1px 2px rgba(0,0,0,.35); transform:rotate(-8deg);}
-[dir="rtl"] .xm-ny{transform:rotate(8deg);}
+:root[data-newyear] .brand-text h1{white-space:nowrap; display:flex; align-items:center;}
+.xm-ny{display:inline-flex; align-items:center; gap:4px; margin-inline-start:8px; padding:2px 9px 2px 7px; border-radius:999px; font-size:11px; font-weight:800; line-height:16px; letter-spacing:.09em; pointer-events:none; position:relative; overflow:hidden;
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,214,102,.6); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  box-shadow:0 0 12px -2px rgba(255,200,70,.55), inset 0 1px 0 rgba(255,255,255,.25);}
+.xm-ny b{font-weight:800; background:linear-gradient(180deg,#fff3c4 0%,#ffd24a 55%,#f0a91c 100%); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;}
+.xm-ny i{font-style:normal; font-size:9px; color:#ffe08a; text-shadow:0 0 6px rgba(255,210,74,.9);}
+.xm-ny::after{content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%); transform:translateX(-120%); animation:xm-shine 4.5s ease-in-out infinite;}
+@keyframes xm-shine{0%,60%{transform:translateX(-120%);} 100%{transform:translateX(120%);}}
+@media (prefers-reduced-motion:reduce){ .xm-ny::after{animation:none; display:none;} }
 /* Today screen */
 .tdy-sum{display:grid; grid-template-columns:repeat(3,1fr); background:var(--surface); border-radius:var(--r-card); margin-bottom:6px;}
 .tdy-sum>div{padding:14px 6px; text-align:center;} .tdy-sum>div+div{border-inline-start:.5px solid var(--line);}
@@ -1789,7 +1796,7 @@ main .card > .section-title:first-child::before{display:none !important;}
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v132</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v133</span>
         <script>/* Shown as v1.2.0 style: 120 -> 1.2.0, 121 -> 1.2.1, 200 -> 2.0.0. The "build vNNN" text stays the source. */
         (function(){ var e=document.getElementById("appBuild"); var m=e && e.textContent.match(/build v(\d+)/); if(!m) return; var n=+m[1];
           e.textContent="v"+Math.floor(n/100)+"."+(Math.floor(n/10)%10)+"."+(n%10); e.title="build "+n; })();</script>
@@ -11598,8 +11605,14 @@ boot();
       if(li.children.length !== n){ li.innerHTML = new Array(n+1).join("<b></b>"); }
       var br = h.querySelector(".brand");
       if(br){
-        if(ny){ [].forEach.call(br.querySelectorAll(".xm-hat"), function(e){ e.remove(); }); if(!br.querySelector(".xm-ny")) br.insertAdjacentHTML("beforeend", '<span class="xm-ny" aria-hidden="true">2027</span>'); }
-        else { [].forEach.call(br.querySelectorAll(".xm-ny"), function(e){ e.remove(); }); if(!br.querySelector(".xm-hat")) br.insertAdjacentHTML("beforeend", HAT); }
+        var ttl = br.querySelector(".brand-text h1");
+        if(ny){
+          [].forEach.call(br.querySelectorAll(".xm-hat"), function(e){ e.remove(); });
+          if(ttl && !ttl.querySelector(".xm-ny")) ttl.insertAdjacentHTML("beforeend", '<span class="xm-ny" aria-hidden="true"><i>✦</i><b>2027</b></span>');
+        } else {
+          [].forEach.call(br.querySelectorAll(".xm-ny"), function(e){ e.remove(); });
+          if(!br.querySelector(".xm-hat")) br.insertAdjacentHTML("beforeend", HAT);
+        }
       }
     } else {
       document.documentElement.removeAttribute("data-season");
