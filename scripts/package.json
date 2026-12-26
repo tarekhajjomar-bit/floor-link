@@ -4,6 +4,7 @@
   "private": true,
   "description": "Scheduled Firebase Cloud Messaging sender for Floor Link, run by GitHub Actions.",
   "dependencies": {
-    "firebase-admin": "^12.6.0"
+    "firebase-admin": "^12.6.0",
+    "sharp": "^0.33.5"
   }
 }

@@ -5,6 +5,7 @@
 //   delivery_board_me/{uid}    -> one driver's own numbers, this period and the last one (only he sees it),
 //                                 and his place and the gap to the next one only when he is in the first three.
 const admin = require("firebase-admin");
+const sharp = require("sharp");
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
 const db = admin.firestore();
 
@@ -63,15 +64,28 @@ const dayMs = 864e5;
   for (const co of companies) {
     const team = Object.values(drivers).filter((d) => d.company === co);
     const board = { updatedAt, company: co, size: team.length, startsAt: ready ? null : BOARD_FROM };
+    // Photos (from Floor Link) go in the board itself as small pictures, so the phones never load them from
+    // another site: on some iPhones the Storage links showed as broken images. Made again only when one changes.
+    const old = ((await db.doc("delivery_board/" + co).get()).data() || {}).pics || {};
+    board.pics = {};
+    for (const d of team) {
+      if (!d.photo) continue;
+      if (old[d.uid] && old[d.uid].s === d.photo) { board.pics[d.uid] = old[d.uid]; continue; }
+      try {
+        const r = await fetch(d.photo); if (!r.ok) throw new Error("HTTP " + r.status);
+        const small = await sharp(Buffer.from(await r.arrayBuffer())).rotate().resize(160, 160, { fit: "cover" }).jpeg({ quality: 78 }).toBuffer();
+        board.pics[d.uid] = { s: d.photo, i: "data:image/jpeg;base64," + small.toString("base64") };
+      } catch (e) { console.log("PHOTO failed for", d.uid.slice(0, 4), e.message); }
+    }
     const ranked = {};
     for (const p of ["day", "week", "month"]) {
-      ranked[p] = team.map((d) => ({ uid: d.uid, name: d.name, photo: d.photo, n: (count[d.uid] || {})["r" + p] || 0 }))
+      ranked[p] = team.map((d) => ({ uid: d.uid, name: d.name, n: (count[d.uid] || {})["r" + p] || 0 }))
         .filter((x) => x.n > 0).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
       board[p] = ready ? ranked[p].slice(0, 3) : [];
     }
     batch.set(db.doc("delivery_board/" + co), board);
     for (const d of team) {
-      const c = count[d.uid] || {}, me = { updatedAt, company: co, photo: d.photo };
+      const c = count[d.uid] || {}, me = { updatedAt, company: co, pic: (board.pics[d.uid] || {}).i || "" };
       for (const p of ["day", "week", "month"]) {
         const i = ranked[p].findIndex((x) => x.uid === d.uid);
         const m = { n: c[p] || 0, prev: c["p" + p] || 0 };
@@ -80,13 +94,7 @@ const dayMs = 864e5;
       }
       batch.set(db.doc("delivery_board_me/" + d.uid), me);
     }
-    console.log("BOARD", co, "| drivers:", team.length, "| with photo:", team.filter((d) => d.photo).length, "| hosts:", [...new Set(team.filter((d) => d.photo).map((d) => d.photo.split("/").slice(2, 4).join("/") + " len" + d.photo.length))].join(" "), "| week top:", board.week.map((x) => x.n).join(","));
-  }
-  // diagnostic (26 Dec): can a phone open the photos?
-  for (const d of Object.values(drivers).filter((x) => x.photo)) {
-    try { const r = await fetch(d.photo, { headers: { Referer: "https://tarekhajjomar-bit.github.io/floor-link/driver.html", "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1", Accept: "image/webp,image/avif,image/*,*/*" } });
-      const u = new URL(d.photo); console.log("PHOTO", d.uid.slice(0, 4), r.status, r.headers.get("content-type"), (await r.arrayBuffer()).byteLength, "params:", [...u.searchParams.keys()].join(","), "pathEnc:", /%2F/i.test(u.pathname), "amp:", d.photo.includes("&amp;"), "space:", /\s/.test(d.photo)); }
-    catch (e) { console.log("PHOTO", d.uid.slice(0, 4), "ERR", e.message); }
+    console.log("BOARD", co, "| drivers:", team.length, "| with photo:", Object.keys(board.pics).length, "| week top:", board.week.map((x) => x.n).join(","));
   }
   await batch.commit();
 })().catch((e) => { console.error(e); process.exit(1); });
