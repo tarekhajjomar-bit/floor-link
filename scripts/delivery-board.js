@@ -214,6 +214,9 @@ const dayMs = 864e5;
       tierLog.push(me.tiers.b + "/" + me.tiers.s + "/" + me.tiers.g + " (month so far " + me.month.n + ")");
     }
     console.log("MEDALS", co, "bronze/silver/gold per driver:", tierLog.join(" ; "));
+    // diagnostic (27 Dec): why a driver's count differs from the book (staff names and counts only, no customers)
+    for (const d of team) { const c = per[d.uid] || {}; const sh = shiftOf(d.uid), inM = (k) => k.slice(0, 7) === mon;
+      console.log("DRV", d.name, "| shift:", sh, "set:", mainShift[d.uid] || "-", "| month all:", sum(c.all, inM), "am:", sum(c.am, inM), "pm:", sum(c.pm, inM)); }
     console.log("BOARD", co, "| drivers:", team.length, "| with photo:", Object.keys(board.pics).length, "| photos KB:", Math.round(JSON.stringify(board.pics).length / 1024), "| month am:", board.month.am.map((x) => x.n).join(","), "| month pm:", board.month.pm.map((x) => x.n).join(","), "| yesterday", yWD, "am:", board.day.am.map((x) => x.n).join(","), "pm:", board.day.pm.map((x) => x.n).join(","), "| champs:", board.champs.length);
   }
   await batch.commit();
