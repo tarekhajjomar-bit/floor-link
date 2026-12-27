@@ -32,7 +32,7 @@ const dayMs = 864e5;
   const users = await db.collection("users").where("role", "==", "driver").get();
   const drivers = {};
   users.docs.forEach((d) => { const u = d.data(); if (u.approved === false) return;
-    drivers[d.id] = { uid: d.id, name: u.fullName || u.name || "درايفر", company: u.company || "shoppies", photo: /^https:\/\//.test(u.photoUrl || "") ? u.photoUrl : "" }; });   // photo set in Floor Link
+    drivers[d.id] = { uid: d.id, name: u.fullName || u.name || "درايفر", bookName: u.bookName || "", company: u.company || "shoppies", photo: /^https:\/\//.test(u.photoUrl || "") ? u.photoUrl : "" }; });   // photo set in Floor Link
 
   // Main shift per driver (set in the cash book): a driver who works a double is ranked only on his own
   // shift. Morning 08:00–16:59, night 17:00–07:59 (one driver finishes at 1 am). His own numbers count all.
@@ -66,6 +66,37 @@ const dayMs = 864e5;
     const c = (per[r.driverUid] = per[r.driverUid] || { all: {}, am: {}, pm: {} });
     c.all[wd] = (c.all[wd] || 0) + 1; c[sh][wd] = (c[sh][wd] || 0) + 1;
   });
+  // 27 Dec (Tarek): orders written in the cash book count too, not only the ones taken in the app. The book holds
+  // every delivery (app orders carry their app id there), so: all book orders, plus app orders the book doesn't have.
+  // A book order belongs to the driver whose account name matches the name written in the book (or its first word).
+  const norm = (x) => String(x || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim().toLowerCase();
+  const byName = {};
+  Object.values(drivers).forEach((d) => { const full = norm(d.bookName || d.name), first = full.split(" ")[0];
+    [full, first].forEach((k) => { if (!k) return; const key = d.company + "|" + k; byName[key] = byName[key] === undefined ? d.uid : (byName[key] === d.uid ? d.uid : null); }); });
+  const BRANCH_CO = { "shoppies": "shoppies", "شوبيز": "shoppies", "عمر الحاج عمر وأولاده": "omar_abrin", "الحاج عمر": "omar_abrin" };
+  const inBook = new Set();
+  let bookMatched = 0, bookUnmatched = 0;
+  const sinceDay = since.slice(0, 10);
+  (await db.collection("delivery_shifts").where("date", ">=", sinceDay).get()).docs.forEach((doc) => {
+    const x = doc.data(), co = BRANCH_CO[x.branch] || "shoppies", wd = String(x.date || ""), sh = x.shift === "pm" ? "pm" : "am";
+    if (!wd) return;
+    (x.orders || []).forEach((o) => {
+      const n = norm(o.driver), uid = byName[co + "|" + n] || byName[co + "|" + n.split(" ")[0]];
+      if (!uid) { bookUnmatched++; return; }   // not his account: an app order of this one still counts from the app
+      bookMatched++;
+      if (o.req) inBook.add(o.req);
+      const c = (per[uid] = per[uid] || { all: {}, am: {}, pm: {} });
+      c.all[wd] = (c.all[wd] || 0) + 1; c[sh][wd] = (c[sh][wd] || 0) + 1;
+    });
+  });
+  // app orders already written in the book were counted from the book: take them back out of the app count
+  q.docs.forEach((d) => {
+    if (!inBook.has(d.id)) return;
+    const r = d.data(); if (!r.driverUid || !per[r.driverUid] || !r.deliveredAt || r.deliveredAt < since) return;
+    const at = new Date(r.deliveredAt), wd = wdOf(at), sh = shiftOfHour(at), c = per[r.driverUid];
+    if (c.all[wd]) c.all[wd]--; if (c[sh][wd]) c[sh][wd]--;
+  });
+  console.log("BOOK orders counted:", bookMatched, "| book orders with no matching driver account:", bookUnmatched, "| app orders also in the book:", inBook.size);
   const sum = (o, f) => Object.keys(o || {}).filter(f).reduce((a, k) => a + o[k], 0);
   // his shift: the one set in the book, otherwise the one he delivered most in (this month and the last)
   const shiftOf = (uid) => {
