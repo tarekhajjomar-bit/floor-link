@@ -128,16 +128,31 @@ const dayMs = 864e5;
       } catch (e) { console.log("PHOTO failed for", d.uid.slice(0, 4), e.message); }
     }
     const inRange = { day: (k) => k === yWD, month: (k) => k.slice(0, 7) === mon, last: (k) => k.slice(0, 7) === lastMon };
+    // 27 Dec (Tarek): the board shows only closed work days: yesterday, this week up to yesterday, this month up to yesterday
+    // (on the 1st / on Monday that is still the month / week just finished), so every night order is in before anyone is ranked.
+    const wkStartOf = (k) => { const t = new Date(k + "T12:00:00Z"); return ymd(new Date(t - ((t.getUTCDay() + 6) % 7) * dayMs)); };
+    const wkS = wkStartOf(yWD), wkPrevS = ymd(new Date(new Date(wkS + "T12:00:00Z") - 7 * dayMs)), monC = yWD.slice(0, 7);
+    const lmC = new Date(monC + "-15T12:00:00Z"); lmC.setUTCMonth(lmC.getUTCMonth() - 1); const lastMonC = lmC.toISOString().slice(0, 7);
+    const dayLim = (k, n) => { const t = +k.slice(8, 10); return t <= n; };
+    const R = {
+      day: (k) => k === yWD, dayPrev: (k) => k === y2WD,
+      week: (k) => k >= wkS && k <= yWD, weekPrev: (k) => k >= wkPrevS && k < wkS && k <= ymd(new Date(new Date(yWD + "T12:00:00Z") - 7 * dayMs)),
+      month: (k) => k.slice(0, 7) === monC && k <= yWD, monthPrev: (k) => k.slice(0, 7) === lastMonC && dayLim(k, +yWD.slice(8, 10)),
+    };
     const onlyLive = (f) => f;   // 27 Dec: the month counts all its days (BOARD_FROM only held the leaders back until the 26th)
     const rank = (p, sh) => team.filter((d) => shiftOf(d.uid) === sh)
-      .map((d) => ({ uid: d.uid, name: d.name, n: sum((per[d.uid] || {})[sh], onlyLive(inRange[p])) }))
+      .map((d) => ({ uid: d.uid, name: d.name, n: sum((per[d.uid] || {})[sh], onlyLive((R[p] || inRange[p]))) }))
       .filter((x) => x.n > 0).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
     const ranked = {};
-    for (const p of ["day", "month"]) {
+    // Only the first three of each shift are shown with their numbers. Everyone else is listed by name only, in
+    // alphabetical order with no place and no number, so a slower driver is never shown as last in front of the others.
+    const rest = (L) => L.slice(3).map((x) => ({ uid: x.uid, name: x.name })).sort((a, b) => a.name.localeCompare(b.name, "ar"));
+    for (const p of ["day", "week", "month"]) {
       ranked[p] = { am: rank(p, "am"), pm: rank(p, "pm") };
-      board[p] = ready ? { am: ranked[p].am.slice(0, 3), pm: ranked[p].pm.slice(0, 3) } : { am: [], pm: [] };
+      const all = ranked[p].am.concat(ranked[p].pm).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 3);
+      board[p] = ready ? { am: ranked[p].am.slice(0, 3), pm: ranked[p].pm.slice(0, 3), amRest: rest(ranked[p].am), pmRest: rest(ranked[p].pm), all } : { am: [], pm: [], amRest: [], pmRest: [], all: [] };
     }
-    board.day.wd = yWD; board.month.m = mon;
+    board.day.wd = yWD; board.week.from = wkS; board.week.to = yWD; board.month.m = monC;
     // the winners of each finished month stay on the board
     board.champs = (oldBoard.champs || []).filter((c) => c && c.m);
     if (lastMon >= BOARD_FROM.slice(0, 7) && !board.champs.some((c) => c.m === lastMon)) {
@@ -157,6 +172,15 @@ const dayMs = 864e5;
       const me = { updatedAt, company: co, shift: sh, pic: (board.pics[d.uid] || {}).i || "",
         day: { n: (c.all || {})[yWD] || 0, prev: (c.all || {})[y2WD] || 0 },
         month: { n: sum(c.all, inRange.month), prev: sum(c.all, inRange.last) } };
+      // his own place in his shift for the board periods (closed days only). Only he sees this.
+      me.rank = {};
+      for (const p of ["day", "week", "month"]) {
+        const L = ranked[p][sh], i = L.findIndex((x) => x.uid === d.uid);
+        const r = { n: sum(c[sh], R[p]), prev: sum(c[sh], R[p + "Prev"]) };
+        if (ready && i >= 0 && i < 3) { r.place = i + 1; if (i > 0) { r.ahead = L[i - 1].name; r.gap = L[i - 1].n - L[i].n + 1; } }
+        else if (ready && L.length >= 3) { r.toTop3 = L[2].n - r.n + 1; }
+        me.rank[p] = r;
+      }
       for (const p of ["day", "month"]) {
         const L = ranked[p][sh], i = L.findIndex((x) => x.uid === d.uid);
         if (ready && i >= 0 && i < 3) { me[p].place = i + 1; if (i > 0) { me[p].ahead = L[i - 1].name; me[p].gap = L[i - 1].n - L[i].n + 1; } }

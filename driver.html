@@ -453,6 +453,11 @@ body.omar .earnhero{box-shadow:0 10px 24px rgba(46,74,30,.22)}
 .banner .ic{width:20px;height:20px;color:var(--gold);flex:none}
 .banner.up{background:var(--ok-wash);color:var(--ok)}
 .banner.up .ic{color:var(--ok)}
+.lb .place{width:26px;height:26px;border-radius:13px;display:grid;place-items:center;font-size:13px;font-weight:600;color:#fff;flex:none;background:var(--silver)}
+.lb .place.p1{background:var(--gold)} .lb .place.p3{background:var(--bronze)} .lb .place:empty{background:none}
+.lb .r.mine{box-shadow:inset 0 0 0 2px var(--red);border-radius:12px}
+.lb .r.restlbl{padding-top:4px;padding-bottom:0;min-height:0}
+.lb .r.rest .m b{font-weight:500}
 /* ---------- account ---------- */
 .profile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:22px 16px}
 .profile .ring{border-radius:50%;padding:3px;background:var(--red);display:block}
@@ -738,7 +743,7 @@ window.appResume=()=>{if(st.refreshToken)refresh()};
 let appUpdate=false;
 /* Which version each driver has: shown on his "me" page and sent to the shop's drivers map. */
 function appVer(){if(!APP)return 'browser';let v=0;try{v=+DriverApp.version()||0}catch(e){}return v?'1.0.'+v:'app'}
-const PAGE_VER='27.12.3';   // bump on every change to this page, so everyone can tell which one they have
+const PAGE_VER='27.12.4';   // bump on every change to this page, so everyone can tell which one they have
 function verTxt(v){return (v==='browser'?'صفحة الدرايفر (آيفون/متصفّح)':v==='app'?'التطبيق: نسخة قديمة':'التطبيق '+v)+' · نسخة الصفحة '+PAGE_VER}
 let verSent='';
 // the position writes replace the whole record, so the version is sent again every 5 minutes (it kept disappearing from the map)
@@ -1078,29 +1083,41 @@ function render(){if(st.uid&&!ui.board)boardCache();
   $('#tabs').querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab===ui.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
     b.onclick=()=>{stopScan();ui.view=b.dataset.tab;ui.err='';render();if(ui.view==='earn')loadWeek();if(ui.view==='board')loadBoard()}});
   if(ui.view==='board'){
-    // 27 Dec: morning and night ranked apart, "yesterday" once the shifts are closed, each month from zero
-    const P={day:'مبارح',month:'هالشهر'},PREV={day:'اليوم يلي قبلو',month:'الشهر الماضي'},p=ui.boardP;
+    // 27 Dec (Tarek): closed days only (yesterday / this week / this month up to yesterday). On top the first three of all
+    // shifts; under it the same table for the morning and the night: the first three with their numbers, everyone else by
+    // name only (no place, no number), so nobody is shown as last. Each driver sees his own number and how close he is.
+    const P={day:'مبارح',week:'هالجمعة',month:'هالشهر'},PREV={day:'اليوم يلي قبلو',week:'الجمعة الماضية لنفس اليوم',month:'الشهر الماضي لنفس اليوم'};
+    if(!P[ui.boardP])ui.boardP='day';const p=ui.boardP;
     const SH={am:'شيفت الصبح',pm:'شيفت الليل'},M=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
-    const B=ui.board||{},per=B[p]&&!Array.isArray(B[p])?B[p]:{am:[],pm:[]};
-    const mine=(ui.boardMe&&ui.boardMe.shift)==='pm'?'pm':'am',other=mine==='am'?'pm':'am';
-    const m=(ui.boardMe&&ui.boardMe[p])||{n:0,prev:0},d=m.n-m.prev,top=per[mine]||[],top2=per[other]||[];
+    const B=ui.board||{},per=B[p]&&!Array.isArray(B[p])?B[p]:{am:[],pm:[],amRest:[],pmRest:[],all:[]};
+    const mine=(ui.boardMe&&ui.boardMe.shift)==='pm'?'pm':'am';
+    const m=((ui.boardMe||{}).rank||{})[p]||(ui.boardMe&&ui.boardMe[p])||{n:0,prev:0},d=m.n-m.prev;
     const pod=(x,i)=>x?`<div class="pod p${i+1}${x.uid===st.uid?' me':''}"><div class="ring">${i===0?'<svg class="ic crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18 4 7l5 4 3-6 3 6 5-4 2 11z"/></svg>':''}<span class="avatar">${avIn(x.name,picOf(x.uid))}</span><span class="rank">${i+1}</span></div>
         <div class="plinth"><b>${esc(x.name)}${x.uid===st.uid?' (إنت)':''}</b><span>${x.n} توصيلة</span></div></div>`:'<div></div>';
-    const row=(x,i)=>`<div class="r"><span class="avatar sm">${avIn(x.name,picOf(x.uid))}</span><div class="m"><b>${i+1} · ${esc(x.name)}</b></div><b>${x.n}</b></div>`;
-    const dayTxt=p==='day'&&per.wd?' · '+esc(per.wd.slice(8,10)+'/'+per.wd.slice(5,7)):'';
+    const fmtD=k=>k?esc(k.slice(8,10)+'/'+k.slice(5,7)):'';
+    const when=p==='day'&&per.wd?fmtD(per.wd):p==='week'&&per.from?fmtD(per.from)+' – '+fmtD(per.to):p==='month'&&per.m?(M[+per.m.slice(5,7)-1]||''):'';
+    const table=sh=>{const top=per[sh]||[],rest=per[sh+'Rest']||[];
+      if(!top.length)return `<div class="card lbl" style="text-align:center">${p==='day'?'النتيجة بتبيّن بعد ما يتسكّر الشيفت':'لسّا ما في توصيلات'}</div>`;
+      return `<div class="rowlist lb">${top.map((x,i)=>`<div class="r${x.uid===st.uid?' mine':''}"><span class="place p${i+1}">${i+1}</span><span class="avatar sm">${avIn(x.name,picOf(x.uid))}</span><div class="m"><b>${esc(x.name)}${x.uid===st.uid?' (إنت)':''}</b></div><b>${x.n}</b></div>`).join('')}
+        ${rest.length?`<div class="r restlbl"><div class="m"><small>كمان بالشيفت، كل واحد عم يشتغل على رقمو</small></div></div>${rest.map(x=>`<div class="r rest${x.uid===st.uid?' mine':''}"><span class="place"></span><span class="avatar sm">${avIn(x.name,picOf(x.uid))}</span><div class="m"><b>${esc(x.name)}${x.uid===st.uid?' (إنت)':''}</b></div>${x.uid===st.uid?`<b>${m.n}</b>`:''}</div>`).join('')}`:''}</div>`;};
     const champs=(B.champs||[]).filter(c=>c&&c.m);
     const champName=c=>c?esc(c.name)+' ('+c.n+')':'—';
+    const banner=m.place===1?`<div class="banner"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18 4 7l5 4 3-6 3 6 5-4 2 11z"/></svg>إنت الأول ${P[p]} بـ${SH[mine]}</div>`
+      :m.place&&m.ahead?`<div class="banner"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>ناقصك ${m.gap} ${m.gap===1?'توصيلة':'توصيلات'} تا تسبق ${esc(m.ahead)}</div>`
+      :m.toTop3>0?`<div class="banner"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>ناقصك ${m.toTop3} ${m.toTop3===1?'توصيلة':'توصيلات'} تا تفوت عالأوائل بـ${SH[mine]}</div>`:'';
+    const up=!m.place&&d>0?`<div class="banner up"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>زدت ${d} عن ${PREV[p]}، كمّل هيك</div>`:'';
     app.innerHTML=`<div class="seg" role="tablist">${Object.keys(P).map(k=>`<button type="button" role="tab" aria-selected="${k===p}" data-p="${k}">${P[k]}</button>`).join('')}</div>
       <div class="card mecard"><span class="avatar">${avIn(st.name,myPhoto())}</span><div class="m">
-        <span>${m.place?'ترتيبك '+P[p]+' بـ'+SH[mine]:'توصيلاتك '+P[p]}</span><b>${m.place?m.place+' <small>من الأوائل</small>':m.n}</b>
-        <span>${m.place?m.n+' توصيلة':PREV[p]+' '+m.prev}</span></div></div>
-      ${m.place===1?`<div class="banner"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18 4 7l5 4 3-6 3 6 5-4 2 11z"/></svg>إنت الأول ${P[p]} بـ${SH[mine]}</div>`:m.place&&m.ahead?`<div class="banner"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>ناقصك ${m.gap} ${m.gap===1?'توصيلة':'توصيلات'} تا تسبق ${esc(m.ahead)}</div>`:!m.place&&d>0?`<div class="banner up"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>زدت ${d} عن ${PREV[p]}</div>`:''}
-      <div class="sec">أوائل ${SH[mine]} ${P[p]}${dayTxt}</div>
-      ${top.length?`<div class="podium">${pod(top[1],1)}${pod(top[0],0)}${pod(top[2],2)}</div>`:`<div class="card lbl" style="text-align:center">${p==='day'?'نتيجة مبارح بتبيّن بعد ما يتسكّر الشيفت':'بعد ما في توصيلات هالشهر'}</div>`}
-      ${top2.length?`<div class="sec">أوائل ${SH[other]} ${P[p]}</div><div class="rowlist">${top2.map(row).join('')}</div>`:''}
-      ${champs.length?`<div class="sec">أبطال الأشهر</div><div class="rowlist">${champs.map(c=>`<div class="r"><div class="m"><b>${M[+c.m.slice(5,7)-1]||esc(c.m)} ${esc(c.m.slice(0,4))}</b><small>الصبح: ${champName(c.am)} · الليل: ${champName(c.pm)}</small></div></div>`).join('')}</div>`:''}
+        <span>${m.place?'ترتيبك '+P[p]+' بـ'+SH[mine]:'توصيلاتك '+P[p]+' بشيفتك'}</span><b>${m.place?m.place+' <small>من الأوائل</small>':m.n}</b>
+        <span>${m.place?m.n+' توصيلة':PREV[p]+': '+m.prev}</span></div></div>
+      ${banner}${up}
+      <div class="sec">الأوائل بكل الشفتات ${P[p]}${when?'، '+when:''}</div>
+      ${(per.all||[]).length?`<div class="podium">${pod(per.all[1],1)}${pod(per.all[0],0)}${pod(per.all[2],2)}</div>`:`<div class="card lbl" style="text-align:center">${p==='day'?'نتيجة مبارح بتبيّن بعد ما يتسكّر الشيفت':'لسّا ما في توصيلات'}</div>`}
+      <div class="sec">${SH.am}</div>${table('am')}
+      <div class="sec">${SH.pm}</div>${table('pm')}
+      ${champs.length?`<div class="sec">أبطال الأشهر</div><div class="rowlist">${champs.map(c=>`<div class="r"><div class="m"><b>${M[+c.m.slice(5,7)-1]||esc(c.m)} ${esc(c.m.slice(0,4))}</b><small>الصبح: ${champName(c.am)}، الليل: ${champName(c.pm)}</small></div></div>`).join('')}</div>`:''}
       ${streakHtml()}${medalsHtml()}
-      <p class="lbl" style="text-align:center;font-size:13px">بتنحسب بس الطلبيات يلي كبست عليها «توصّلت»، وكل واحد بشيفتو${B.updatedAt?' · آخر تحديث '+esc(new Date(B.updatedAt).toLocaleTimeString('ar-LB-u-nu-latn',{hour:'2-digit',minute:'2-digit'})):''}</p>`;
+      <p class="lbl" style="text-align:center;font-size:13px">بتنحسب الطلبيات يلي بالدفتر وبالأبليكيشن، وكل واحد بشيفتو. النتيجة بعد ما يتسكّر النهار${B.updatedAt?'، آخر تحديث '+esc(new Date(B.updatedAt).toLocaleTimeString('ar-LB-u-nu-latn',{hour:'2-digit',minute:'2-digit'})):''}</p>`;
     app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ui.boardP=b.dataset.p;render()});
     return;
   }
