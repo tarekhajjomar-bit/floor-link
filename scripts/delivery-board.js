@@ -140,11 +140,13 @@ const dayMs = 864e5;
       for (let k = yWD, i = 0; i < 70; i++, k = prevDay(k)) { if (open.has(k)) break; if (all[k] > 0) streak++; else if (k < (worked[0] || k)) break; }
       if ((all[curWD] || 0) > 0) streak++;   // today counts once he delivered (an order he carries now is no fault)
       me.streak = { n: streak, best: Math.max(streak, (oldMe.streak || {}).best || 0) };
-      // month medals on his own level: bronze = his usual month, silver +10 %, gold +20 % (fixed from before this month when there is history)
+      // month medals on his own level: bronze = his usual month, then silver and gold each at least 25 deliveries further (fixed from before this month when there is history)
       const before = Object.keys(all).filter((k) => k < mon + "-01" && all[k] > 0);
       const perDay = (ks) => ks.length ? ks.reduce((a, k) => a + all[k], 0) / ks.length : 0;
       const base = Math.max(26, Math.round((before.length >= 7 ? perDay(before.slice(-30)) : perDay(worked.filter((k) => k.slice(0, 7) === mon))) * 26));
-      me.tiers = { b: base, s: Math.ceil(base * 1.1), g: Math.ceil(base * 1.2), m: mon };
+      // 27 Dec (Tarek): the medals must be clearly apart, at least 25 deliveries between bronze, silver and gold
+      const step = Math.max(25, Math.ceil(base * 0.1));
+      me.tiers = { b: base, s: base + step, g: base + 2 * step, m: mon };
       const got = me.month.n >= me.tiers.g ? "g" : me.month.n >= me.tiers.s ? "s" : me.month.n >= me.tiers.b ? "b" : "";
       const rankT = { "": 0, b: 1, s: 2, g: 3 };
       me.medals = Object.assign({}, oldMe.medals || {});
