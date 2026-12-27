@@ -340,6 +340,15 @@ body.omar .primary,body.omar .okbtn,body.omar .gobtn{box-shadow:0 6px 16px rgba(
 @keyframes mdspin{from{transform:rotateY(0)}to{transform:rotateY(720deg)}}
 @keyframes mdwin{0%{transform:scale(.2) rotateY(0);opacity:0}55%{transform:scale(1.15) rotateY(540deg);opacity:1}100%{transform:scale(1) rotateY(720deg)}}
 @media (prefers-reduced-motion:reduce){.medal.spin .md img,.medal.new .md img{animation:none}}
+.motmcard{background:linear-gradient(180deg,#fff7e0,#fff 70%);border:1px solid #f1dfa6}
+.motmcard .mh{font-weight:700;font-size:17px;text-align:center;margin-bottom:12px}
+.motms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.motm{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}
+.motm .mring{position:relative;width:84px;height:84px;border-radius:50%;padding:4px;background:#e8b832;margin-bottom:6px}
+.motm .mring .avatar{width:76px;height:76px;font-size:28px;border:3px solid #fff}
+.motm .crown{position:absolute;top:-18px;left:50%;transform:translateX(-50%);width:30px;height:30px;color:#d9a520;fill:#e8b832;stroke:#b8860b}
+.motm small{font-size:12px;color:var(--soft)}.motm b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.motm span{font-size:13px;color:var(--soft)}
+.motm.me b{color:var(--red)}
 .avatar{overflow:hidden}.avatar.sm{width:32px;height:32px;font-size:14px;flex:none}.avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 .topcard .avatar{width:42px;height:42px;border:0;cursor:pointer;font:inherit;font-weight:600}
 .topcard .t{flex:1;min-width:0;text-align:center;line-height:1.2}
@@ -754,7 +763,7 @@ if(APP)fetch('driver-app/latest.json?t='+Date.now(),{cache:'no-store'}).then(r=>
   if(j&&j.code>v){appUpdate=true;if(ui.view==='home')render()}}).catch(()=>{});
 /* ---------- leaderboard (Dec 2026): delivered orders per driver of the same store, so they push each other.
    Counts only, never money. The shop's server job writes delivery_board/{company}; drivers only read it. ---------- */
-ui.boardP=ui.boardP==='month'?'month':'day';
+ui.boardP=ui.boardP||'month';   // 27 Dec: the board opens on the month (driver of the month first)
 // the last board (with the photos) is kept on the phone so the ranking and photos show at once, then refresh
 function boardCache(){try{const c=JSON.parse(localStorage.getItem('drv_board_'+st.uid)||'null');if(c){if(!ui.board)ui.board=c.b;if(!ui.boardMe)ui.boardMe=c.m}}catch(e){}}
 async function loadBoard(){
@@ -1086,8 +1095,8 @@ function render(){if(st.uid&&!ui.board)boardCache();
     // 27 Dec (Tarek): closed days only (yesterday / this week / this month up to yesterday). On top the first three of all
     // shifts; under it the same table for the morning and the night: the first three with their numbers, everyone else by
     // name only (no place, no number), so nobody is shown as last. Each driver sees his own number and how close he is.
-    const P={day:'مبارح',week:'هالجمعة',month:'هالشهر'},PREV={day:'اليوم يلي قبلو',week:'الجمعة الماضية لنفس اليوم',month:'الشهر الماضي لنفس اليوم'};
-    if(!P[ui.boardP])ui.boardP='day';const p=ui.boardP;
+    const P={month:'هالشهر',week:'هالجمعة',day:'مبارح'},PREV={day:'اليوم يلي قبلو',week:'الجمعة الماضية لنفس اليوم',month:'الشهر الماضي لنفس اليوم'};
+    if(!P[ui.boardP])ui.boardP='month';const p=ui.boardP;
     const SH={am:'شيفت الصبح',pm:'شيفت الليل'},M=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
     const B=ui.board||{},per=B[p]&&!Array.isArray(B[p])?B[p]:{am:[],pm:[],amRest:[],pmRest:[],all:[]};
     const mine=(ui.boardMe&&ui.boardMe.shift)==='pm'?'pm':'am';
@@ -1106,7 +1115,13 @@ function render(){if(st.uid&&!ui.board)boardCache();
       :m.place&&m.ahead?`<div class="banner"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>ناقصك ${m.gap} ${m.gap===1?'توصيلة':'توصيلات'} تا تسبق ${esc(m.ahead)}</div>`
       :m.toTop3>0?`<div class="banner"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>ناقصك ${m.toTop3} ${m.toTop3===1?'توصيلة':'توصيلات'} تا تفوت عالأوائل بـ${SH[mine]}</div>`:'';
     const up=!m.place&&d>0?`<div class="banner up"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>زدت ${d} عن ${PREV[p]}، كمّل هيك</div>`:'';
+    // 27 Dec (Tarek): the driver of the month comes first, one for the morning and one for the night
+    const MO=B.month&&!Array.isArray(B.month)?B.month:{},moName=MO.m?(M[+MO.m.slice(5,7)-1]||''):'';
+    const hero=(x,sh)=>x?`<div class="motm${x.uid===st.uid?' me':''}"><div class="mring"><svg class="ic crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18 4 7l5 4 3-6 3 6 5-4 2 11z"/></svg><span class="avatar">${avIn(x.name,picOf(x.uid))}</span></div>
+      <small>${SH[sh]}</small><b>${esc(x.name)}${x.uid===st.uid?' (إنت)':''}</b><span>${x.n} توصيلة</span></div>`:'';
+    const heroes=p==='month'&&((MO.am||[])[0]||(MO.pm||[])[0])?`<div class="card motmcard"><div class="mh">درايفر الشهر${moName?' · '+moName:''}</div><div class="motms">${hero((MO.am||[])[0],'am')}${hero((MO.pm||[])[0],'pm')}</div></div>`:'';
     app.innerHTML=`<div class="seg" role="tablist">${Object.keys(P).map(k=>`<button type="button" role="tab" aria-selected="${k===p}" data-p="${k}">${P[k]}</button>`).join('')}</div>
+      ${heroes}
       <div class="card mecard"><span class="avatar">${avIn(st.name,myPhoto())}</span><div class="m">
         <span>${m.place?'ترتيبك '+P[p]+' بـ'+SH[mine]:'توصيلاتك '+P[p]+' بشيفتك'}</span><b>${m.place?m.place+' <small>من الأوائل</small>':m.n}</b>
         <span>${m.place?m.n+' توصيلة':PREV[p]+': '+m.prev}</span></div></div>
