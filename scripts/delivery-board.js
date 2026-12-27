@@ -151,6 +151,7 @@ const dayMs = 864e5;
     }
     board.champs = board.champs.slice(0, 12);
     batch.set(db.doc("delivery_board/" + co), board);
+    const tierLog = [];
     for (const d of team) {
       const c = per[d.uid] || {}, sh = shiftOf(d.uid);
       const me = { updatedAt, company: co, shift: sh, pic: (board.pics[d.uid] || {}).i || "",
@@ -186,7 +187,9 @@ const dayMs = 864e5;
       me.record = oldBest && best > oldBest ? worked[worked.length - 1] : (oldMe.record || "");
       me.life = (await db.collection("delivery_requests").where("driverUid", "==", d.uid).where("status", "==", "delivered").count().get()).data().count;
       batch.set(db.doc("delivery_board_me/" + d.uid), me);
+      tierLog.push(me.tiers.b + "/" + me.tiers.s + "/" + me.tiers.g + " (month so far " + me.month.n + ")");
     }
+    console.log("MEDALS", co, "bronze/silver/gold per driver:", tierLog.join(" ; "));
     console.log("BOARD", co, "| drivers:", team.length, "| with photo:", Object.keys(board.pics).length, "| photos KB:", Math.round(JSON.stringify(board.pics).length / 1024), "| month am:", board.month.am.map((x) => x.n).join(","), "| month pm:", board.month.pm.map((x) => x.n).join(","), "| yesterday", yWD, "am:", board.day.am.map((x) => x.n).join(","), "pm:", board.day.pm.map((x) => x.n).join(","), "| champs:", board.champs.length);
   }
   await batch.commit();
