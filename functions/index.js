@@ -162,6 +162,15 @@ sched("expiryPulls", "every 10 minutes", N.checkExpiryPulls);
 sched("merchandiserReminder", "0 10 * * *", N.merchandiserReminder);
 sched("supervisorReminder", "0 20 * * *", N.checkSupervisorReminders);
 sched("expirySummary", "0 21 * * *", N.sendDailyExpirySummary);
+// Dec 2026: manager's morning report (07:30) and reminders to whoever has open tasks (10:00, 17:00).
+sched("morningReport", "30 7 * * *", N.morningReport);
+sched("taskReminders", "0 10,17 * * *", N.taskReminders);
+// A task is created -> push its owner at once.
+exports.taskNow = onDocumentCreated("floor_tasks/{id}", async (event) => {
+  const d = event.data.data();
+  if (!d || !d.assigneeId) return;
+  await pushTo([d.assigneeId], "📌 مهمة جديدة من المدير", String(d.title || "").slice(0, 140), "task", event.params.id);
+});
 // Each merchandiser: items of theirs within 30 days to re-count and re-check (skips items updated in the last 2 days).
 sched("expiryFollowUp", "0 11 * * *", N.merchandiserExpiryFollowUp);
 

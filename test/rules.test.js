@@ -278,6 +278,16 @@ async function main() {
     await assertFails(employee.doc("quick_shortages/qs1").delete());
     await assertSucceeds(manager.doc("quick_shortages/qs1").delete());
   });
+  await check("tasks + overstock: staff can file/tick them, only the manager deletes", async () => {
+    await assertSucceeds(manager.doc("floor_tasks/ft1").set({ title: "t", assigneeId: "emp", status: "open" }));
+    await assertSucceeds(employee.doc("floor_tasks/ft1").update({ status: "done" }));
+    await assertFails(employee.doc("floor_tasks/ft1").delete());
+    await assertSucceeds(manager.doc("floor_tasks/ft1").delete());
+    await assertSucceeds(employee.doc("overstock_reports/os1").set({ item: "x", qty: "3", resolved: false }));
+    await assertFails(employee.doc("overstock_reports/os1").delete());
+    await assertSucceeds(manager.doc("overstock_reports/os1").update({ resolved: true }));
+    await assertSucceeds(manager.doc("overstock_reports/os1").delete());
+  });
   await check("open collections: staff create/update, only the manager deletes", async () => {
     await assertSucceeds(employee.doc("chef_orders/co2").set({ title: "y", status: "new" }));
     await assertSucceeds(employee.doc("chef_orders/co1").update({ status: "ready" }));

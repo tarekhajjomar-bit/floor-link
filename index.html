@@ -1815,7 +1815,7 @@ html[dir="rtl"] .xm-ny .en{display:none;} html[dir="rtl"] .xm-ny .ar{display:inl
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v138</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v139</span>
         <script>/* Shown as v1.2.0 style: 120 -> 1.2.0, 121 -> 1.2.1, 200 -> 2.0.0. The "build vNNN" text stays the source. */
         (function(){ var e=document.getElementById("appBuild"); var m=e && e.textContent.match(/build v(\d+)/); if(!m) return; var n=+m[1];
           e.textContent="v"+Math.floor(n/100)+"."+(Math.floor(n/10)%10)+"."+(n%10); e.title="build "+n; })();</script>
@@ -2205,7 +2205,12 @@ en:{
   quickShortageSaveBtn:"Add",
   quickShortageSavedToast:"Added.",
   quickShortageAnotherHint:"Saved — add another, or close when you're done.",
-  quickShortagesTitle:"Quick shortages", osBtn:"Overstock — scan & report", osTitle:"Overstock", osNameLbl:"Item", osQtyLbl:"Quantity we have in excess", osQtyPh:"e.g. 12 cartons", osNoteLbl:"Note (optional)", osSave:"Send report", osSaved:"Overstock reported.", osReq:"Enter the item name and the quantity.", osBoard:"Overstock reports", osEmpty:"No overstock reports.", osResolve:"Handled", osScanAgain:"Report another item",
+  quickShortagesTitle:"Quick shortages", tkMine:"My tasks", tkDone:"Done", tkDoneProof:"Done + photo", tkDueLbl:"due", tkOverdue:"Overdue", tkFrom:"from the manager",
+ tkNew:"New task", tkTitleLbl:"What needs to be done?", tkAssignLbl:"Who", tkDueSel:"Due", tkDue0:"Today", tkDue1:"Tomorrow", tkDue3:"In 3 days", tkDue7:"In a week",
+ tkSave:"Send task", tkSaved:"Task sent.", tkNeed:"Write the task and choose who.", tkBoard:"Tasks", tkOpenLbl:"Open", tkDoneLbl:"Done recently", tkNone:"No open tasks.",
+ tkCancel:"Cancel task", tkCancelQ:"Cancel this task?", tkToTask:"Make it a task", tkBack:"Back", tkDoneBy:"done by",
+ todayTasks:"Open tasks", todayOverstock:"Overstock reports", todayExpActions:"Expiry — needs action", eaTitle:"Expiry action list", eaEmpty:"Nothing needs action now.",
+ eaUrgent:"15 days or less — pull or deep discount", eaSoon:"16–30 days — discount or move to the front", eaWatch:"31–45 days — keep an eye", eaDays:"d", eaAsk:"Pull / discount request", eaPending:"Request already sent", eaWho:"scanned by", osBtn:"Overstock — scan & report", osTitle:"Overstock", osNameLbl:"Item", osQtyLbl:"Quantity we have in excess", osQtyPh:"e.g. 12 cartons", osNoteLbl:"Note (optional)", osSave:"Send report", osSaved:"Overstock reported.", osReq:"Enter the item name and the quantity.", osBoard:"Overstock reports", osEmpty:"No overstock reports.", osResolve:"Handled", osScanAgain:"Report another item",
  dupTitle:"⚠️ This item was already scanned", dupLine:"Expiry %e · quantity %q · scanned %d by %n", dupHint:"Check before adding it again.",
   qsfAll:"All branches", qsfOmar:"Al-Hajj Omar (Abrin + Mina)", qsfLabel:"Show shortages for",
   quickShortagesEmpty:"No shortages logged.",
@@ -2610,7 +2615,12 @@ ar:{
   quickShortageSaveBtn:"إضافة",
   quickShortageSavedToast:"تمت الإضافة.",
   quickShortageAnotherHint:"تم الحفظ — ضيف واحد كمان، أو سكّر إذا خلصت.",
-  quickShortagesTitle:"النواقص السريعة", osBtn:"أوفر ستوك — سكان وإبلاغ", osTitle:"أوفر ستوك", osNameLbl:"الايتم", osQtyLbl:"الكمية الزايدة عنا", osQtyPh:"مثلاً 12 كرتونة", osNoteLbl:"ملاحظة (اختياري)", osSave:"ابعت البلاغ", osSaved:"تم إبلاغ الأوفر ستوك.", osReq:"اكتب اسم الايتم والكمية.", osBoard:"بلاغات الأوفر ستوك", osEmpty:"ما في بلاغات أوفر ستوك.", osResolve:"تمت المعالجة", osScanAgain:"بلّغ عن ايتم تاني",
+  quickShortagesTitle:"النواقص السريعة", tkMine:"مهامي", tkDone:"تمت", tkDoneProof:"تمت + صورة", tkDueLbl:"الموعد", tkOverdue:"متأخرة", tkFrom:"من المدير",
+ tkNew:"مهمة جديدة", tkTitleLbl:"شو لازم ينعمل؟", tkAssignLbl:"مين", tkDueSel:"الموعد", tkDue0:"اليوم", tkDue1:"بكرة", tkDue3:"بعد 3 أيام", tkDue7:"بعد أسبوع",
+ tkSave:"ابعت المهمة", tkSaved:"انبعتت المهمة.", tkNeed:"اكتب المهمة واختار مين.", tkBoard:"المهام", tkOpenLbl:"مفتوحة", tkDoneLbl:"خلصت مؤخراً", tkNone:"ما في مهام مفتوحة.",
+ tkCancel:"إلغاء المهمة", tkCancelQ:"إلغاء هالمهمة؟", tkToTask:"حوّلها لمهمة", tkBack:"رجوع", tkDoneBy:"خلصها",
+ todayTasks:"مهام مفتوحة", todayOverstock:"بلاغات أوفر ستوك", todayExpActions:"إكسبايري — بدو إجراء", eaTitle:"قايمة إجراءات الإكسبايري", eaEmpty:"ما في شي بدو إجراء هلق.",
+ eaUrgent:"15 يوم أو أقل — سحب أو خصم قوي", eaSoon:"16–30 يوم — خصم أو نقله لقدّام", eaWatch:"31–45 يوم — خلّي عينك عليه", eaDays:"يوم", eaAsk:"طلب سحب / خصم", eaPending:"انبعت طلب", eaWho:"سكان", osBtn:"أوفر ستوك — سكان وإبلاغ", osTitle:"أوفر ستوك", osNameLbl:"الايتم", osQtyLbl:"الكمية الزايدة عنا", osQtyPh:"مثلاً 12 كرتونة", osNoteLbl:"ملاحظة (اختياري)", osSave:"ابعت البلاغ", osSaved:"تم إبلاغ الأوفر ستوك.", osReq:"اكتب اسم الايتم والكمية.", osBoard:"بلاغات الأوفر ستوك", osEmpty:"ما في بلاغات أوفر ستوك.", osResolve:"تمت المعالجة", osScanAgain:"بلّغ عن ايتم تاني",
  dupTitle:"⚠️ هيدا الايتم انعمل له سكان قبل", dupLine:"الصلاحية %e · الكمية %q · انسكان %d من %n", dupHint:"دقّق قبل ما تضيفه مرة تانية.",
   qsfAll:"كل الفروع", qsfOmar:"الحاج عمر (عبرين + الميناء)", qsfLabel:"نواقص أي فرع",
   quickShortagesEmpty:"ما في نواقص مسجّلة.",
@@ -3010,7 +3020,7 @@ var S = {
   alertExpanded: {},
   trackFilters: {company:"", employee:"", category:""},
   trackContext: null,
-  quickShortages: [], overstock: [], osForm: null,
+  quickShortages: [], overstock: [], osForm: null, floorTasks: [], floorTasksLoaded: false, taskModal: null, todaySub: null,
   suggestions: [], ideaBoard: [], suggestionsLoaded: false, ideasOpen: false, ideaModal: null,
   quickShortagesLoaded: false,
   quickShortageModal: null,
@@ -3173,6 +3183,7 @@ function ensureSubs(){
   if(!S.db || !S.currentUser || isViewerUser()) return;   // viewers use subscribeViewerData()
   var mgr = isManagerUser(), mode = S.appMode, dash = S.view === "dashboard";
   startSub("voice", subscribeVoice);
+  if(S.currentUser.role !== "kitchen") startSub("tasks", subscribeFloorTasks);
   if(S.currentUser.role !== "kitchen") startSub("ideas", subscribeSuggestions);
   if(S.currentUser.role !== "kitchen") startSub("chats", subscribeChats);
   if(isManagerUser() && mode === "accounts") startSub("userPrivate", subscribeUserPrivate);
@@ -5250,7 +5261,7 @@ function renderOpenShortagesBoard(){
       return '<div class="alert-row">' +
         '<div style="flex:1; min-width:0;"><b style="font-size:13.5px; display:block;">'+esc(s.item)+(s.source === "customer" ? ' <span class="qs-cust">'+esc(t("dqsCustomerTag"))+'</span>' : '')+'</b>' +
         '<span class="hint">'+esc(companyName(s.company))+' · '+esc(s.fullName||"")+' · '+fmtDateTime(s.createdAt)+'</span></div>' +
-        (isViewerUser() ? '' : '<button type="button" class="link-btn" data-resolve-shortage="'+s.id+'">'+t("quickShortageResolveBtn")+'</button>') +
+        (isViewerUser() ? '' : '<div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;"><button type="button" class="link-btn" data-resolve-shortage="'+s.id+'">'+t("quickShortageResolveBtn")+'</button><button type="button" class="link-btn" data-task-from="shortage" data-task-id="'+s.id+'">'+esc(t("tkToTask"))+'</button></div>') +
       '</div>';
     }).join("");
   }
@@ -5266,7 +5277,7 @@ function renderOverstockBoard(){
   else html += open.map(function(o){
     return '<div class="alert-row"><div style="flex:1; min-width:0;"><b style="font-size:13.5px; display:block;">'+esc(o.item)+' — '+esc(o.qty)+'</b>' +
       '<span class="hint">'+esc(companyName(o.company))+' · '+esc(o.fullName||"")+' · '+fmtDateTime(o.createdAt)+(o.note ? ' · '+esc(o.note) : '')+'</span></div>' +
-      (isViewerUser() ? '' : '<button type="button" class="link-btn" data-resolve-overstock="'+o.id+'">'+esc(t("osResolve"))+'</button>') + '</div>';
+      (isViewerUser() ? '' : '<div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;"><button type="button" class="link-btn" data-resolve-overstock="'+o.id+'">'+esc(t("osResolve"))+'</button><button type="button" class="link-btn" data-task-from="overstock" data-task-id="'+o.id+'">'+esc(t("tkToTask"))+'</button></div>') + '</div>';
   }).join("");
   return html + '</div>';
 }
@@ -5354,7 +5365,7 @@ document.addEventListener("click", function(e){
   S.db.doc("handovers/"+id).update(upd).then(function(){ Object.assign(l, upd); renderForm(); }).catch(function(){ b.disabled = false; toast(t("connError")); });
 });
 function mgrNotesHtml(){
-  return mgrNotesForMe().map(function(l){
+  return myTasksHtml() + mgrNotesForMe().map(function(l){
     return '<div class="mn-card" data-mn-card="'+esc(l.id)+'"><div class="mn-h"><span class="mn-ico">📝</span><b>'+esc(t("mnTitle"))+'</b></div>' +
       '<div class="mn-sub">'+esc(t("mnSub"))+' · '+esc(fmtDate(l.createdAt))+(l.company ? ' · '+esc(companyName(l.company)) : '')+'</div>' +
       '<p class="mn-text">'+esc(l.managerNote)+'</p>' +
@@ -5876,6 +5887,7 @@ function logCard(l){
       body += '<div class="mgr-box">';
       body += '<label class="mgr-lbl">'+t("mgrNoteLbl")+'</label>';
       body += '<div class="field"><textarea placeholder="'+t("mgrNotePh")+'" data-mgrnote="'+l.id+'">'+esc(l.managerNote||"")+'</textarea></div>';
+      body += '<button type="button" class="link-btn" data-task-from="note" data-task-id="'+l.id+'" style="margin:2px 0 6px;">'+esc(t("tkToTask"))+'</button>';
       body += '<label class="hint" style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;"><input type="checkbox" data-mgrforce="'+l.id+'"'+(l.managerNoteForce ? ' checked' : '')+' style="width:auto;margin-top:3px;"><span>'+esc(t("mnForceLbl"))+'</span></label>';
       if(l.managerNote && l.managerNoteAt){
         body += '<p class="mn-status '+(l.mnDoneAt ? "done" : (l.mnSeenAt ? "seen" : "wait"))+'">' +
@@ -6611,7 +6623,7 @@ function renderMerchDashboard(){
     return '<option value="'+r[0]+'"'+(S.merchFilters.range===r[0]?" selected":"")+'>'+r[1]+'</option>';
   }).join("");
 
-  var html = ideasCardHtml() + renderOpenShortagesBoard() + renderOverstockBoard();
+  var html = myTasksHtml() + ideasCardHtml() + renderOpenShortagesBoard() + renderOverstockBoard();
   html += '<div class="filters">' +
     '<select id="mfilt_company">'+companyOpts+'</select>' +
     '<select id="mfilt_status">'+statusOpts+'</select>' +
@@ -6653,11 +6665,16 @@ function todayStats(){
   var short = (S.quickShortages || []).filter(function(x){ return !x.resolved && qsFilterMatch(qf, x.company); }).length;
   var exp = (S.trackedItems || []).filter(function(i){ var d = i.expiryDate ? computeDaysLeft(i.expiryDate) : null; return d !== null && d <= 3; }).length;
   var notes = (S.logs || []).filter(function(l){ return l.managerNoteAt && String(l.managerNote||'').trim() && !l.mnSeenAt && new Date(l.managerNoteAt) > new Date(Date.now() - 14*86400000); }).length;
-  return {handovers:ho.length, merch:mr.length, pending:pend, problems:prob, shortages:short, expiring:exp, unread:chatUnreadTotal(), notes:notes};
+  var tasksOpen = (S.floorTasks || []).filter(function(x){ return x.status === "open"; }), tasksLate = tasksOpen.filter(taskIsOverdue).length;
+  var over = (S.overstock || []).filter(function(x){ return !x.resolved && qsFilterMatch(qf, x.company); }).length;
+  var act = expiryActionItems().filter(function(x){ return !openPullFor(x.item.id); }).length;
+  return {handovers:ho.length, merch:mr.length, pending:pend, problems:prob, shortages:short, expiring:exp, unread:chatUnreadTotal(), notes:notes, tasks:tasksOpen.length, tasksLate:tasksLate, overstock:over, expActions:act};
 }
 function todayRefresh(){ if(S.appMode === "today") try{ renderToday(); }catch(e){} }
 function renderToday(){
   updateUserChip(); setActiveTab(); updateDeptSwitch(); ensureSubs();
+  if(S.todaySub === "tasks"){ document.getElementById("main").innerHTML = tasksBoardHtml(); return; }
+  if(S.todaySub === "expiry"){ document.getElementById("main").innerHTML = expiryActionsHtml(); return; }
   var st = todayStats();
   var ld = {ho:!!S.logsLoaded, mr:!!S.merchLogsLoaded, sh:!!S.quickShortagesLoaded, ex:!!S.trackedItemsLoaded, ch:!!S.chatsLoaded};
   ld.prob = ld.ho && ld.mr;
@@ -6669,7 +6686,7 @@ function renderToday(){
     var v = !ready ? sk : (hot && val ? '<b class="tdy-bd">'+val+'</b>' : '<em>'+val+'</em>');
     return '<button type="button" class="tdy-row" data-tdy="'+act+'"><span class="tdy-ico" style="background:'+color+'">'+svg(ico)+'</span><span class="tdy-l">'+esc(label)+'</span><span class="tdy-v">'+v+chev+'</span></button>';
   }
-  var att = st.unread + st.problems + st.shortages + st.expiring + st.pending + st.notes;
+  var att = st.unread + st.problems + st.shortages + st.expiring + st.pending + st.notes + st.tasksLate + st.overstock + st.expActions;
   var html = '<div class="tdy-sum"'+(allLoaded ? '' : ' aria-busy="true"')+'><div><b>'+(ld.ho ? st.handovers : sk)+'</b><span>'+esc(t("todayHandovers"))+'</span></div><div><b>'+(ld.mr ? st.merch : sk)+'</b><span>'+esc(t("todayMerch"))+'</span></div><div><b class="'+(ld.sh && st.shortages ? "warn" : "")+'">'+(ld.sh ? st.shortages : sk)+'</b><span>'+esc(t("todayShortages"))+'</span></div></div>';
   html += '<div class="tdy-sec">'+esc(t("todayAttention"))+'</div><div class="tdy-grp">' +
     row("chat","#ff3b30",'<path d="M4 5h16v11H8l-4 4z"/>',t("todayUnread"),st.unread,true,ld.ch) +
@@ -6677,13 +6694,18 @@ function renderToday(){
     row("pending","#007aff",'<path d="M5 12l5 5 9-10"/>',t("todayPending"),st.pending,false,ld.ho) +
     row("notes","#af52de",'<path d="M5 4h14v13H9l-4 3zM9 9h6M9 12h4"/>',t("todayNotes"),st.notes,true,ld.ho) +
     row("shortages","#af52de",'<path d="M6 7h12l-1 13H7zM9 7V4h6v3"/>',t("todayShortages"),st.shortages,true,ld.sh) +
-    row("expiry","#d62b1f",'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',t("todayExpiring"),st.expiring,true,ld.ex) + '</div>';
+    row("expiry","#d62b1f",'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',t("todayExpiring"),st.expiring,true,ld.ex) +
+    row("expactions","#ff9500",'<path d="M4 5h16M4 12h16M4 19h10"/>',t("todayExpActions"),st.expActions,true,ld.ex) +
+    row("overstock","#34c759",'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',t("todayOverstock"),st.overstock,true,ld.sh) +
+    row("tasks","#5856d6",'<path d="M9 11l3 3 8-8M5 12v7h14"/>',t("todayTasks")+(st.tasksLate ? " · "+st.tasksLate+" "+t("tkOverdue") : ""),st.tasks,true,true) + '</div>';
   if(allLoaded && !att) html += '<p class="hint" style="text-align:center;margin:14px 0;">'+esc(t("todayAllClear"))+'</p>';
   document.getElementById("main").innerHTML = html;
   Array.prototype.forEach.call(document.querySelectorAll("[data-tdy]"), function(b){
     b.onclick = function(){
       var a = this.getAttribute("data-tdy");
       if(a === "chat"){ openChat(); return; }
+      if(a === "tasks" || a === "expactions"){ S.todaySub = a === "tasks" ? "tasks" : "expiry"; renderToday(); return; }
+      if(a === "overstock"){ S.appMode = "merch"; S.view = "dashboard"; render(); playSectionTransition(); return; }
       if(a === "expiry"){ S.appMode = "expiry"; S.view = "dashboard"; }
       else if(a === "chef"){ S.appMode = "chef"; }
       else { S.appMode = (a === "problems" ? "merch" : "handover"); S.view = "dashboard"; }
@@ -8606,6 +8628,139 @@ function submitPasswordChange(){
     renderAccountModal();
   });
 }
+
+/* ================= TASKS — the closing-the-loop feature (Dec 2026) =================
+   The manager turns a note / shortage / overstock / expiry item into a task with an owner and a due time.
+   The owner sees it on their home screen and ticks it (optionally with a photo). Overdue tasks are red and go in the 07:30 manager push;
+   the owner gets a push when it is created and reminders at 10:00 and 17:00 (functions/notify-lib.js). */
+function subscribeFloorTasks(){
+  if(!S.db || !S.currentUser) return;
+  var col = S.db.collection("floor_tasks");
+  var q = isManagerUser() ? col.orderBy("createdAt","desc").limit(300) : col.where("assigneeId","==",S.currentUser.id).limit(100);
+  q.onSnapshot(function(snap){
+    S.floorTasks = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data() || {}); }).sort(function(a,b){ return String(b.createdAt||"").localeCompare(String(a.createdAt||"")); });
+    S.floorTasksLoaded = true;
+    if(S.appMode === "today") todayRefresh();
+    else if(S.appMode === "handover" && S.view === "dashboard") renderDashboard();
+  }, function(){ S.floorTasksLoaded = true; subRetry("tasks"); });
+}
+function taskIsOverdue(x){ return x.status === "open" && x.dueAt && new Date(x.dueAt).getTime() < Date.now(); }
+function taskDueText(x){ return x.dueAt ? fmtDateTime(x.dueAt) : ""; }
+function myTasksHtml(){
+  var u = S.currentUser; if(!u || isManagerUser() || isViewerUser()) return "";
+  var mine = (S.floorTasks || []).filter(function(x){ return x.status === "open" && x.assigneeId === u.id; });
+  if(!mine.length) return "";
+  return '<div class="card tk-card"><div class="section-title"><span>📌 '+esc(t("tkMine"))+'</span></div>' + mine.map(function(x){
+    var od = taskIsOverdue(x);
+    return '<div class="alert-row tk-row'+(od ? ' tk-od' : '')+'" data-tk-row="'+esc(x.id)+'"><div style="flex:1; min-width:0;"><b style="font-size:13.5px; display:block;">'+esc(x.title)+'</b>' +
+      (x.detail ? '<span class="hint" style="display:block;">'+esc(x.detail)+'</span>' : '') +
+      '<span class="hint">'+(od ? '<b style="color:var(--red);">'+esc(t("tkOverdue"))+'</b> · ' : '')+esc(t("tkDueLbl"))+': '+esc(taskDueText(x))+' · '+esc(t("tkFrom"))+'</span></div>' +
+      '<div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;"><button type="button" class="btn btn-primary" style="padding:6px 12px; min-height:0;" data-task-done="'+esc(x.id)+'">'+esc(t("tkDone"))+'</button>' +
+      '<label class="link-btn" style="cursor:pointer;">📷 '+esc(t("tkDoneProof"))+'<input type="file" accept="image/*" capture="environment" data-task-proof="'+esc(x.id)+'" style="display:none;"></label></div></div>';
+  }).join("") + '</div>';
+}
+function finishTask(id, proofUrl){
+  var x = (S.floorTasks || []).filter(function(y){ return y.id === id; })[0], u = S.currentUser; if(!x || !u) return Promise.resolve();
+  var upd = {status:"done", doneAt:new Date().toISOString(), doneBy:{userId:u.id, fullName:u.fullName || ""}};
+  if(proofUrl) upd.proofUrl = proofUrl;
+  return S.db.doc("floor_tasks/"+id).update(upd).then(function(){ Object.assign(x, upd); toast(t("savedToast")); if(S.appMode === "today") todayRefresh(); else if(S.appMode === "handover" && S.view === "dashboard") renderDashboard(); else { var r = document.querySelector('[data-tk-row="'+id+'"]'); if(r && r.parentNode) { var card = r.closest(".tk-card"); r.parentNode.removeChild(r); if(card && !card.querySelector("[data-tk-row]")) card.remove(); } } }).catch(function(){ toast(t("connError")); });
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("[data-task-done]"); if(!b || b.disabled) return;
+  b.disabled = true; finishTask(b.getAttribute("data-task-done")).then(function(){ b.disabled = false; });
+});
+document.addEventListener("change", function(e){
+  var inp = e.target && e.target.matches && e.target.matches("[data-task-proof]") ? e.target : null; if(!inp) return;
+  var id = inp.getAttribute("data-task-proof"), file = inp.files && inp.files[0]; inp.value = "";
+  if(!file || !S.assets) return;
+  shrinkPhoto(file).then(function(small){ return S.assets.upload(small, {expiresInSeconds: 30*86400}); }).then(function(res){ return finishTask(id, res.url); }).catch(function(){ toast(t("connError")); });
+});
+/* manager: create a task */
+function openTaskModal(pre){
+  pre = pre || {};
+  S.taskModal = {title: pre.title || "", assigneeId: pre.assigneeId || "", due: pre.due || "0", detail: pre.detail || "", source: pre.source || "manual", sourceId: pre.sourceId || "", company: pre.company || ""};
+  renderTaskModal();
+}
+function closeTaskModal(){ S.taskModal = null; document.getElementById("modalHost").innerHTML = ""; }
+function taskAssignees(){
+  return (S.users || []).filter(function(u){ return !u.disabled && u.role !== "viewer" && u.role !== "admin" && u.role !== "manager" && u.role !== "kitchen"; });
+}
+function renderTaskModal(){
+  var host = document.getElementById("modalHost"), m = S.taskModal; if(!m){ host.innerHTML = ""; return; }
+  var us = taskAssignees(), opts = '<option value="">—</option>' + us.map(function(u){ return '<option value="'+esc(u.id)+'"'+(m.assigneeId === u.id ? " selected" : "")+'>'+esc(u.fullName || u.username || "")+(u.company ? ' · '+esc(companyName(u.company)) : '')+'</option>'; }).join("");
+  var dues = [["0","tkDue0"],["1","tkDue1"],["3","tkDue3"],["7","tkDue7"]].map(function(d){ return '<option value="'+d[0]+'"'+(m.due === d[0] ? " selected" : "")+'>'+esc(t(d[1]))+'</option>'; }).join("");
+  host.innerHTML = '<div class="modal-overlay" id="tkOverlay"><div class="modal-sheet"><div class="modal-head"><h2>'+esc(t("tkNew"))+'</h2><button type="button" class="modal-close" id="tkClose">'+ICONS.close+'</button></div>' +
+    '<div class="field"><label>'+esc(t("tkTitleLbl"))+'</label><textarea id="tk_title" rows="3">'+esc(m.title)+'</textarea></div>' +
+    '<div class="field"><label>'+esc(t("tkAssignLbl"))+'</label><select id="tk_who">'+opts+'</select></div>' +
+    '<div class="field"><label>'+esc(t("tkDueSel"))+'</label><select id="tk_due">'+dues+'</select></div>' +
+    '<button type="button" class="btn btn-primary" id="tkSave">'+esc(t("tkSave"))+'</button></div></div>';
+  document.getElementById("tkClose").onclick = closeTaskModal;
+  document.getElementById("tkOverlay").onclick = function(e){ if(e.target.id === "tkOverlay") closeTaskModal(); };
+  document.getElementById("tk_title").oninput = function(){ m.title = this.value; };
+  document.getElementById("tk_who").onchange = function(){ m.assigneeId = this.value; };
+  document.getElementById("tk_due").onchange = function(){ m.due = this.value; };
+  document.getElementById("tkSave").onclick = submitTask;
+}
+function submitTask(){
+  var m = S.taskModal, u = S.currentUser; if(!m || !u) return;
+  var who = (S.users || []).filter(function(x){ return x.id === m.assigneeId; })[0];
+  if(!m.title.trim() || !who){ toast(t("tkNeed")); return; }
+  var due = new Date(); due.setDate(due.getDate() + parseInt(m.due, 10)); due.setHours(due.getHours() > 15 && m.due === "0" ? 23 : 18, 0, 0, 0);
+  var doc = {title: m.title.trim(), assigneeId: who.id, assigneeName: who.fullName || "", company: who.company || m.company || "",
+    dueAt: due.toISOString(), status:"open", source: m.source, sourceId: m.sourceId,
+    createdBy:{userId:u.id, fullName:u.fullName || ""}, createdAt:new Date().toISOString()};
+  saveOrQueue("floor_tasks", doc, function(){ toast(t("tkSaved")); closeTaskModal(); if(S.appMode === "today") todayRefresh(); });
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("[data-task-from]"); if(!b) return;
+  var kind = b.getAttribute("data-task-from"), id = b.getAttribute("data-task-id"), pre = {source: kind, sourceId: id};
+  if(kind === "overstock"){ var o = (S.overstock || []).filter(function(x){ return x.id === id; })[0]; if(o){ pre.title = t("osTitle")+": "+o.item+" — "+o.qty; pre.company = o.company; } }
+  else if(kind === "shortage"){ var q = (S.quickShortages || []).filter(function(x){ return x.id === id; })[0]; if(q){ pre.title = t("quickShortagesTitle")+": "+q.item; pre.company = q.company; } }
+  else if(kind === "note"){ var ta = document.querySelector('[data-mgrnote="'+id+'"]'), l = (S.logs || []).filter(function(x){ return x.id === id; })[0]; pre.title = (ta && ta.value.trim()) || (l && l.managerNote) || ""; if(l){ pre.company = l.company; pre.assigneeId = l.outgoingUserId || l.submittedByUserId || ""; } }
+  openTaskModal(pre);
+});
+function tasksBoardHtml(){
+  var open = (S.floorTasks || []).filter(function(x){ return x.status === "open"; }).sort(function(a,b){ return String(a.dueAt||"").localeCompare(String(b.dueAt||"")); });
+  var done = (S.floorTasks || []).filter(function(x){ return x.status === "done" && x.doneAt && new Date(x.doneAt) > new Date(Date.now() - 7*86400000); });
+  var row = function(x, isOpen){
+    var od = taskIsOverdue(x);
+    return '<div class="alert-row"><div style="flex:1; min-width:0;"><b style="font-size:13.5px; display:block;">'+esc(x.title)+'</b>' +
+      '<span class="hint">'+esc(x.assigneeName || "")+' · '+(od ? '<b style="color:var(--red);">'+esc(t("tkOverdue"))+'</b> · ' : '')+esc(taskDueText(x))+(!isOpen && x.doneBy ? ' · '+esc(t("tkDoneBy"))+' '+esc(x.doneBy.fullName || "") : '')+'</span>' +
+      (x.proofUrl ? '<img class="thumb-sm" style="margin-top:6px;" src="'+esc(x.proofUrl)+'" alt="" data-img-zoom="'+esc(x.proofUrl)+'">' : '') + '</div>' +
+      (isOpen ? '<button type="button" class="link-btn" style="color:var(--red);" data-task-cancel="'+esc(x.id)+'">'+esc(t("tkCancel"))+'</button>' : '') + '</div>';
+  };
+  return '<div class="card"><div class="section-title" style="display:flex; justify-content:space-between; align-items:center;"><span>📌 '+esc(t("tkBoard"))+'</span><button type="button" class="link-btn" data-tdy-back="1">'+esc(t("tkBack"))+'</button></div>' +
+    '<button type="button" class="quick-fab-btn" id="tkNewBtn" style="width:100%; justify-content:center; padding:12px; margin-bottom:10px;">'+ICONS.plus+' '+esc(t("tkNew"))+'</button>' +
+    '<h4 style="margin:6px 0;">'+esc(t("tkOpenLbl"))+' ('+open.length+')</h4>' + (open.length ? open.map(function(x){ return row(x, true); }).join("") : '<p class="hint">'+esc(t("tkNone"))+'</p>') +
+    (done.length ? '<h4 style="margin:12px 0 6px;">'+esc(t("tkDoneLbl"))+'</h4>' + done.map(function(x){ return row(x, false); }).join("") : '') + '</div>';
+}
+/* Expiry action list: what to do with every tracked item that has 45 days or less, grouped by urgency. */
+function expiryActionItems(){
+  return (S.trackedItems || []).filter(function(i){ return i.status === "active" && i.expiryDate; }).map(function(i){ return {item:i, d:computeDaysLeft(i.expiryDate)}; })
+    .filter(function(x){ return x.d <= 45; }).sort(function(a,b){ return a.d - b.d; });
+}
+function expiryActionsHtml(){
+  var all = expiryActionItems(), groups = [[t("eaUrgent"), all.filter(function(x){ return x.d <= 15; }), "#d62b1f"], [t("eaSoon"), all.filter(function(x){ return x.d > 15 && x.d <= 30; }), "#ff9500"], [t("eaWatch"), all.filter(function(x){ return x.d > 30; }), "#8e8e93"]];
+  var html = '<div class="card"><div class="section-title" style="display:flex; justify-content:space-between; align-items:center;"><span>⏳ '+esc(t("eaTitle"))+'</span><button type="button" class="link-btn" data-tdy-back="1">'+esc(t("tkBack"))+'</button></div>';
+  if(!all.length) html += '<p class="hint">'+esc(t("eaEmpty"))+'</p>';
+  groups.forEach(function(g){
+    if(!g[1].length) return;
+    html += '<h4 style="margin:12px 0 6px; color:'+g[2]+';">'+esc(g[0])+' ('+g[1].length+')</h4>' + g[1].map(function(x){
+      var i = x.item, pend = openPullFor(i.id);
+      return '<div class="alert-row"><div style="flex:1; min-width:0;"><b style="font-size:13.5px; display:block;">'+esc(i.productName || "")+'</b>' +
+        '<span class="hint">'+(x.d < 0 ? '⚠️ '+Math.abs(x.d)+' '+esc(t("eaDays")) : x.d+' '+esc(t("eaDays")))+' · '+esc(i.qty == null ? "" : i.qty)+' · '+esc(companyName(i.company))+' · '+esc(t("eaWho"))+' '+esc((i.createdBy && i.createdBy.fullName) || "")+'</span></div>' +
+        (pend ? '<span class="hint">'+esc(t("eaPending"))+'</span>' : '<button type="button" class="link-btn" data-ea-pull="'+esc(i.id)+'">'+esc(t("eaAsk"))+'</button>') + '</div>';
+    }).join("");
+  });
+  return html + '</div>';
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("[data-ea-pull]"); if(b){ openPullModal(b.getAttribute("data-ea-pull")); return; }
+  var c = e.target.closest && e.target.closest("[data-task-cancel]");
+  if(c){ if(confirm(t("tkCancelQ"))) S.db.doc("floor_tasks/"+c.getAttribute("data-task-cancel")).delete().then(function(){ S.floorTasks = S.floorTasks.filter(function(x){ return x.id !== c.getAttribute("data-task-cancel"); }); todayRefresh(); }).catch(function(){ toast(t("connError")); }); return; }
+  var back = e.target.closest && e.target.closest("[data-tdy-back]"); if(back){ S.todaySub = null; todayRefresh(); return; }
+  var nb = e.target.closest && e.target.closest("#tkNewBtn"); if(nb){ openTaskModal({}); }
+});
 
 /* ================= QUICK SHORTAGES ================= */
 

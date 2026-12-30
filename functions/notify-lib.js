@@ -487,4 +487,67 @@ async function merchandiserExpiryFollowUp() {
   }
 }
 
-module.exports = { sendDailyExpirySummary, checkExpiry, checkSupervisorReminders, merchandiserReminder, checkExpiryPulls, merchandiserExpiryFollowUp, followUpItems };
+
+/* ===== Morning report + task reminders (Dec 2026) ===== */
+function beirutDate(offsetDays) {
+  const d = new Date(Date.now() + (offsetDays || 0) * 86400000);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Beirut" }).format(d);   // yyyy-mm-dd
+}
+function dayDiff(fromYmd, toYmd) { return Math.round((Date.parse(toYmd + "T00:00:00Z") - Date.parse(fromYmd + "T00:00:00Z")) / 86400000); }
+/** Pure: turns the raw lists into the push text. Exported for tests. */
+function buildMorningReport({ today, items, pulls, shortages, overstock, tasks, handoversYesterday, shortDatedNew, nowMs }) {
+  const pendingPull = new Set((pulls || []).filter((p) => p.status === "open").map((p) => p.itemId));
+  const act = (items || []).filter((i) => i.status === "active" && i.expiryDate && !pendingPull.has(i.id))
+    .map((i) => dayDiff(today, i.expiryDate)).filter((d) => d <= 45);
+  const urgent = act.filter((d) => d <= 15).length;
+  const open = (tasks || []).filter((x) => x.status === "open");
+  const late = open.filter((x) => x.dueAt && Date.parse(x.dueAt) < (nowMs || Date.now()));
+  const lines = [];
+  if (late.length) lines.push(`🔴 ${late.length} مهمة متأخرة: ` + late.slice(0, 3).map((x) => `${x.assigneeName || "?"} — ${String(x.title).slice(0, 30)}`).join("، "));
+  if (open.length - late.length > 0) lines.push(`📌 ${open.length - late.length} مهمة مفتوحة`);
+  if (act.length) lines.push(`⏳ إكسبايري بدو إجراء: ${act.length}${urgent ? ` (منهم ${urgent} أقل من 15 يوم)` : ""}`);
+  if (shortDatedNew) lines.push(`⚠️ ${shortDatedNew} ايتم انحطوا وباقي عليهم أقل من شهر`);
+  if ((shortages || []).length) lines.push(`🛒 نواقص مفتوحة: ${shortages.length}`);
+  if ((overstock || []).length) lines.push(`📦 أوفر ستوك مفتوح: ${overstock.length}`);
+  lines.push(`📝 هاندأوفرات أمس: ${handoversYesterday || 0}`);
+  const hot = late.length + urgent + (shortDatedNew || 0);
+  return { title: hot ? "☀️ تقرير الصبح — في شي بدو انتباه" : "☀️ تقرير الصبح", body: lines.join("\n"), hot };
+}
+async function morningReport() {
+  const today = beirutDate(0), yesterday = beirutDate(-1);
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const [itemsS, pullsS, shortS, overS, taskS, hoS, newS] = await Promise.all([
+    db.collection("expiry_items").where("status", "==", "active").get(),
+    db.collection("expiry_pulls").where("status", "==", "open").get(),
+    db.collection("quick_shortages").where("resolved", "==", false).get(),
+    db.collection("overstock_reports").where("resolved", "==", false).get(),
+    db.collection("floor_tasks").where("status", "==", "open").get(),
+    db.collection("handovers").where("date", "==", yesterday).get(),
+    db.collection("expiry_items").where("createdAt", ">=", since).get(),
+  ]);
+  const r = buildMorningReport({
+    today,
+    items: itemsS.docs.map((d) => ({ id: d.id, ...d.data() })),
+    pulls: pullsS.docs.map((d) => d.data()),
+    shortages: shortS.docs, overstock: overS.docs,
+    tasks: taskS.docs.map((d) => d.data()),
+    handoversYesterday: hoS.size,
+    shortDatedNew: newS.docs.filter((d) => d.data().shortDated === true).length,
+  });
+  const tokens = await getTokens({ role: MANAGER_ROLES });
+  console.log("Morning report ->", tokens.length, "devices\n" + r.title + "\n" + r.body);
+  await sendToTokens(tokens, r.title, r.body, { type: "morning-report" });
+}
+/** Every assignee with open tasks gets one push (10:00 and 17:00). */
+async function taskReminders() {
+  const snap = await db.collection("floor_tasks").where("status", "==", "open").get();
+  const by = {};
+  snap.docs.forEach((d) => { const x = d.data(); if (!x.assigneeId) return; (by[x.assigneeId] = by[x.assigneeId] || []).push(x); });
+  for (const [uid, list] of Object.entries(by)) {
+    const late = list.filter((x) => x.dueAt && Date.parse(x.dueAt) < Date.now()).length;
+    const tokens = await getTokens({ userId: uid });
+    await sendToTokens(tokens, late ? `🔴 عندك ${late} مهمة متأخرة` : `📌 عندك ${list.length} مهمة مفتوحة`, list.slice(0, 3).map((x) => "• " + String(x.title).slice(0, 60)).join("\n"), { type: "task" });
+  }
+}
+
+module.exports = { morningReport, taskReminders, buildMorningReport, sendDailyExpirySummary, checkExpiry, checkSupervisorReminders, merchandiserReminder, checkExpiryPulls, merchandiserExpiryFollowUp, followUpItems };
