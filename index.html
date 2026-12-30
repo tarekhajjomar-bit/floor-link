@@ -1815,7 +1815,7 @@ html[dir="rtl"] .xm-ny .en{display:none;} html[dir="rtl"] .xm-ny .ar{display:inl
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v137</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v138</span>
         <script>/* Shown as v1.2.0 style: 120 -> 1.2.0, 121 -> 1.2.1, 200 -> 2.0.0. The "build vNNN" text stays the source. */
         (function(){ var e=document.getElementById("appBuild"); var m=e && e.textContent.match(/build v(\d+)/); if(!m) return; var n=+m[1];
           e.textContent="v"+Math.floor(n/100)+"."+(Math.floor(n/10)%10)+"."+(n%10); e.title="build "+n; })();</script>
@@ -2205,7 +2205,8 @@ en:{
   quickShortageSaveBtn:"Add",
   quickShortageSavedToast:"Added.",
   quickShortageAnotherHint:"Saved — add another, or close when you're done.",
-  quickShortagesTitle:"Quick shortages",
+  quickShortagesTitle:"Quick shortages", osBtn:"Overstock — scan & report", osTitle:"Overstock", osNameLbl:"Item", osQtyLbl:"Quantity we have in excess", osQtyPh:"e.g. 12 cartons", osNoteLbl:"Note (optional)", osSave:"Send report", osSaved:"Overstock reported.", osReq:"Enter the item name and the quantity.", osBoard:"Overstock reports", osEmpty:"No overstock reports.", osResolve:"Handled", osScanAgain:"Report another item",
+ dupTitle:"⚠️ This item was already scanned", dupLine:"Expiry %e · quantity %q · scanned %d by %n", dupHint:"Check before adding it again.",
   qsfAll:"All branches", qsfOmar:"Al-Hajj Omar (Abrin + Mina)", qsfLabel:"Show shortages for",
   quickShortagesEmpty:"No shortages logged.",
   quickShortageResolveBtn:"Resolved",
@@ -2609,7 +2610,8 @@ ar:{
   quickShortageSaveBtn:"إضافة",
   quickShortageSavedToast:"تمت الإضافة.",
   quickShortageAnotherHint:"تم الحفظ — ضيف واحد كمان، أو سكّر إذا خلصت.",
-  quickShortagesTitle:"النواقص السريعة",
+  quickShortagesTitle:"النواقص السريعة", osBtn:"أوفر ستوك — سكان وإبلاغ", osTitle:"أوفر ستوك", osNameLbl:"الايتم", osQtyLbl:"الكمية الزايدة عنا", osQtyPh:"مثلاً 12 كرتونة", osNoteLbl:"ملاحظة (اختياري)", osSave:"ابعت البلاغ", osSaved:"تم إبلاغ الأوفر ستوك.", osReq:"اكتب اسم الايتم والكمية.", osBoard:"بلاغات الأوفر ستوك", osEmpty:"ما في بلاغات أوفر ستوك.", osResolve:"تمت المعالجة", osScanAgain:"بلّغ عن ايتم تاني",
+ dupTitle:"⚠️ هيدا الايتم انعمل له سكان قبل", dupLine:"الصلاحية %e · الكمية %q · انسكان %d من %n", dupHint:"دقّق قبل ما تضيفه مرة تانية.",
   qsfAll:"كل الفروع", qsfOmar:"الحاج عمر (عبرين + الميناء)", qsfLabel:"نواقص أي فرع",
   quickShortagesEmpty:"ما في نواقص مسجّلة.",
   quickShortageResolveBtn:"تمت المعالجة",
@@ -3008,7 +3010,7 @@ var S = {
   alertExpanded: {},
   trackFilters: {company:"", employee:"", category:""},
   trackContext: null,
-  quickShortages: [],
+  quickShortages: [], overstock: [], osForm: null,
   suggestions: [], ideaBoard: [], suggestionsLoaded: false, ideasOpen: false, ideaModal: null,
   quickShortagesLoaded: false,
   quickShortageModal: null,
@@ -5255,6 +5257,19 @@ function renderOpenShortagesBoard(){
   html += '</div>';
   return html;
 }
+function renderOverstockBoard(){
+  if(!isManagerUser() && !isViewerUser()) return "";
+  var qf = qsFilterValue();
+  var open = (S.overstock || []).filter(function(o){ return !o.resolved && qsFilterMatch(qf, o.company); });
+  var html = '<div class="card"><div class="section-title"><span>📦 '+esc(t("osBoard"))+'</span></div>';
+  if(!open.length) html += '<p class="hint">'+esc(t("osEmpty"))+'</p>';
+  else html += open.map(function(o){
+    return '<div class="alert-row"><div style="flex:1; min-width:0;"><b style="font-size:13.5px; display:block;">'+esc(o.item)+' — '+esc(o.qty)+'</b>' +
+      '<span class="hint">'+esc(companyName(o.company))+' · '+esc(o.fullName||"")+' · '+fmtDateTime(o.createdAt)+(o.note ? ' · '+esc(o.note) : '')+'</span></div>' +
+      (isViewerUser() ? '' : '<button type="button" class="link-btn" data-resolve-overstock="'+o.id+'">'+esc(t("osResolve"))+'</button>') + '</div>';
+  }).join("");
+  return html + '</div>';
+}
 // Which branches' quick shortages the manager sees: all together, one company, or one branch. Remembered on this device.
 function qsFilterValue(){
   try{ var v = localStorage.getItem("fl_qs_filter"); if(v) return v; }catch(e){}
@@ -5266,6 +5281,9 @@ function qsFilterMatch(f, company){
   return company === f;
 }
 function wireOpenShortagesBoard(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-resolve-overstock]"), function(btn){
+    btn.onclick = function(){ S.db.doc("overstock_reports/"+this.getAttribute("data-resolve-overstock")).update({resolved:true}).catch(function(){ toast(t("connError")); }); };
+  });
   var qfSel = document.getElementById("qsFilter");
   if(qfSel) qfSel.onchange = function(){
     try{ localStorage.setItem("fl_qs_filter", this.value); }catch(e){}
@@ -5688,7 +5706,7 @@ function renderDashboard(){
   html += mgrNotesHtml();
   html += ideasCardHtml();
   html += shelfWeekCardHtml();
-  html += renderOpenShortagesBoard();
+  html += renderOpenShortagesBoard() + renderOverstockBoard();
 
   var companyOpts = '<option value="">'+t("filterAll")+'</option>' + visibleCompanies().map(function(c){
     return '<option value="'+c.id+'"'+(S.filters.company===c.id?" selected":"")+'>'+esc(S.lang==="ar"?c.ar:c.en)+'</option>';
@@ -6302,7 +6320,8 @@ function renderMerchForm(){
     '</div>'});
   // Shortages are logged one at a time with the same "Quick shortage" button the supervisors use.
   mslides.push({key:"shortages", ico:"shortagesTitle", title:t("shortagesTitle"), sub:t("shortagesSub"), lb:"shortagesTitle",
-    html:'<div class="card"><button type="button" class="quick-fab-btn" id="openQuickShortageBtn" style="width:100%; justify-content:center; padding:13px;">'+ICONS.plus+' '+t("quickShortageBtn")+'</button></div>'});
+    html:'<div class="card"><button type="button" class="quick-fab-btn" id="openQuickShortageBtn" style="width:100%; justify-content:center; padding:13px;">'+ICONS.plus+' '+t("quickShortageBtn")+'</button>' +
+      '<button type="button" class="quick-fab-btn" id="openOverstockBtn" style="width:100%; justify-content:center; padding:13px; margin-top:10px;">'+ICONS.barcode+' '+esc(t("osBtn"))+'</button></div>'});
 
   if(S.hsOwner !== "merch"){ S.hsOwner = "merch"; S.hsStep = 0; }
   if(!(S.hsStep >= 0) || S.hsStep >= mslides.length) S.hsStep = 0;
@@ -6329,6 +6348,8 @@ function wireMerchForm(){
   document.getElementById("m_hasOrder").onchange = function(){ f.hasOrder = this.checked; renderMerchForm(); };
   var qsBtn = document.getElementById("openQuickShortageBtn");
   if(qsBtn) qsBtn.onclick = openQuickShortageModal;
+  var osBtn = document.getElementById("openOverstockBtn");
+  if(osBtn) osBtn.onclick = function(){ openScanner("overstock"); };
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-mdisplay-status]"), function(btn){
     btn.onclick = function(){
@@ -6590,7 +6611,7 @@ function renderMerchDashboard(){
     return '<option value="'+r[0]+'"'+(S.merchFilters.range===r[0]?" selected":"")+'>'+r[1]+'</option>';
   }).join("");
 
-  var html = ideasCardHtml() + renderOpenShortagesBoard();
+  var html = ideasCardHtml() + renderOpenShortagesBoard() + renderOverstockBoard();
   html += '<div class="filters">' +
     '<select id="mfilt_company">'+companyOpts+'</select>' +
     '<select id="mfilt_status">'+statusOpts+'</select>' +
@@ -8596,6 +8617,10 @@ function subscribeQuickShortages(){
     if(S.appMode === "handover" && S.view === "dashboard") renderDashboard();
     todayRefresh();
   }, function(){ S.quickShortagesLoaded = true; subRetry("shortages"); todayRefresh(); });
+  S.db.collection("overstock_reports").orderBy("createdAt","desc").limit(200).onSnapshot(function(snap){
+    S.overstock = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data() || {}); });
+    if(S.appMode === "handover" && S.view === "dashboard") renderDashboard();
+  }, function(){});
 }
 
 /* Delivery / call-center phone: one card to log an item a customer asked for and we didn't have. */
@@ -10060,6 +10085,8 @@ function startCameraScan(){
 function handleScannedBarcode(barcode){
   if(S.scanTarget && S.scanTarget.purpose === "order"){
     addOrderItemFromScan(barcode);
+  } else if(S.scanTarget && S.scanTarget.purpose === "overstock"){
+    overstockFromScan(barcode);
   } else {
     lookupCatalogAndOpenForm(barcode);
   }
@@ -10101,6 +10128,31 @@ function addOrderItemFromScan(barcode){
   }).catch(function(){ tryOnline(); });
 }
 
+/* Overstock: the merchandiser scans an item and says how much we hold in excess; it goes to the manager's board. */
+function overstockFromScan(barcode){
+  S.scanTarget.stage = "loading"; S.scanTarget.barcode = barcode; stopCameraScan(); renderScanner();
+  var u = S.currentUser;
+  var go = function(name){
+    S.osForm = {barcode: barcode, name: name || "", qty: "", note: "", company: (u && u.company) ? u.company : ((S.merchForm && S.merchForm.company) || "")};
+    S.scanTarget.stage = "overstock"; renderScanner();
+  };
+  if(!S.db){ go(""); return; }
+  S.db.doc("catalog/"+encodeURIComponent(barcode)).get().then(function(snap){
+    if(snap.exists){ go((snap.data() || {}).name || ""); return; }
+    lookupOpenFoodFacts(barcode).then(function(o){ go(o ? o.name : ""); });
+  }).catch(function(){ go(""); });
+}
+function submitOverstock(){
+  var f = S.osForm; if(!f) return;
+  if(!f.name.trim() || !String(f.qty).trim()){ toast(t("osReq")); return; }
+  var u = S.currentUser;
+  var doc = {item: f.name.trim(), barcode: f.barcode, qty: String(f.qty).trim(), note: f.note.trim(), company: f.company,
+    submittedByUserId: u ? u.id : null, fullName: u ? u.fullName : "", resolved: false, createdAt: new Date().toISOString()};
+  saveOrQueue("overstock_reports", doc, function(){
+    toast(t("osSaved")); S.osForm = null;
+    S.scanTarget.stage = "camera"; S.scanTarget.barcode = ""; renderScanner(); startCameraScan();
+  });
+}
 function lookupOpenFoodFacts(barcode){
   var url = "https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(barcode)+".json?fields=product_name,image_url,brands,quantity,status";
   return fetch(url).then(function(res){
@@ -10193,6 +10245,15 @@ function renderScanner(){
       '</div>';
   } else if(stage === "loading"){
     html += '<div style="flex:1; display:flex; align-items:center; justify-content:center;"><p style="color:#fff; font-size:13.5px;">'+t("loading")+'</p></div>';
+  } else if(stage === "overstock"){
+    var of = S.osForm;
+    html += '<div style="flex:1; overflow-y:auto;"><div class="scanner-form">' +
+      '<h3 style="margin:0 0 10px;">📦 '+esc(t("osTitle"))+'</h3>' +
+      '<div class="field"><label>'+t("barcodeLabel")+'</label><input type="text" value="'+esc(of.barcode)+'" disabled></div>' +
+      '<div class="field"><label>'+esc(t("osNameLbl"))+'</label><input type="text" id="os_name" value="'+esc(of.name)+'"></div>' +
+      '<div class="field"><label>'+esc(t("osQtyLbl"))+'</label><input type="text" id="os_qty" placeholder="'+esc(t("osQtyPh"))+'" value="'+esc(of.qty)+'"></div>' +
+      '<div class="field"><label>'+esc(t("osNoteLbl"))+'</label><input type="text" id="os_note" value="'+esc(of.note)+'"></div>' +
+      '<button type="button" class="btn btn-primary" id="osSaveBtn">'+esc(t("osSave"))+'</button></div></div>';
   } else if(stage === "form"){
     var tf = S.trackForm;
     var photoHtml = tf.image ?
@@ -10200,6 +10261,7 @@ function renderScanner(){
       (S.canWriteAssets ? '<label class="photo-add" style="width:80px; height:80px;">'+ICONS.plus+'<input type="file" accept="image/*" capture="environment" id="trackImgAdd"></label>' : '');
     html += '<div style="flex:1; overflow-y:auto;">' +
       '<div class="scanner-form">' +
+        expDupHtml(tf) +
         '<p class="hint" style="color:var(--teal); font-weight:600;">'+(S.scanTarget.foundInCatalog ? t("productFoundInCatalog") : t("productNotInCatalog"))+'</p>' +
         '<div class="field"><label>'+t("barcodeLabel")+'</label><input type="text" value="'+esc(tf.barcode)+'" disabled></div>' +
         '<div class="field"><label>'+t("productImageLabel")+'</label>' + photoHtml + '</div>' +
@@ -10251,6 +10313,13 @@ function wireScanner(){
       handleScannedBarcode(val);
     };
   }
+  if(stage === "overstock"){
+    var of = S.osForm;
+    document.getElementById("os_name").oninput = function(){ of.name = this.value; };
+    document.getElementById("os_qty").oninput = function(){ of.qty = this.value; };
+    document.getElementById("os_note").oninput = function(){ of.note = this.value; };
+    document.getElementById("osSaveBtn").onclick = submitOverstock;
+  }
   if(stage === "form"){
     var tf = S.trackForm;
     document.getElementById("tf_name").oninput = function(){ tf.productName = this.value; };
@@ -10282,6 +10351,14 @@ function wireScanner(){
 
 var EXP_MIN_DAYS = 30;   // the manager's rule: an item must have at least 1 month left to be entered
 function expShortDays(expiryDate){ if(!expiryDate) return null; var d = computeDaysLeft(expiryDate); return d < EXP_MIN_DAYS ? d : null; }
+function expDupHtml(tf){
+  var list = (S.trackedItems || []).filter(function(x){ return x && x.status === "active" && x.barcode && x.barcode === tf.barcode && (!tf.company || !x.company || x.company === tf.company); });
+  if(!list.length) return "";
+  return '<div class="exp-banner" style="margin:0 0 12px; flex-direction:column; align-items:stretch; gap:4px;"><b>'+esc(t("dupTitle"))+'</b>' +
+    list.slice(0, 5).map(function(x){
+      return '<span>'+esc(t("dupLine").replace("%e", x.expiryDate || "—").replace("%q", x.qty || "—").replace("%d", fmtDateTime(x.createdAt)).replace("%n", (x.createdBy && x.createdBy.fullName) || ""))+'</span>';
+    }).join("") + '<span style="opacity:.85;">'+esc(t("dupHint"))+'</span></div>';
+}
 function expShortWarnHtml(expiryDate){
   var d = expShortDays(expiryDate); if(d === null) return "";
   return '<div class="exp-banner" style="margin:6px 0 10px;">'+expIcon("expired")+'<span>'+esc(t("expShortWarn").replace("%d", Math.max(d, 0)))+'</span></div>';
