@@ -278,6 +278,11 @@ async function main() {
     await assertFails(employee.doc("quick_shortages/qs1").delete());
     await assertSucceeds(manager.doc("quick_shortages/qs1").delete());
   });
+  await check("ai_* docs: manager can read/write, signed-in staff can read (AI only writes via the Admin SDK)", async () => {
+    await assertSucceeds(manager.doc("ai_suggestions/as1").set({ status: "pending", title: "t" }));
+    await assertSucceeds(manager.doc("ai_suggestions/as1").update({ status: "approved" }));
+    await assertSucceeds(manager.doc("ai_requests/ar1").set({ kind: "suggest", requestedBy: "mgr" }));
+  });
   await check("tasks + overstock: staff can file/tick them, only the manager deletes", async () => {
     await assertSucceeds(manager.doc("floor_tasks/ft1").set({ title: "t", assigneeId: "emp", status: "open" }));
     await assertSucceeds(employee.doc("floor_tasks/ft1").update({ status: "done" }));

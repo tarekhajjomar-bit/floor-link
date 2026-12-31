@@ -1815,7 +1815,7 @@ html[dir="rtl"] .xm-ny .en{display:none;} html[dir="rtl"] .xm-ny .ar{display:inl
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v140</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v141</span>
         <script>/* Shown as v1.2.0 style: 120 -> 1.2.0, 121 -> 1.2.1, 200 -> 2.0.0. The "build vNNN" text stays the source. */
         (function(){ var e=document.getElementById("appBuild"); var m=e && e.textContent.match(/build v(\d+)/); if(!m) return; var n=+m[1];
           e.textContent="v"+Math.floor(n/100)+"."+(Math.floor(n/10)%10)+"."+(n%10); e.title="build "+n; })();</script>
@@ -2205,7 +2205,7 @@ en:{
   quickShortageSaveBtn:"Add",
   quickShortageSavedToast:"Added.",
   quickShortageAnotherHint:"Saved — add another, or close when you're done.",
-  quickShortagesTitle:"Quick shortages", tkMine:"My tasks", tkDone:"Done", tkDoneProof:"Done + photo", tkDueLbl:"due", tkOverdue:"Overdue", tkFrom:"from the manager",
+  quickShortagesTitle:"Quick shortages", aiTitle:"AI helper", todayAi:"AI suggestions", aiSugTitle:"Suggested tasks", aiNoSug:"No suggestions now. Tap the button to ask the AI to look.", aiOk:"Review & send", aiNo:"Dismiss", aiWhy:"Why", aiRunSug:"💡 Suggest tasks now", aiRunWeekly:"📊 Analyse the week now", aiAsked:"Request sent. Check back in about a minute.", aiRepTitle:"Weekly analysis", aiNoRep:"No analysis yet. It comes every Saturday evening, or tap the button.", aiActions:"Suggested steps", aiNote:"The AI only suggests. Nothing happens until you approve.", tkDoneToast:"Done.", tkMine:"My tasks", tkDone:"Done", tkDoneProof:"Done + photo", tkDueLbl:"due", tkOverdue:"Overdue", tkFrom:"from the manager",
  tkNew:"New task", tkTitleLbl:"What needs to be done?", tkAssignLbl:"Who", tkDueSel:"Due", tkDue0:"Today", tkDue1:"Tomorrow", tkDue3:"In 3 days", tkDue7:"In a week",
  tkSave:"Send task", tkSaved:"Task sent.", tkNeed:"Write the task and choose who.", tkBoard:"Tasks", tkOpenLbl:"Open", tkDoneLbl:"Done recently", tkNone:"No open tasks.",
  tkCancel:"Cancel task", tkCancelQ:"Cancel this task?", tkToTask:"Make it a task", tkBack:"Back", tkDoneBy:"done by",
@@ -2615,7 +2615,7 @@ ar:{
   quickShortageSaveBtn:"إضافة",
   quickShortageSavedToast:"تمت الإضافة.",
   quickShortageAnotherHint:"تم الحفظ — ضيف واحد كمان، أو سكّر إذا خلصت.",
-  quickShortagesTitle:"النواقص السريعة", tkMine:"مهامي", tkDone:"تمت", tkDoneProof:"تمت + صورة", tkDueLbl:"الموعد", tkOverdue:"متأخرة", tkFrom:"من المدير",
+  quickShortagesTitle:"النواقص السريعة", aiTitle:"مساعد الـ AI", todayAi:"مقترحات الـ AI", aiSugTitle:"مهام مقترحة", aiNoSug:"ما في مقترحات هلق. اضغط الزر لتطلب من الـ AI يفحص.", aiOk:"راجع وابعت", aiNo:"تجاهل", aiWhy:"ليش", aiRunSug:"💡 اقترح مهام هلق", aiRunWeekly:"📊 حلّل الأسبوع هلق", aiAsked:"انبعت الطلب. ارجع بعد دقيقة تقريباً.", aiRepTitle:"تحليل الأسبوع", aiNoRep:"ما في تحليل لسا. بيجي كل سبت مسا، أو اضغط الزر.", aiActions:"خطوات مقترحة", aiNote:"الـ AI بس بيقترح. ما بيصير شي إلا بعد موافقتك.", tkDoneToast:"تمام.", tkMine:"مهامي", tkDone:"تمت", tkDoneProof:"تمت + صورة", tkDueLbl:"الموعد", tkOverdue:"متأخرة", tkFrom:"من المدير",
  tkNew:"مهمة جديدة", tkTitleLbl:"شو لازم ينعمل؟", tkAssignLbl:"مين", tkDueSel:"الموعد", tkDue0:"اليوم", tkDue1:"بكرة", tkDue3:"بعد 3 أيام", tkDue7:"بعد أسبوع",
  tkSave:"ابعت المهمة", tkSaved:"انبعتت المهمة.", tkNeed:"اكتب المهمة واختار مين.", tkBoard:"المهام", tkOpenLbl:"مفتوحة", tkDoneLbl:"خلصت مؤخراً", tkNone:"ما في مهام مفتوحة.",
  tkCancel:"إلغاء المهمة", tkCancelQ:"إلغاء هالمهمة؟", tkToTask:"حوّلها لمهمة", tkBack:"رجوع", tkDoneBy:"خلصها",
@@ -3020,7 +3020,7 @@ var S = {
   alertExpanded: {},
   trackFilters: {company:"", employee:"", category:""},
   trackContext: null,
-  quickShortages: [], overstock: [], osForm: null, floorTasks: [], floorTasksLoaded: false, taskModal: null, todaySub: null,
+  quickShortages: [], overstock: [], osForm: null, floorTasks: [], floorTasksLoaded: false, aiSugs: [], aiReport: null, aiBusyUntil: 0, taskModal: null, todaySub: null,
   suggestions: [], ideaBoard: [], suggestionsLoaded: false, ideasOpen: false, ideaModal: null,
   quickShortagesLoaded: false,
   quickShortageModal: null,
@@ -3184,6 +3184,7 @@ function ensureSubs(){
   var mgr = isManagerUser(), mode = S.appMode, dash = S.view === "dashboard";
   startSub("voice", subscribeVoice);
   if(S.currentUser.role !== "kitchen") startSub("tasks", subscribeFloorTasks);
+  if(isManagerUser()) startSub("ai", subscribeAi);
   if(S.currentUser.role !== "kitchen") startSub("ideas", subscribeSuggestions);
   if(S.currentUser.role !== "kitchen") startSub("chats", subscribeChats);
   if(isManagerUser() && mode === "accounts") startSub("userPrivate", subscribeUserPrivate);
@@ -6668,13 +6669,14 @@ function todayStats(){
   var tasksOpen = (S.floorTasks || []).filter(function(x){ return x.status === "open"; }), tasksLate = tasksOpen.filter(taskIsOverdue).length;
   var over = (S.overstock || []).filter(function(x){ return !x.resolved && qsFilterMatch(qf, x.company); }).length;
   var act = expiryActionItems().filter(function(x){ return !openPullFor(x.item.id); }).length;
-  return {handovers:ho.length, merch:mr.length, pending:pend, problems:prob, shortages:short, expiring:exp, unread:chatUnreadTotal(), notes:notes, tasks:tasksOpen.length, tasksLate:tasksLate, overstock:over, expActions:act};
+  return {handovers:ho.length, merch:mr.length, pending:pend, problems:prob, shortages:short, expiring:exp, unread:chatUnreadTotal(), notes:notes, tasks:tasksOpen.length, tasksLate:tasksLate, overstock:over, expActions:act, aiSugs:(S.aiSugs || []).length};
 }
 function todayRefresh(){ if(S.appMode === "today") try{ renderToday(); }catch(e){} }
 function renderToday(){
   updateUserChip(); setActiveTab(); updateDeptSwitch(); ensureSubs();
   if(S.todaySub === "tasks"){ document.getElementById("main").innerHTML = tasksBoardHtml(); return; }
   if(S.todaySub === "expiry"){ document.getElementById("main").innerHTML = expiryActionsHtml(); return; }
+  if(S.todaySub === "ai"){ document.getElementById("main").innerHTML = aiBoardHtml(); return; }
   var st = todayStats();
   var ld = {ho:!!S.logsLoaded, mr:!!S.merchLogsLoaded, sh:!!S.quickShortagesLoaded, ex:!!S.trackedItemsLoaded, ch:!!S.chatsLoaded};
   ld.prob = ld.ho && ld.mr;
@@ -6697,14 +6699,15 @@ function renderToday(){
     row("expiry","#d62b1f",'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',t("todayExpiring"),st.expiring,true,ld.ex) +
     row("expactions","#ff9500",'<path d="M4 5h16M4 12h16M4 19h10"/>',t("todayExpActions"),st.expActions,true,ld.ex) +
     row("overstock","#34c759",'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',t("todayOverstock"),st.overstock,true,ld.sh) +
-    row("tasks","#5856d6",'<path d="M9 11l3 3 8-8M5 12v7h14"/>',t("todayTasks")+(st.tasksLate ? " · "+st.tasksLate+" "+t("tkOverdue") : ""),st.tasks,true,true) + '</div>';
+    row("tasks","#5856d6",'<path d="M9 11l3 3 8-8M5 12v7h14"/>',t("todayTasks")+(st.tasksLate ? " · "+st.tasksLate+" "+t("tkOverdue") : ""),st.tasks,true,true) +
+    row("ai","#af52de",'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',t("todayAi"),st.aiSugs,true,true) + '</div>';
   if(allLoaded && !att) html += '<p class="hint" style="text-align:center;margin:14px 0;">'+esc(t("todayAllClear"))+'</p>';
   document.getElementById("main").innerHTML = html;
   Array.prototype.forEach.call(document.querySelectorAll("[data-tdy]"), function(b){
     b.onclick = function(){
       var a = this.getAttribute("data-tdy");
       if(a === "chat"){ openChat(); return; }
-      if(a === "tasks" || a === "expactions"){ S.todaySub = a === "tasks" ? "tasks" : "expiry"; renderToday(); return; }
+      if(a === "tasks" || a === "expactions" || a === "ai"){ S.todaySub = a === "tasks" ? "tasks" : a === "ai" ? "ai" : "expiry"; renderToday(); return; }
       if(a === "overstock"){ S.appMode = "merch"; S.view = "dashboard"; render(); playSectionTransition(); return; }
       if(a === "expiry"){ S.appMode = "expiry"; S.view = "dashboard"; }
       else if(a === "chef"){ S.appMode = "chef"; }
@@ -8663,7 +8666,7 @@ function finishTask(id, proofUrl){
   var x = (S.floorTasks || []).filter(function(y){ return y.id === id; })[0], u = S.currentUser; if(!x || !u) return Promise.resolve();
   var upd = {status:"done", doneAt:new Date().toISOString(), doneBy:{userId:u.id, fullName:u.fullName || ""}};
   if(proofUrl) upd.proofUrl = proofUrl;
-  return S.db.doc("floor_tasks/"+id).update(upd).then(function(){ Object.assign(x, upd); toast(t("savedToast")); if(S.appMode === "today") todayRefresh(); else if(S.appMode === "handover" && S.view === "dashboard") renderDashboard(); else { var r = document.querySelector('[data-tk-row="'+id+'"]'); if(r && r.parentNode) { var card = r.closest(".tk-card"); r.parentNode.removeChild(r); if(card && !card.querySelector("[data-tk-row]")) card.remove(); } } }).catch(function(){ toast(t("connError")); });
+  return S.db.doc("floor_tasks/"+id).update(upd).then(function(){ Object.assign(x, upd); toast(t("tkDoneToast")); if(S.appMode === "today") todayRefresh(); else if(S.appMode === "handover" && S.view === "dashboard") renderDashboard(); else { var r = document.querySelector('[data-tk-row="'+id+'"]'); if(r && r.parentNode) { var card = r.closest(".tk-card"); r.parentNode.removeChild(r); if(card && !card.querySelector("[data-tk-row]")) card.remove(); } } }).catch(function(){ toast(t("connError")); });
 }
 document.addEventListener("click", function(e){
   var b = e.target.closest && e.target.closest("[data-task-done]"); if(!b || b.disabled) return;
@@ -8678,7 +8681,7 @@ document.addEventListener("change", function(e){
 /* manager: create a task */
 function openTaskModal(pre){
   pre = pre || {};
-  S.taskModal = {title: pre.title || "", assigneeId: pre.assigneeId || "", due: pre.due || "0", detail: pre.detail || "", source: pre.source || "manual", sourceId: pre.sourceId || "", company: pre.company || ""};
+  S.taskModal = {title: pre.title || "", assigneeId: pre.assigneeId || "", due: pre.due || "0", detail: pre.detail || "", source: pre.source || "manual", sourceId: pre.sourceId || "", company: pre.company || "", sugId: pre.sugId || ""};
   renderTaskModal();
 }
 function closeTaskModal(){ S.taskModal = null; document.getElementById("modalHost").innerHTML = ""; }
@@ -8709,7 +8712,7 @@ function submitTask(){
   var doc = {title: m.title.trim(), assigneeId: who.id, assigneeName: who.fullName || "", company: who.company || m.company || "",
     dueAt: due.toISOString(), status:"open", source: m.source, sourceId: m.sourceId,
     createdBy:{userId:u.id, fullName:u.fullName || ""}, createdAt:new Date().toISOString()};
-  saveOrQueue("floor_tasks", doc, function(){ toast(t("tkSaved")); closeTaskModal(); if(S.appMode === "today") todayRefresh(); });
+  saveOrQueue("floor_tasks", doc, function(){ toast(t("tkSaved")); if(m.sugId && S.db) S.db.doc("ai_suggestions/"+m.sugId).update({status:"approved", approvedAt:new Date().toISOString()}).catch(function(){}); closeTaskModal(); if(S.appMode === "today") todayRefresh(); });
 }
 document.addEventListener("click", function(e){
   var b = e.target.closest && e.target.closest("[data-task-from]"); if(!b) return;
@@ -8734,6 +8737,58 @@ function tasksBoardHtml(){
     '<h4 style="margin:6px 0;">'+esc(t("tkOpenLbl"))+' ('+open.length+')</h4>' + (open.length ? open.map(function(x){ return row(x, true); }).join("") : '<p class="hint">'+esc(t("tkNone"))+'</p>') +
     (done.length ? '<h4 style="margin:12px 0 6px;">'+esc(t("tkDoneLbl"))+'</h4>' + done.map(function(x){ return row(x, false); }).join("") : '') + '</div>';
 }
+/* ================= AI HELPER (Dec 2026) — suggestions + weekly analysis, written by Cloud Functions (functions-ai/).
+   The AI only suggests; every task still goes through the normal "new task" dialog and needs the manager's tap. */
+function subscribeAi(){
+  if(!S.db || !isManagerUser()) return;
+  S.db.collection("ai_suggestions").where("status","==","pending").limit(50).onSnapshot(function(snap){
+    S.aiSugs = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data() || {}); }).sort(function(a,b){ return String(b.createdAt||"").localeCompare(String(a.createdAt||"")); });
+    todayRefresh();
+  }, function(){ subRetry("ai"); });
+  S.db.collection("ai_reports").orderBy("createdAt","desc").limit(1).onSnapshot(function(snap){
+    S.aiReport = snap.docs[0] ? Object.assign({id:snap.docs[0].id}, snap.docs[0].data()) : null;
+    todayRefresh();
+  }, function(){});
+}
+var AI_SRC = {sh:"shortage", os:"overstock", ex:"expiry", ho:"note"};
+function aiBoardHtml(){
+  var r = S.aiReport, html = '<div class="card"><div class="section-title" style="display:flex; justify-content:space-between; align-items:center;"><span>🤖 '+esc(t("aiTitle"))+'</span><button type="button" class="link-btn" data-tdy-back="1">'+esc(t("tkBack"))+'</button></div>' +
+    '<p class="hint" style="margin:0 0 10px;">'+esc(t("aiNote"))+'</p>' +
+    '<div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="btn btn-secondary" style="width:auto; padding-inline:14px;" data-ai-run="suggest">'+esc(t("aiRunSug"))+'</button>' +
+    '<button type="button" class="btn btn-secondary" style="width:auto; padding-inline:14px;" data-ai-run="weekly">'+esc(t("aiRunWeekly"))+'</button></div></div>';
+  html += '<div class="card"><div class="section-title"><span>💡 '+esc(t("aiSugTitle"))+' ('+S.aiSugs.length+')</span></div>';
+  html += S.aiSugs.length ? S.aiSugs.map(function(x){
+    return '<div class="alert-row" style="align-items:flex-start;"><div style="flex:1; min-width:0;"><b style="font-size:13.5px; display:block;">'+esc(x.title)+'</b>' +
+      '<span class="hint" style="display:block;">→ '+esc(x.assigneeName || "")+(x.reason ? ' · '+esc(t("aiWhy"))+': '+esc(x.reason) : '')+'</span></div>' +
+      '<div style="display:flex; flex-direction:column; gap:4px; align-items:flex-end;"><button type="button" class="btn btn-primary" style="padding:6px 12px; min-height:0;" data-ai-ok="'+esc(x.id)+'">'+esc(t("aiOk"))+'</button>' +
+      '<button type="button" class="link-btn" data-ai-no="'+esc(x.id)+'">'+esc(t("aiNo"))+'</button></div></div>';
+  }).join("") : '<p class="hint">'+esc(t("aiNoSug"))+'</p>';
+  html += '</div><div class="card"><div class="section-title"><span>📊 '+esc(t("aiRepTitle"))+(r && r.createdAt ? ' · '+esc(fmtDateTime(r.createdAt)) : '')+'</span></div>';
+  if(!r) html += '<p class="hint">'+esc(t("aiNoRep"))+'</p>';
+  else {
+    html += (r.summary ? '<p style="margin:0 0 10px; font-size:13.5px; line-height:1.6;">'+esc(r.summary)+'</p>' : '');
+    if((r.highlights || []).length) html += '<table style="width:100%; border-collapse:collapse; font-size:13px;">' + r.highlights.map(function(h){
+      return '<tr style="border-top:1px solid var(--line);"><td style="padding:7px 4px; font-weight:700; white-space:nowrap;">'+esc(h.label)+'</td><td style="padding:7px 8px; font-weight:800; white-space:nowrap;">'+esc(h.value)+'</td><td style="padding:7px 4px;" class="hint">'+esc(h.note)+'</td></tr>';
+    }).join("") + '</table>';
+    if((r.actions || []).length) html += '<h4 style="margin:12px 0 4px;">'+esc(t("aiActions"))+'</h4><ul style="margin:0; padding-inline-start:18px; font-size:13px; line-height:1.7;">' + r.actions.map(function(a){ return '<li>'+esc(a)+'</li>'; }).join("") + '</ul>';
+  }
+  return html + '</div>';
+}
+function aiDueOption(d){ d = parseInt(d, 10) || 0; return d <= 0 ? "0" : d === 1 ? "1" : d <= 3 ? "3" : "7"; }
+document.addEventListener("click", function(e){
+  var ok = e.target.closest && e.target.closest("[data-ai-ok]");
+  if(ok){ var x = (S.aiSugs || []).filter(function(y){ return y.id === ok.getAttribute("data-ai-ok"); })[0]; if(!x) return;
+    openTaskModal({title:x.title, assigneeId:x.assigneeId, due:aiDueOption(x.dueDays), source:AI_SRC[x.sourceKind] || "manual", sourceId:x.sourceId || "", company:x.company || "", sugId:x.id}); return; }
+  var no = e.target.closest && e.target.closest("[data-ai-no]");
+  if(no){ S.db.doc("ai_suggestions/"+no.getAttribute("data-ai-no")).update({status:"dismissed", dismissedAt:new Date().toISOString()}).catch(function(){ toast(t("connError")); }); return; }
+  var run = e.target.closest && e.target.closest("[data-ai-run]");
+  if(run){
+    if(Date.now() < S.aiBusyUntil || !S.db || !S.currentUser) return;
+    S.aiBusyUntil = Date.now() + 60000;
+    S.db.collection("ai_requests").add({kind:run.getAttribute("data-ai-run"), requestedBy:S.currentUser.id, status:"new", createdAt:new Date().toISOString()}).then(function(){ toast(t("aiAsked")); }).catch(function(){ S.aiBusyUntil = 0; toast(t("connError")); });
+  }
+});
+
 /* Expiry action list: what to do with every tracked item that has 45 days or less, grouped by urgency. */
 function expiryActionItems(){
   return (S.trackedItems || []).filter(function(i){ return i.status === "active" && i.expiryDate; }).map(function(i){ return {item:i, d:computeDaysLeft(i.expiryDate)}; })

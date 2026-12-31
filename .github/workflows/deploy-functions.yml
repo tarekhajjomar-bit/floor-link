@@ -39,7 +39,7 @@ jobs:
           case "$REGION" in nam5) REGION=us-central1;; eur3) REGION=europe-west1;; esac
           export FN_REGION=$REGION
           echo "functions region=$REGION" | tee -a diag/functions.txt
-          firebase deploy --only functions --project "$PROJECT" --non-interactive --force 2>&1 | tee -a diag/functions.txt
+          firebase deploy --only functions:default,functions:kitchen --project "$PROJECT" --non-interactive --force 2>&1 | tee -a diag/functions.txt
       - name: Save result
         if: always()
         run: |

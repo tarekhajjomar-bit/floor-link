@@ -21,6 +21,11 @@
       "source": "functions-kitchen",
       "codebase": "kitchen",
       "runtime": "nodejs22"
+    },
+    {
+      "source": "functions-ai",
+      "codebase": "ai",
+      "runtime": "nodejs22"
     }
   ]
 }
