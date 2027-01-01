@@ -1857,7 +1857,7 @@ html[dir="rtl"] .xm-ny .en{display:none;} html[dir="rtl"] .xm-ny .ar{display:inl
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v145</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v146</span>
         <script>/* Shown as v1.2.0 style: 120 -> 1.2.0, 121 -> 1.2.1, 200 -> 2.0.0. The "build vNNN" text stays the source. */
         (function(){ var e=document.getElementById("appBuild"); var m=e && e.textContent.match(/build v(\d+)/); if(!m) return; var n=+m[1];
           e.textContent="v"+Math.floor(n/100)+"."+(Math.floor(n/10)%10)+"."+(n%10); e.title="build "+n; })();</script>
@@ -8894,7 +8894,7 @@ Object.assign(STR.ar, {
   frFridgeSaved:"انحفظ البراد.", frDisable:"طفّي", frEnable:"شغّل", frLimitsNeed:"اكتب أقل وأعلى حرارة بتعتمدها. ما في تخمين.", frSlotGap:"الدقايق المسموحة لازم تكون أقل من الفرق بين الجولات.", frBannerDue:"حان وقت تسجيل الحرارات", frBannerLeft:"برادات ناقصة", frProof:"صورة الإثبات", frPhotoOld:"الصورة بتبين قديمة", frClose:"سكّر", frBack:"رجوع", frPrint:"اطبع",
   frDetail:"القراءة", frRounds:"الجولات", frAll:"كل البرادات", frVerified:"تحقق المدير", frVerify:"تحقق ووقّع على هالشهر", frVerifyAll:"تحقق من كل البرادات", frVerifiedOn:"بتاريخ", frVerifyQ:"بتوقّع إنك راجعت قراءات هالشهر؟", frVerifyDone:"انوقّع.", frVerifyNone:"لسا ما تحقّق المدير."
 });
-S.fr = {fridges:[], cfg:null, temps:[], idx:{}, loaded:false, tab:"today", month:"", fridgeId:"", archive:{}, rec:null, saving:false, detail:null};
+S.fr = {dirty:false, fridges:[], cfg:null, temps:[], idx:{}, loaded:false, tab:"today", month:"", fridgeId:"", archive:{}, rec:null, saving:false, detail:null};
 function frCanUse(){ var u = S.currentUser; return !!(u && (u.role === "supervisor" || u.role === "manager" || u.role === "admin")); }
 function frCanSetup(){ return isManagerUser(); }
 var frFmt = null;
@@ -8930,7 +8930,8 @@ function subscribeFridges(){
     var r = frIngest(snap.docs); S.fr.temps = r.list; S.fr.idx = r.idx; S.fr.loaded = true; frRefresh();
   }, function(){ S.fr.loaded = true; subRetry("fridge"); });
 }
-function frRefresh(){ if(S.appMode === "fridge") try{ renderFridge(); }catch(e){} frBanner(); }
+function frRefresh(){ if(S.appMode === "fridge" && !frEditing()) try{ renderFridge(); }catch(e){} frBanner(); }
+function frEditing(){ return S.fr.tab === "setup" && !!S.fr.dirty; }
 /* cell state for one fridge, one day, one round */
 function frCell(fid, ymd, i, slots, win, now){
   var arr = S.fr.idx[fid+"|"+ymd] || [], s = frSlotMin(slots[i]), nx = i+1 < slots.length ? frSlotMin(slots[i+1]) : 1440, ok = null, late = null;
@@ -8972,7 +8973,7 @@ function frBanner(){
     try{ if(navigator.vibrate) navigator.vibrate([300,120,300,120,600]); }catch(e){} }
   el.innerHTML = '<span class="fr-b-ic">🌡️</span><span><b>'+esc(t("frBannerDue"))+'</b><small>'+n+' '+esc(t("frBannerLeft"))+'</small></span>';
 }
-setInterval(function(){ if(S.currentUser && frCanUse()){ frBanner(); if(S.appMode === "fridge" && !S.fr.rec) try{ renderFridge(); }catch(e){} } }, 30000);
+setInterval(function(){ if(S.currentUser && frCanUse()){ frBanner(); if(S.appMode === "fridge" && !S.fr.rec && !frEditing() && S.fr.tab === "today") try{ renderFridge(); }catch(e){} } }, 30000);
 
 function renderFridge(){
   updateUserChip(); setActiveTab(); updateDeptSwitch(); ensureSubs();
@@ -9157,16 +9158,16 @@ function frSaveCfg(){
   var win = parseInt(document.getElementById("fr_win").value, 10) || 60, gap = 1440;
   slots.forEach(function(s,i){ if(i+1 < slots.length) gap = Math.min(gap, frSlotMin(slots[i+1]) - frSlotMin(s)); });
   if(win < 5 || (slots.length > 1 && win >= gap)){ toast(t("frSlotGap")); return; }
-  S.db.doc("fridge_config/main").set({slots:slots, windowMin:win, updatedAt:new Date().toISOString(), updatedBy:S.currentUser.id}).then(function(){ toast(t("frCfgSaved")); }).catch(function(){ toast(t("connError")); });
+  S.db.doc("fridge_config/main").set({slots:slots, windowMin:win, updatedAt:new Date().toISOString(), updatedBy:S.currentUser.id}).then(function(){ S.fr.dirty = false; toast(t("frCfgSaved")); renderFridge(); }).catch(function(){ toast(t("connError")); });
 }
 function frAddFridge(){
   var n = document.getElementById("fr_n").value.trim(), mn = frParseTemp(document.getElementById("fr_mn").value), mx = frParseTemp(document.getElementById("fr_mx").value);
   if(!n || mn === null || mx === null || mn >= mx){ toast(t("frLimitsNeed")); return; }
-  S.db.collection("fridges").add({name:n, min:mn, max:mx, company:document.getElementById("fr_co").value || "", active:true, order:S.fr.fridges.length+1, createdAt:new Date().toISOString()}).then(function(){ toast(t("frFridgeSaved")); }).catch(function(){ toast(t("connError")); });
+  S.db.collection("fridges").add({name:n, min:mn, max:mx, company:document.getElementById("fr_co").value || "", active:true, order:S.fr.fridges.length+1, createdAt:new Date().toISOString()}).then(function(){ S.fr.dirty = false; toast(t("frFridgeSaved")); renderFridge(); }).catch(function(){ toast(t("connError")); });
 }
 function frWire(){
   var m = document.getElementById("main");
-  [].forEach.call(m.querySelectorAll("[data-fr-tab]"), function(b){ b.onclick = function(){ S.fr.tab = this.getAttribute("data-fr-tab"); renderFridge(); }; });
+  [].forEach.call(m.querySelectorAll("[data-fr-tab]"), function(b){ b.onclick = function(){ S.fr.tab = this.getAttribute("data-fr-tab"); S.fr.dirty = false; renderFridge(); }; });
   [].forEach.call(m.querySelectorAll("[data-fr-rec]"), function(b){ b.onclick = function(){ openFrRecord(this.getAttribute("data-fr-rec")); }; });
   [].forEach.call(m.querySelectorAll("[data-fr-read]"), function(b){ b.onclick = function(e){ e.stopPropagation(); openFrDetail(this.getAttribute("data-fr-read")); }; });
   var mo = document.getElementById("fr_month"); if(mo) mo.onchange = function(){ S.fr.month = this.value; renderFridge(); };
@@ -9174,13 +9175,14 @@ function frWire(){
   var csv = document.getElementById("frCsv"); if(csv) csv.onclick = frCsv;
   [].forEach.call(m.querySelectorAll("[data-fr-verify]"), function(b){ b.onclick = function(){ frVerify(this.getAttribute("data-fr-verify") === "all"); }; });
   var pr = document.getElementById("frPrint"); if(pr) pr.onclick = function(){ window.print(); };
-  var ad = document.getElementById("frAddSlot"); if(ad) ad.onclick = function(){ document.getElementById("frSlotList").insertAdjacentHTML("beforeend", '<span class="fr-slot"><input type="time" value="08:00" data-fr-slot> <button type="button" data-fr-slot-del>✕</button></span>'); frWireSlots(); };
+  var ad = document.getElementById("frAddSlot"); if(ad) ad.onclick = function(){ S.fr.dirty = true; document.getElementById("frSlotList").insertAdjacentHTML("beforeend", '<span class="fr-slot"><input type="time" value="08:00" data-fr-slot> <button type="button" data-fr-slot-del>✕</button></span>'); frWireSlots(); var ins = document.querySelectorAll("[data-fr-slot]"); try{ ins[ins.length-1].focus(); }catch(e){} };
   frWireSlots();
+  if(S.fr.tab === "setup") [].forEach.call(m.querySelectorAll("input, select"), function(i){ i.addEventListener("input", function(){ S.fr.dirty = true; }); i.addEventListener("change", function(){ S.fr.dirty = true; }); });
   var sc = document.getElementById("frSaveCfg"); if(sc) sc.onclick = frSaveCfg;
   var af = document.getElementById("frAddFridge"); if(af) af.onclick = frAddFridge;
   [].forEach.call(m.querySelectorAll("[data-fr-toggle]"), function(b){ b.onclick = function(){ var id = this.getAttribute("data-fr-toggle"), f = S.fr.fridges.filter(function(x){ return x.id === id; })[0]; if(f) S.db.doc("fridges/"+id).update({active: f.active === false}).catch(function(){ toast(t("connError")); }); }; });
 }
-function frWireSlots(){ [].forEach.call(document.querySelectorAll("[data-fr-slot-del]"), function(b){ b.onclick = function(){ this.parentNode.remove(); }; }); }
+function frWireSlots(){ [].forEach.call(document.querySelectorAll("[data-fr-slot-del]"), function(b){ b.onclick = function(){ S.fr.dirty = true; this.parentNode.remove(); }; }); [].forEach.call(document.querySelectorAll("[data-fr-slot]"), function(i){ i.oninput = i.onchange = function(){ S.fr.dirty = true; }; }); }
 
 /* ================= QUICK SHORTAGES ================= */
 
