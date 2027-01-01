@@ -30,7 +30,8 @@ function fridgeTick({ now, cfg, fridges, temps, supervisors }) {
     if (!missing.length) continue;
     const k = REMIND_AT.find((r) => m0 >= r && m0 < r + TICK);
     if (k !== undefined) {
-      for (const u of supervisors || []) {
+      const who = cfg && cfg.assign && typeof cfg.assign[s] === "string" ? cfg.assign[s] : "";
+      for (const u of (supervisors || []).filter((x) => !who || x.id === who)) {
         const mine = missing.filter((f) => !f.company || !u.company || f.company === u.company);
         if (!mine.length) continue;
         out.push({

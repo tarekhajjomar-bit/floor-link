@@ -1849,7 +1849,7 @@ html[dir="rtl"] .xm-ny .en{display:none;} html[dir="rtl"] .xm-ny .ar{display:inl
 .fr-input{width:100%; box-sizing:border-box; padding:13px 14px; border-radius:14px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); font-size:32px; font-weight:700; text-align:center; font-variant-numeric:tabular-nums;} .fr-input.sm{font-size:15px; font-weight:500; text-align:start; padding:11px 12px;} .fr-input.out{border-color:var(--red); color:var(--red);}
 .fr-outbox{background:var(--red-tint); border-radius:14px; padding:10px 12px; margin-top:10px;} .fr-radio{display:flex; gap:8px; align-items:center; padding:8px 0; font-size:14px;}
 .fr-prev{width:100%; max-height:200px; object-fit:cover; border-radius:14px; margin-bottom:8px;} .fr-photobtn{display:flex; justify-content:center; cursor:pointer;} .fr-save{margin-top:16px; width:100%; font-size:16px; padding:14px;}
-.fr-slots{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;} .fr-slot{display:inline-flex; align-items:center; gap:4px; background:var(--line-soft); border-radius:12px; padding:4px 6px;} .fr-slot input{border:0; background:transparent; font-size:16px; color:var(--ink);} .fr-slot button{border:0; background:transparent; color:var(--red); font-size:15px;}
+.fr-slots{display:flex; flex-direction:column; gap:8px; margin-bottom:8px;} .fr-slot select{flex:1; min-width:0; height:40px; margin:0;} .fr-slot{display:flex; align-items:center; gap:6px; background:var(--line-soft); border-radius:12px; padding:4px 6px;} .fr-slot input{border:0; background:transparent; font-size:16px; color:var(--ink);} .fr-slot button{border:0; background:transparent; color:var(--red); font-size:15px;}
 .fr-banner{position:fixed; top:0; inset-inline:0; z-index:9999; display:flex; align-items:center; gap:12px; border:0; padding:calc(10px + env(safe-area-inset-top)) 16px 12px; background:linear-gradient(135deg,#ff453a,#ff9f0a); color:#fff; text-align:start; box-shadow:0 6px 20px rgba(255,69,58,.45); animation:fr-banner 1.4s ease-in-out infinite;}
 .fr-banner b{display:block; font-size:16px;} .fr-banner small{font-size:12.5px; opacity:.95;} .fr-b-ic{font-size:28px;}
 @keyframes fr-banner{0%,100%{filter:brightness(1);} 50%{filter:brightness(1.18);}}
@@ -1870,7 +1870,7 @@ html[dir="rtl"] .xm-ny .en{display:none;} html[dir="rtl"] .xm-ny .ar{display:inl
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v147</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v148</span>
         <script>/* Shown as v1.2.0 style: 120 -> 1.2.0, 121 -> 1.2.1, 200 -> 2.0.0. The "build vNNN" text stays the source. */
         (function(){ var e=document.getElementById("appBuild"); var m=e && e.textContent.match(/build v(\d+)/); if(!m) return; var n=+m[1];
           e.textContent="v"+Math.floor(n/100)+"."+(Math.floor(n/10)%10)+"."+(n%10); e.title="build "+n; })();</script>
@@ -8892,7 +8892,7 @@ Object.assign(STR.en, {
   frActionLbl:"What did you do?", frA_moved:"Moved the products to another fridge", frA_tech:"Called maintenance", frA_recheck:"Will check again shortly", frA_discard:"Discarded the products", frNote:"Note (optional)",
   frSave:"Save reading", frSaved:"Reading saved.", frNeedOnline:"You need internet to save a reading.", frBadTemp:"Enter a valid number.", frBy:"by", frAt:"at",
   frMonth:"Month", frFridge:"Fridge", frExport:"Download CSV", frDay:"Day", frOnTime:"On time", frOutCount:"Out of range", frMissedCount:"Missed", frLateCount:"Late", frNoData:"No readings for this month.",
-  frAddFridge:"Add fridge", frName:"Fridge name", frMin:"Min °C", frMax:"Max °C", frCompany:"Branch", frSlots:"Round times", frWin:"Minutes allowed after each time", frAddSlot:"Add time", frSaveCfg:"Save times", frCfgSaved:"Times saved.",
+  frWho:"Responsible", frWhoAll:"All supervisors", frWhoHint:"Pick who is responsible for each round. Only that supervisor gets the loud reminder; leave it on All to remind everyone. Any supervisor can still record if needed.", frAddFridge:"Add fridge", frName:"Fridge name", frMin:"Min °C", frMax:"Max °C", frCompany:"Branch", frSlots:"Round times", frWin:"Minutes allowed after each time", frAddSlot:"Add time", frSaveCfg:"Save times", frCfgSaved:"Times saved.",
   frFridgeSaved:"Fridge saved.", frDisable:"Turn off", frEnable:"Turn on", frLimitsNeed:"Enter the minimum and maximum the manager approves. Nothing is guessed.", frSlotGap:"The allowed minutes must be smaller than the gap between rounds.", frBannerDue:"Time to record temperatures", frBannerLeft:"fridges missing", frProof:"Proof photo", frPhotoOld:"Photo looks old", frClose:"Close", frBack:"Back", frPrint:"Print",
   frType_general:"General", frType_dairy:"Dairy", frType_meat:"Meat & chicken", frType_frozen:"Frozen", frType_drinks:"Drinks & juice", frType_veg:"Vegetables & fruit", frProgress:"recorded", frDetail:"Reading", frRounds:"Rounds", frAll:"All fridges", frVerified:"Verified by manager", frVerify:"Verify and sign this month", frVerifyAll:"Verify all fridges", frVerifiedOn:"on", frVerifyQ:"Sign that you reviewed this month's readings?", frVerifyDone:"Signed.", frVerifyNone:"Not verified yet."
 });
@@ -8903,7 +8903,7 @@ Object.assign(STR.ar, {
   frActionLbl:"شو عملت؟", frA_moved:"نقلت المنتجات لبراد تاني", frA_tech:"بلّغت الصيانة", frA_recheck:"رح أعيد القياس بعد شوي", frA_discard:"رميت المنتجات", frNote:"ملاحظة (اختياري)",
   frSave:"احفظ القراءة", frSaved:"انحفظت القراءة.", frNeedOnline:"لازم يكون في إنترنت لتحفظ القراءة.", frBadTemp:"اكتب رقم صحيح.", frBy:"من", frAt:"الساعة",
   frMonth:"الشهر", frFridge:"البراد", frExport:"نزّل CSV", frDay:"اليوم", frOnTime:"بوقتها", frOutCount:"خارج الحدّ", frMissedCount:"فايتة", frLateCount:"متأخرة", frNoData:"ما في قراءات لهالشهر.",
-  frAddFridge:"ضيف براد", frName:"اسم البراد", frMin:"أقل حرارة °C", frMax:"أعلى حرارة °C", frCompany:"الفرع", frSlots:"مواعيد الجولات", frWin:"دقايق مسموحة بعد كل موعد", frAddSlot:"ضيف موعد", frSaveCfg:"احفظ المواعيد", frCfgSaved:"انحفظت المواعيد.",
+  frWho:"المسؤول", frWhoAll:"كل السوبرفايزرز", frWhoHint:"اختار مين المسؤول عن كل جولة. التنبيه القوي بيوصل له هو بس. خلّيها على الكل إذا بدك ينبّه الجميع. وأي سوبرفايزر بيقدر يسجّل إذا لزم.", frAddFridge:"ضيف براد", frName:"اسم البراد", frMin:"أقل حرارة °C", frMax:"أعلى حرارة °C", frCompany:"الفرع", frSlots:"مواعيد الجولات", frWin:"دقايق مسموحة بعد كل موعد", frAddSlot:"ضيف موعد", frSaveCfg:"احفظ المواعيد", frCfgSaved:"انحفظت المواعيد.",
   frFridgeSaved:"انحفظ البراد.", frDisable:"طفّي", frEnable:"شغّل", frLimitsNeed:"اكتب أقل وأعلى حرارة بتعتمدها. ما في تخمين.", frSlotGap:"الدقايق المسموحة لازم تكون أقل من الفرق بين الجولات.", frBannerDue:"حان وقت تسجيل الحرارات", frBannerLeft:"برادات ناقصة", frProof:"صورة الإثبات", frPhotoOld:"الصورة بتبين قديمة", frClose:"سكّر", frBack:"رجوع", frPrint:"اطبع",
   frType_general:"عام", frType_dairy:"ألبان", frType_meat:"لحوم ودجاج", frType_frozen:"مجمّدات", frType_drinks:"مشروبات وعصير", frType_veg:"خضار وفواكه", frProgress:"انسجل", frDetail:"القراءة", frRounds:"الجولات", frAll:"كل البرادات", frVerified:"تحقق المدير", frVerify:"تحقق ووقّع على هالشهر", frVerifyAll:"تحقق من كل البرادات", frVerifiedOn:"بتاريخ", frVerifyQ:"بتوقّع إنك راجعت قراءات هالشهر؟", frVerifyDone:"انوقّع.", frVerifyNone:"لسا ما تحقّق المدير."
 });
@@ -8918,6 +8918,14 @@ function frParts(d){
 }
 function frSlotMin(s){ var a = String(s).split(":"); return parseInt(a[0],10)*60+parseInt(a[1],10); }
 function frSlots(){ var c = S.fr.cfg; return c && Array.isArray(c.slots) ? c.slots.filter(function(s){ return /^\d\d:\d\d$/.test(s); }).sort() : []; }
+function frAssignee(sl){ var c = S.fr.cfg, a = c && c.assign && c.assign[sl]; return typeof a === "string" ? a : ""; }
+function frMine(sl){ var a = frAssignee(sl); return !a || isManagerUser() || (S.currentUser && S.currentUser.id === a); }
+function frUserName(id){ var u = (S.users || []).filter(function(x){ return x.id === id; })[0]; return u ? (u.name || u.username || "") : ""; }
+function frSupOptions(sel){
+  var sup = (S.users || []).filter(function(u){ return u.role === "supervisor" && !u.disabled && u.approved !== false; });
+  return '<option value="">'+esc(t("frWhoAll"))+'</option>' + sup.map(function(u){ return '<option value="'+esc(u.id)+'"'+(u.id === sel ? ' selected' : '')+'>'+esc(u.name || u.username || u.id)+(u.company ? ' · '+esc(companyName(u.company)) : '')+'</option>'; }).join("");
+}
+function frSlotRow(v, who){ return '<span class="fr-slot"><input type="time" value="'+esc(v)+'" data-fr-slot> <select class="fr-input sm" data-fr-who>'+frSupOptions(who)+'</select> <button type="button" data-fr-slot-del>✕</button></span>'; }
 function frWin(){ var c = S.fr.cfg; return c && c.windowMin > 0 ? c.windowMin : 60; }
 function frActiveFridges(){
   var u = S.currentUser, all = S.fr.fridges.filter(function(f){ return f.active !== false; });
@@ -8983,6 +8991,7 @@ function frMissingCount(){
   var slots = frSlots(), now = frParts(new Date()); if(!slots.length) return 0;
   var cur = frCurrentRound(slots, now); if(cur < 0) return 0;
   if(now.min > frSlotMin(slots[cur]) + frWin()) return 0;
+  if(!frMine(slots[cur])) return 0;
   return frActiveFridges().filter(function(f){ return frCell(f.id, now.ymd, cur, slots, frWin(), now).st === "due"; }).length;
 }
 /* Big red bar on every screen while a round is open and fridges are still missing (supervisors + manager). */
@@ -9016,8 +9025,8 @@ function frTodayHtml(){
   var cur = frCurrentRound(slots, now), nextI = slots.findIndex(function(s){ return frSlotMin(s) > now.min; });
   var openNow = cur >= 0 && now.min <= frSlotMin(slots[cur]) + win;
   var head;
-  if(openNow){ var left = frSlotMin(slots[cur]) + win - now.min; head = '<div class="fr-hero on"><div class="fr-clock">'+esc(now.hm)+'</div><div><b>'+esc(slots[cur])+' · '+esc(t("frRounds"))+'</b><span>'+esc(t("frWindow"))+' '+'<bdi>'+esc(String(Math.floor((frSlotMin(slots[cur])+win)/60)).padStart(2,"0")+":"+String((frSlotMin(slots[cur])+win)%60).padStart(2,"0"))+'</bdi> · <bdi>'+left+'′</bdi></span></div></div>'; }
-  else head = '<div class="fr-hero"><div class="fr-clock">'+esc(now.hm)+'</div><div><b>'+esc(t("frNextRound"))+(nextI >= 0 ? ': '+esc(slots[nextI]) : '')+'</b><span>'+esc(t("frNow"))+'</span></div></div>';
+  if(openNow){ var left = frSlotMin(slots[cur]) + win - now.min; head = '<div class="fr-hero on"><div class="fr-clock">'+esc(now.hm)+'</div><div><b>'+esc(slots[cur])+' · '+esc(t("frRounds"))+(frAssignee(slots[cur]) ? ' · '+esc(frUserName(frAssignee(slots[cur]))) : '')+'</b><span>'+esc(t("frWindow"))+' '+'<bdi>'+esc(String(Math.floor((frSlotMin(slots[cur])+win)/60)).padStart(2,"0")+":"+String((frSlotMin(slots[cur])+win)%60).padStart(2,"0"))+'</bdi> · <bdi>'+left+'′</bdi></span></div></div>'; }
+  else head = '<div class="fr-hero"><div class="fr-clock">'+esc(now.hm)+'</div><div><b>'+esc(t("frNextRound"))+(nextI >= 0 ? ': '+esc(slots[nextI])+(frAssignee(slots[nextI]) ? ' · '+esc(frUserName(frAssignee(slots[nextI]))) : '') : '')+'</b><span>'+esc(t("frNow"))+'</span></div></div>';
   var rings = '<div class="fr-rings">' + slots.map(function(sl, i){
     var n = 0, tot = fr.length, state;
     fr.forEach(function(f){ var c = frCell(f.id, now.ymd, i, slots, win, now).st; if(c === "ok" || c === "late") n++; });
@@ -9173,7 +9182,7 @@ function frSetupHtml(){
     return '<div class="alert-row"><span class="fr-ico sm">'+(FR_ICONS[f.type] || FR_ICONS.general)+'</span><div style="flex:1; min-width:0;"><b>'+esc(f.name)+'</b><span class="hint" style="display:block;">'+esc(f.min)+'° → '+esc(f.max)+'°'+(f.company ? ' · '+esc(companyName(f.company)) : '')+(f.active === false ? ' · ⏸' : '')+'</span></div>' +
       '<button type="button" class="link-btn" data-fr-toggle="'+esc(f.id)+'">'+esc(t(f.active === false ? "frEnable" : "frDisable"))+'</button></div>';
   }).join("");
-  return '<div class="card"><div class="section-title"><span>'+esc(t("frSlots"))+'</span></div><div id="frSlotList" class="fr-slots">'+(slots.length ? slots : []).map(function(s){ return '<span class="fr-slot"><input type="time" value="'+esc(s)+'" data-fr-slot> <button type="button" data-fr-slot-del>✕</button></span>'; }).join("")+'</div>' +
+  return '<div class="card"><div class="section-title"><span>'+esc(t("frSlots"))+'</span></div><div id="frSlotList" class="fr-slots">'+slots.map(function(s){ return frSlotRow(s, frAssignee(s)); }).join("")+'</div><p class="hint" style="margin:6px 0 0;">'+esc(t("frWhoHint"))+'</p>' +
     '<button type="button" class="link-btn" id="frAddSlot">＋ '+esc(t("frAddSlot"))+'</button>' +
     '<label class="fr-lbl">'+esc(t("frWin"))+'</label><input id="fr_win" class="fr-input sm" type="number" min="5" max="180" value="'+esc(cfg.windowMin || 60)+'">' +
     '<button type="button" class="btn btn-primary" style="margin-top:10px;" id="frSaveCfg">'+esc(t("frSaveCfg"))+'</button></div>' +
@@ -9183,11 +9192,11 @@ function frSetupHtml(){
     '<div class="card"><div class="section-title"><span>'+esc(t("frFridge"))+' ('+S.fr.fridges.length+')</span></div>'+(list || '<p class="hint">'+esc(t("frNoFridges"))+'</p>')+'</div>';
 }
 function frSaveCfg(){
-  var slots = [].map.call(document.querySelectorAll("[data-fr-slot]"), function(i){ return i.value; }).filter(function(v){ return /^\d\d:\d\d$/.test(v); }).filter(function(v,i,a){ return a.indexOf(v) === i; }).sort();
+  var assign = {}, slots = [].map.call(document.querySelectorAll("#frSlotList .fr-slot"), function(r){ var v = r.querySelector("[data-fr-slot]").value, w = r.querySelector("[data-fr-who]"); if(/^\d\d:\d\d$/.test(v) && w && w.value && !assign[v]) assign[v] = w.value; return v; }).filter(function(v){ return /^\d\d:\d\d$/.test(v); }).filter(function(v,i,a){ return a.indexOf(v) === i; }).sort();
   var win = parseInt(document.getElementById("fr_win").value, 10) || 60, gap = 1440;
   slots.forEach(function(s,i){ if(i+1 < slots.length) gap = Math.min(gap, frSlotMin(slots[i+1]) - frSlotMin(s)); });
   if(win < 5 || (slots.length > 1 && win >= gap)){ toast(t("frSlotGap")); return; }
-  S.db.doc("fridge_config/main").set({slots:slots, windowMin:win, updatedAt:new Date().toISOString(), updatedBy:S.currentUser.id}).then(function(){ S.fr.dirty = false; toast(t("frCfgSaved")); renderFridge(); }).catch(function(){ toast(t("connError")); });
+  S.db.doc("fridge_config/main").set({slots:slots, assign:assign, windowMin:win, updatedAt:new Date().toISOString(), updatedBy:S.currentUser.id}).then(function(){ S.fr.dirty = false; toast(t("frCfgSaved")); renderFridge(); }).catch(function(){ toast(t("connError")); });
 }
 function frAddFridge(){
   var n = document.getElementById("fr_n").value.trim(), mn = frParseTemp(document.getElementById("fr_mn").value), mx = frParseTemp(document.getElementById("fr_mx").value);
@@ -9204,14 +9213,14 @@ function frWire(){
   var csv = document.getElementById("frCsv"); if(csv) csv.onclick = frCsv;
   [].forEach.call(m.querySelectorAll("[data-fr-verify]"), function(b){ b.onclick = function(){ frVerify(this.getAttribute("data-fr-verify") === "all"); }; });
   var pr = document.getElementById("frPrint"); if(pr) pr.onclick = function(){ window.print(); };
-  var ad = document.getElementById("frAddSlot"); if(ad) ad.onclick = function(){ S.fr.dirty = true; document.getElementById("frSlotList").insertAdjacentHTML("beforeend", '<span class="fr-slot"><input type="time" value="08:00" data-fr-slot> <button type="button" data-fr-slot-del>✕</button></span>'); frWireSlots(); var ins = document.querySelectorAll("[data-fr-slot]"); try{ ins[ins.length-1].focus(); }catch(e){} };
+  var ad = document.getElementById("frAddSlot"); if(ad) ad.onclick = function(){ S.fr.dirty = true; document.getElementById("frSlotList").insertAdjacentHTML("beforeend", frSlotRow("08:00", "")); frWireSlots(); var ins = document.querySelectorAll("[data-fr-slot]"); try{ ins[ins.length-1].focus(); }catch(e){} };
   frWireSlots();
   if(S.fr.tab === "setup") [].forEach.call(m.querySelectorAll("input, select"), function(i){ i.addEventListener("input", function(){ S.fr.dirty = true; }); i.addEventListener("change", function(){ S.fr.dirty = true; }); });
   var sc = document.getElementById("frSaveCfg"); if(sc) sc.onclick = frSaveCfg;
   var af = document.getElementById("frAddFridge"); if(af) af.onclick = frAddFridge;
   [].forEach.call(m.querySelectorAll("[data-fr-toggle]"), function(b){ b.onclick = function(){ var id = this.getAttribute("data-fr-toggle"), f = S.fr.fridges.filter(function(x){ return x.id === id; })[0]; if(f) S.db.doc("fridges/"+id).update({active: f.active === false}).catch(function(){ toast(t("connError")); }); }; });
 }
-function frWireSlots(){ [].forEach.call(document.querySelectorAll("[data-fr-slot-del]"), function(b){ b.onclick = function(){ S.fr.dirty = true; this.parentNode.remove(); }; }); [].forEach.call(document.querySelectorAll("[data-fr-slot]"), function(i){ i.oninput = i.onchange = function(){ S.fr.dirty = true; }; }); }
+function frWireSlots(){ [].forEach.call(document.querySelectorAll("[data-fr-who]"), function(i){ i.onchange = function(){ S.fr.dirty = true; }; }); [].forEach.call(document.querySelectorAll("[data-fr-slot-del]"), function(b){ b.onclick = function(){ S.fr.dirty = true; this.parentNode.remove(); }; }); [].forEach.call(document.querySelectorAll("[data-fr-slot]"), function(i){ i.oninput = i.onchange = function(){ S.fr.dirty = true; }; }); }
 
 /* ================= QUICK SHORTAGES ================= */
 
