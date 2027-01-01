@@ -164,6 +164,39 @@ sched("supervisorReminder", "0 20 * * *", N.checkSupervisorReminders);
 sched("expirySummary", "0 21 * * *", N.sendDailyExpirySummary);
 // Dec 2026: reminders to whoever has open tasks (10:00, 17:00).
 sched("taskReminders", "0 10,17 * * *", N.taskReminders);
+// Jan 2027: fridge temperature rounds. Every 5 minutes: while a round is open, remind the supervisors (0/15/30/45 min) who still
+// have fridges to record with a LOUD, different notification (type "fridge"); when the round closes, tell the manager what was missed.
+const { fridgeTick } = require("./fridge-lib");
+sched("fridgeRounds", "*/5 * * * *", async () => {
+  const cfgS = await db.doc("fridge_config/main").get(); if (!cfgS.exists) return;
+  const [fS, tS, uS] = await Promise.all([
+    db.collection("fridges").get(),
+    db.collection("fridge_temps").where("recordedAt", ">=", new Date(Date.now() - 36 * 3600 * 1000)).get(),
+    db.collection("users").where("role", "==", "supervisor").get(),
+  ]);
+  const acts = fridgeTick({
+    now: new Date(), cfg: cfgS.data(),
+    fridges: fS.docs.map((d) => ({ id: d.id, ...d.data() })),
+    temps: tS.docs.map((d) => { const x = d.data(); return { fridgeId: x.fridgeId, at: x.recordedAt.toDate() }; }),
+    supervisors: uS.docs.filter((d) => !d.data().disabled && d.data().approved !== false).map((d) => ({ id: d.id, company: d.data().company || "" })),
+  });
+  for (const a of acts) {
+    try { await db.doc("fridge_alerts/" + a.key).create({ at: new Date().toISOString() }); } catch (e) { continue; }   // already sent
+    const ids = a.to === "supervisor" ? [a.userId] : await managerIds();
+    const tokens = await tokensFor(ids);
+    if (!tokens.length) continue;
+    // data-only: the service worker shows it as a persistent, vibrating, re-alerting notification (see sw.js "fridge")
+    await admin.messaging().sendEachForMulticast({ data: { type: "fridge", id: a.key, title: a.title, body: a.body }, android: { priority: "high" }, tokens });
+  }
+});
+// An out-of-range reading (or a photo that looks old) -> tell the manager at once.
+exports.fridgeReading = onDocumentCreated("fridge_temps/{id}", async (event) => {
+  const d = event.data.data();
+  if (!d || (!d.out && d.photoFresh !== false)) return;
+  const ids = await managerIds();
+  const t = String(Math.round(d.temp * 10) / 10);
+  await pushTo(ids, d.out ? `⚠️ حرارة خارج الحدّ: ${d.fridgeName} = ${t}°` : `📷 صورة قديمة: ${d.fridgeName}`, d.out ? `المسموح ${d.min}° → ${d.max}° · سجّلها ${d.byName || ""}` : `الصورة ما انأخدت هلق · سجّلها ${d.byName || ""}`, "fridge-out", event.params.id);
+});
 // A task is created -> push its owner at once.
 exports.taskNow = onDocumentCreated("floor_tasks/{id}", async (event) => {
   const d = event.data.data();

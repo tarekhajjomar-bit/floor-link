@@ -34,12 +34,15 @@ try {
       const b = parseInt((payload.data || {}).badge, 10);
       if (b > 0 && self.navigator && self.navigator.setAppBadge) self.navigator.setAppBadge(b);
     } catch (e) {}
-    self.registration.showNotification(title, {
+    const loud = pd.type === "fridge"
+      ? { requireInteraction: true, renotify: true, tag: "fridge-round", vibrate: [500, 200, 500, 200, 900, 300, 900], silent: false }
+      : {};
+    self.registration.showNotification(title, Object.assign({
       body: n.body || pd.body || "",
       icon: NOTIF_ICON,
       badge: NOTIF_ICON,
       data: payload.data || {}
-    }).then(() => {
+    }, loud)).then(() => {
       console.log("[sw] showNotification resolved OK");
     }).catch((err) => {
       console.error("[sw] showNotification FAILED:", err);
@@ -61,7 +64,7 @@ self.addEventListener("notificationclick", (event) => {
   );
 });
 
-const CACHE_NAME = "floorlink-shell-v142";
+const CACHE_NAME = "floorlink-shell-v143";
 const SHELL_FILES = [
   "./",
   "./index.html",

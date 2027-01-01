@@ -175,6 +175,33 @@ service cloud.firestore {
       allow delete: if isManager();
     }
 
+    // ---------------- fridge temperatures (Jan 2027) ----------------
+    // The supervisor records each fridge's temperature with a photo of the display. The time is the SERVER's
+    // (recordedAt must equal request.time), so it cannot be back-dated; readings can't be edited by staff, and only
+    // the manager deletes. Fridges (with their approved min/max) and the round times are the manager's to set.
+    match /fridges/{id} {
+      allow read: if isStaff() && !isViewer();
+      allow create, update, delete: if isManager();
+    }
+    match /fridge_config/{id} {
+      allow read: if isStaff() && !isViewer();
+      allow create, update, delete: if isManager();
+    }
+    // once-only markers written by the reminder job (Admin SDK); staff must not be able to pre-create them and mute a reminder
+    match /fridge_alerts/{id} { allow read: if isManager(); }
+    match /fridge_temps/{id} {
+      allow read: if isStaff() && !isViewer();
+      allow create: if canWrite()
+                    && myRole() in ['supervisor', 'manager', 'admin']
+                    && request.resource.data.recordedAt == request.time
+                    && request.resource.data.byId == request.auth.uid
+                    && request.resource.data.fridgeId is string
+                    && request.resource.data.temp is number
+                    && request.resource.data.temp >= -60 && request.resource.data.temp <= 60
+                    && request.resource.data.photo is string && request.resource.data.photo.size() > 0;
+      allow update, delete: if isManager();
+    }
+
     // ---------------- suggestions (idea box, Dec 2026) ----------------
     // Staff send ideas to the manager; each person reads only their own. The manager reads all,
     // marks them seen / adopted / worked / best of the quarter, replies and deletes.
@@ -1003,18 +1030,18 @@ service cloud.firestore {
     match /{collection}/{document=**} {
       allow read: if isStaff()
                   && !collection.matches('kitchen_.*')
-                  && !(collection in ['widget_feed', 'handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'delivery_requests', 'driver_locations', 'delivery_photos', 'delivery_board', 'delivery_board_me', 'delivery_driver_shift', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'suggestions', 'chats'])
+                  && !(collection in ['widget_feed', 'handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'delivery_requests', 'driver_locations', 'delivery_photos', 'delivery_board', 'delivery_board_me', 'delivery_driver_shift', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'suggestions', 'chats', 'fridges', 'fridge_config', 'fridge_temps', 'fridge_alerts'])
                   && (!isViewer() || collection in ['catalog', 'settings']);
       // fcm_tokens stays writable while someone is locked: a locked person
       // still has to keep receiving the reminder notifications.
       allow create, update: if canWrite()
                    && !collection.matches('kitchen_.*')
-                   && !(collection in ['widget_feed', 'handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'delivery_requests', 'driver_locations', 'delivery_photos', 'delivery_board', 'delivery_board_me', 'delivery_driver_shift', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'catalog', 'settings', 'suggestions', 'chats']);
+                   && !(collection in ['widget_feed', 'handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'delivery_requests', 'driver_locations', 'delivery_photos', 'delivery_board', 'delivery_board_me', 'delivery_driver_shift', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'catalog', 'settings', 'suggestions', 'chats', 'fridges', 'fridge_config', 'fridge_temps', 'fridge_alerts']);
       // Deleting in the open collections is the manager's only.
       // (the delivery phone also removes a saved customer: delivery_customers)
       allow delete: if (isManager() || (canWrite() && collection == 'delivery_customers'))
                    && !collection.matches('kitchen_.*')
-                   && !(collection in ['widget_feed', 'handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'delivery_requests', 'driver_locations', 'delivery_photos', 'delivery_board', 'delivery_board_me', 'delivery_driver_shift', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'catalog', 'settings', 'suggestions', 'chats']);
+                   && !(collection in ['widget_feed', 'handovers', 'handover_sessions', 'handover_drafts', 'attendance_days', 'attendance_reports', 'merch_visits', 'quick_shortages', 'expiry_items', 'expiry_pulls', 'pull_locks', 'delivery_shifts', 'delivery_requests', 'driver_locations', 'delivery_photos', 'delivery_board', 'delivery_board_me', 'delivery_driver_shift', 'feedback', 'feedback_codes', 'feedback_rate', 'voice_messages', 'account_deletions', 'users', 'user_private', 'fcm_tokens', 'activity_log', 'catalog', 'settings', 'suggestions', 'chats', 'fridges', 'fridge_config', 'fridge_temps', 'fridge_alerts']);
     }
   }
 }

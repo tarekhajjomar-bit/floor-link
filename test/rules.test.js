@@ -12,6 +12,9 @@ const {
   assertFails,
 } = require("@firebase/rules-unit-testing");
 const fs = require("fs");
+const fbCompat = require("firebase/compat/app");
+require("firebase/compat/firestore");
+const SERVER_TS = () => fbCompat.firestore.FieldValue.serverTimestamp();
 
 let testEnv;
 let passed = 0, failed = 0;
@@ -282,6 +285,18 @@ async function main() {
     await assertSucceeds(manager.doc("ai_suggestions/as1").set({ status: "pending", title: "t" }));
     await assertSucceeds(manager.doc("ai_suggestions/as1").update({ status: "approved" }));
     await assertSucceeds(manager.doc("ai_requests/ar1").set({ kind: "suggest", requestedBy: "mgr" }));
+  });
+  await check("fridge temps: server time enforced, supervisor records, no staff edits, manager sets fridges", async () => {
+    await assertSucceeds(manager.doc("fridges/fr1").set({ name: "Dairy", min: 0, max: 5, active: true }));
+    await assertFails(employee.doc("fridges/fr2").set({ name: "x", min: 0, max: 5 }));
+    const okDoc = (extra) => Object.assign({ fridgeId: "fr1", temp: 3.5, photo: "https://x/y.jpg", byId: "employee-1", recordedAt: SERVER_TS() }, extra || {});
+    await assertSucceeds(employee.doc("fridge_temps/t1").set(okDoc({ byId: "employee-1" })));
+    await assertFails(employee.doc("fridge_temps/t2").set(okDoc({ byId: "employee-1", recordedAt: new Date("2026-01-01T08:00:00Z") })));   // back-dated
+    await assertFails(employee.doc("fridge_temps/t3").set(okDoc({ byId: "employee-1", photo: "" })));
+    await assertFails(employee.doc("fridge_temps/t4").set(okDoc({ byId: "employee-1", temp: "4" })));
+    await assertFails(employee.doc("fridge_temps/t1").update({ temp: 2 }));
+    await assertFails(employee.doc("fridge_temps/t1").delete());
+    await assertSucceeds(manager.doc("fridge_temps/t1").delete());
   });
   await check("tasks + overstock: staff can file/tick them, only the manager deletes", async () => {
     await assertSucceeds(manager.doc("floor_tasks/ft1").set({ title: "t", assigneeId: "emp", status: "open" }));
