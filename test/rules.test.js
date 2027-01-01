@@ -297,6 +297,10 @@ async function main() {
     await assertFails(employee.doc("fridge_temps/t1").update({ temp: 2 }));
     await assertFails(employee.doc("fridge_temps/t1").delete());
     await assertSucceeds(manager.doc("fridge_temps/t1").delete());
+    await assertSucceeds(manager.doc("fridge_signoffs/2027-01_fr1").set({ ym: "2027-01", fridgeId: "fr1", byId: "manager-1" }));
+    await assertFails(manager.doc("fridge_signoffs/2027-01_fr2").set({ ym: "2027-01", fridgeId: "fr2", byId: "someone-else" }));
+    await assertFails(employee.doc("fridge_signoffs/2027-01_fr3").set({ ym: "2027-01", fridgeId: "fr3", byId: "employee-1" }));
+    await assertSucceeds(employee.doc("fridge_signoffs/2027-01_fr1").get());
   });
   await check("tasks + overstock: staff can file/tick them, only the manager deletes", async () => {
     await assertSucceeds(manager.doc("floor_tasks/ft1").set({ title: "t", assigneeId: "emp", status: "open" }));
