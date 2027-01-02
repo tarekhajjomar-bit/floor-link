@@ -1185,40 +1185,6 @@ body{font-feature-settings:"tnum" 1, "cv11" 1;}
 .toast{border-radius:14px; box-shadow:0 12px 32px -10px rgba(0,0,0,.4);}
 .auth-wrap .card{box-shadow:var(--shadow-card), 0 30px 60px -30px rgba(0,0,0,.25);}
 
-/* =====================================================================
-   SEASON: Christmas 2026 (auto: 1–31 Dec 2026 only — see script at the end).
-   To remove for good: delete this block, the script tagged XMAS-THEME
-   and the xm-* rules. Nothing else depends on them.
-   ===================================================================== */
-:root[data-season="xmas"] .app-header{padding-bottom:18px;}
-.xm-snow{position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0;}
-.xm-snow i{position:absolute; inset:0; background-repeat:repeat; opacity:.55;}
-.xm-snow i:nth-child(1){
-  background-image:radial-gradient(circle at 18px 22px,#fff 1.6px,transparent 2.6px),radial-gradient(circle at 70px 60px,#fff 1.2px,transparent 2.2px),radial-gradient(circle at 112px 12px,#fff 2px,transparent 3px),radial-gradient(circle at 44px 96px,#fff 1.4px,transparent 2.4px);
-  background-size:140px 120px; animation:xm-fall-a 9s linear infinite;
-}
-.xm-snow i:nth-child(2){
-  background-image:radial-gradient(circle at 30px 40px,#fff 1px,transparent 1.8px),radial-gradient(circle at 90px 18px,#fff 1.3px,transparent 2.1px),radial-gradient(circle at 60px 84px,#fff 1px,transparent 1.8px);
-  background-size:96px 100px; opacity:.35; animation:xm-fall-b 6s linear infinite;
-}
-@keyframes xm-fall-a{from{background-position:0 0,0 0,0 0,0 0;} to{background-position:14px 120px,14px 120px,14px 120px,14px 120px;}}
-@keyframes xm-fall-b{from{background-position:0 0,0 0,0 0;} to{background-position:-10px 100px,-10px 100px,-10px 100px;}}
-.app-header > *:not(.xm-snow):not(.xm-lights):not(.xm-ny){position:relative; z-index:1;}
-.xm-lights{position:absolute; inset-inline:0; bottom:0; height:12px; display:flex; justify-content:space-between; padding-inline:6px; pointer-events:none; z-index:2;}
-.xm-lights::before{content:""; position:absolute; inset-inline:0; top:1px; height:1px; background:rgba(0,0,0,.45);}
-.xm-lights b{
-  position:relative; width:6px; height:9px; margin-top:2px; border-radius:50% 50% 50% 50% / 38% 38% 62% 62%;
-  background:var(--c); box-shadow:0 0 6px 1px var(--c); animation:xm-twinkle 2.4s ease-in-out infinite;
-}
-.xm-lights b:nth-child(4n+1){--c:#ff4d4d;} .xm-lights b:nth-child(4n+2){--c:#ffd24a; animation-delay:.6s;}
-.xm-lights b:nth-child(4n+3){--c:#4fd37a; animation-delay:1.2s;} .xm-lights b:nth-child(4n){--c:#5fb4ff; animation-delay:1.8s;}
-@keyframes xm-twinkle{0%,100%{opacity:1;} 50%{opacity:.35;}}
-.xm-hat{position:absolute; top:-11px; inset-inline-start:-5px; width:26px; height:24px; z-index:3; pointer-events:none; transform:rotate(-16deg); filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));}
-[dir="rtl"] .xm-hat{transform:rotate(16deg) scaleX(-1);}
-.brand{position:relative;}
-:root[data-season="xmas"] #flNav button.active::after{background:color-mix(in srgb, var(--teal) 13%, transparent);}
-:root[data-season="xmas"] .auth-wrap .card{border-top:3px solid #fff; box-shadow:var(--shadow-card), 0 -1px 0 #fff;}
-@media (prefers-reduced-motion:reduce){ .xm-snow i, .xm-lights b{animation:none !important;} }
 
 /* =====================================================================
    v4: "life" layer — section hero, tinted stats, empty-state art,
@@ -1237,10 +1203,6 @@ body{font-feature-settings:"tnum" 1, "cv11" 1;}
 .fl-hero p{margin:6px 0 0; font-size:13px; opacity:.85; max-width:78%; line-height:1.4;}
 .fl-hero svg{position:absolute; z-index:-1; inset-inline-end:10px; bottom:6px; width:112px; height:112px; fill:none; stroke:#fff; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; opacity:.5;}
 :root[data-brand="omar"] .fl-hero{background:radial-gradient(120% 150% at 100% 0%, #4a4136 0%, transparent 60%), linear-gradient(135deg,#171513,#2c2722); box-shadow:0 18px 34px -20px #000, inset 0 1px 0 rgba(255,255,255,.12);}
-:root[data-season="xmas"] .fl-hero::before{content:""; position:absolute; inset:0; z-index:-1; opacity:.55;
-  background-image:radial-gradient(circle at 20px 24px,#fff 1.6px,transparent 2.6px),radial-gradient(circle at 80px 70px,#fff 1.2px,transparent 2.2px),radial-gradient(circle at 130px 16px,#fff 2px,transparent 3px);
-  background-size:150px 100px; animation:xm-fall-a 11s linear infinite;}
-@media (prefers-reduced-motion:reduce){ .fl-hero::before{animation:none !important;} }
 @media (min-width:900px){ .fl-hero{padding:26px 28px;} .fl-hero h2{font-size:28px;} .fl-hero svg{width:150px; height:150px;} }
 
 .stat-row .stat{position:relative; overflow:hidden; padding-top:14px;}
@@ -1707,9 +1669,6 @@ body,html{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",
 .app-header #userChip{background:var(--teal) !important; color:#fff !important;}
 .brand-text span,#appBuild{color:var(--ink-dim) !important; opacity:1 !important;}
 .brand-mark{background:var(--surface); border:.5px solid var(--line);}
-.xm-snow{display:none !important;}
-.xm-lights::before{background:var(--line);}
-.xm-lights b{box-shadow:none !important;}
 /* greeting becomes a large title (no gradient banner) */
 .fl-hero{background:none !important; border:0 !important; box-shadow:none !important; color:var(--ink) !important; padding:8px 4px 6px !important; min-height:0 !important; display:block !important; overflow:visible !important;}
 .fl-hero::before,.fl-hero::after,.fl-hero svg{display:none !important;}
@@ -1752,26 +1711,6 @@ main .card > .section-title:first-child::before{display:none !important;}
 .tabbar,.tabs,.sub-tabs,.deptbar-pill{background:var(--paper-2) !important;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabbar .tab-btn.active,:root:not([data-theme="light"]) .tabs .tab-btn.active,:root:not([data-theme="light"]) .chef-tabs button.active{background:#636366 !important; color:#fff !important;}}
 :root[data-theme="dark"] .tabbar .tab-btn.active,:root[data-theme="dark"] .tabs .tab-btn.active,:root[data-theme="dark"] .chef-tabs button.active{background:#636366 !important; color:#fff !important;}
-/* v104 Christmas header back: festive brand-colour header with snow + lights, rest stays iOS-style */
-:root[data-season="xmas"] .app-header{background:var(--teal-deep) !important; background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 70%) !important; color:#fff !important; border-bottom:0; -webkit-backdrop-filter:none; backdrop-filter:none;}
-:root[data-season="xmas"] .xm-snow{display:block !important;}
-:root[data-season="xmas"] .xm-lights::before{background:rgba(0,0,0,.45);}
-:root[data-season="xmas"] .xm-lights b{box-shadow:0 0 6px 1px var(--c) !important;}
-:root[data-season="xmas"] .app-header .pill-btn,:root[data-season="xmas"] .app-header #logoutBtn,:root[data-season="xmas"] #hdrVoiceSlot .voice-fab{background:rgba(255,255,255,.14) !important; color:#fff !important; border:1px solid rgba(255,255,255,.22) !important;}
-:root[data-season="xmas"] .app-header #userChip{background:#fff !important; color:var(--teal-deep) !important;}
-:root[data-season="xmas"] .brand-text h1{color:#fff;}
-:root[data-season="xmas"] .brand-text span,:root[data-season="xmas"] #appBuild{color:#fff !important; opacity:.7 !important;}
-:root[data-season="xmas"] .brand-mark{background:#fff; border:0;}
-
-/* New Year 2027 variant (26 Dec 2026 – 6 Jan 2027): same festive header, gold confetti + "2027" badge instead of snow + Santa hat */
-:root[data-newyear] .xm-snow i:nth-child(1){background-image:radial-gradient(circle at 18px 22px,#ffd24a 1.8px,transparent 2.8px),radial-gradient(circle at 70px 60px,#fff 1.3px,transparent 2.3px),radial-gradient(circle at 112px 12px,#ff8fb1 2px,transparent 3px),radial-gradient(circle at 44px 96px,#7fe0ff 1.5px,transparent 2.5px);}
-:root[data-newyear] .xm-snow i:nth-child(2){background-image:radial-gradient(circle at 30px 40px,#ffd24a 1.2px,transparent 2px),radial-gradient(circle at 90px 18px,#fff 1.3px,transparent 2.1px),radial-gradient(circle at 60px 84px,#ffe9a8 1.1px,transparent 1.9px);}
-:root[data-newyear] .xm-lights b:nth-child(4n+1){--c:#ffd24a;} :root[data-newyear] .xm-lights b:nth-child(4n+2){--c:#fff;}
-:root[data-newyear] .xm-lights b:nth-child(4n+3){--c:#ff8fb1;} :root[data-newyear] .xm-lights b:nth-child(4n){--c:#ffe9a8;}
-@font-face{font-family:"NY Outfit"; font-weight:600; font-display:swap; src:url(vendor/fonts/outfit-latin-600-normal.woff2) format("woff2");}
-@font-face{font-family:"NY Outfit"; font-weight:800; font-display:swap; src:url(vendor/fonts/outfit-latin-800-normal.woff2) format("woff2");}
-@font-face{font-family:"NY Cairo"; font-weight:600; font-display:swap; src:url(vendor/fonts/cairo-arabic-600-normal.woff2) format("woff2"); unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF;}
-@font-face{font-family:"NY Cairo"; font-weight:800; font-display:swap; src:url(vendor/fonts/cairo-arabic-800-normal.woff2) format("woff2"); unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF;}
 /* profile photo crop dialog */
 .pc-back{position:fixed; inset:0; z-index:100000; background:rgba(8,14,12,.72); display:flex; align-items:center; justify-content:center; padding:16px; -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);}
 .pc-card{width:100%; max-width:340px; background:var(--card,#fff); color:var(--text,#111); border-radius:18px; padding:16px; box-shadow:0 20px 50px rgba(0,0,0,.4); text-align:center;}
@@ -1782,20 +1721,6 @@ main .card > .section-title:first-child::before{display:none !important;}
 .pc-view::after{content:""; position:absolute; inset:0; border-radius:50%; box-shadow:0 0 0 400px rgba(0,0,0,.5); border:2px solid rgba(255,255,255,.85); pointer-events:none;}
 .pc-zoom{width:100%; margin:0 0 14px; accent-color:var(--teal,#0f6b5c);}
 .pc-actions{display:flex; gap:8px;} .pc-actions .btn{flex:1;}
-/* banner strip in the header, between the brand row and the lights */
-:root[data-newyear] .app-header{padding-bottom:46px;}
-.xm-ny{position:absolute; inset-inline:0; bottom:15px; z-index:3; display:flex; align-items:center; justify-content:center; gap:10px; pointer-events:none; direction:ltr;}
-
-.xm-ny span{white-space:nowrap; display:inline-flex; align-items:baseline; gap:7px;}
-.xm-ny em{font-style:normal; font-weight:600; font-size:12px; letter-spacing:.2em; color:rgba(255,255,255,.92);}
-.xm-ny b{font-weight:800; font-size:19px; line-height:1; letter-spacing:.04em; background:linear-gradient(180deg,#fff6cf 0%,#ffd24a 55%,#f0a91c 100%); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; filter:drop-shadow(0 0 8px rgba(255,200,70,.6));}
-.xm-ny .en{font-family:"NY Outfit","Outfit",system-ui,sans-serif;}
-.xm-ny .ar{font-family:"NY Cairo","Cairo",system-ui,sans-serif;}
-.xm-ny .ar{display:none;} .xm-ny .ar em{letter-spacing:0; font-size:14px; font-weight:600;}
-html[dir="rtl"] .xm-ny .en{display:none;} html[dir="rtl"] .xm-ny .ar{display:inline;}
-.xm-ny i{font-style:normal; font-size:10px; color:#ffe08a; text-shadow:0 0 6px rgba(255,210,74,.9); animation:xm-twinkle 2.4s ease-in-out infinite;}
-.xm-ny i:last-child{animation-delay:1.2s;}
-@media (prefers-reduced-motion:reduce){ .xm-ny i{animation:none;} }
 /* Today screen */
 .tdy-sum{display:grid; grid-template-columns:repeat(3,1fr); background:var(--surface); border-radius:var(--r-card); margin-bottom:6px;}
 .tdy-sum>div{padding:14px 6px; text-align:center;} .tdy-sum>div+div{border-inline-start:.5px solid var(--line);}
@@ -1890,7 +1815,7 @@ html[dir="rtl"] .xm-ny .en{display:none;} html[dir="rtl"] .xm-ny .ar{display:inl
              on every deploy, purely so a build mismatch (stale cache / an
              app that hasn't actually picked up the latest deploy) can be
              told apart from an actual code bug just by reading this. -->
-        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v157</span>
+        <span id="appBuild" style="display:block; font-size:10px; opacity:0.5; margin-top:2px;">build v158</span>
         <script>/* Shown as v1.2.0 style: 120 -> 1.2.0, 121 -> 1.2.1, 200 -> 2.0.0. The "build vNNN" text stays the source. */
         (function(){ var e=document.getElementById("appBuild"); var m=e && e.textContent.match(/build v(\d+)/); if(!m) return; var n=+m[1];
           e.textContent="v"+Math.floor(n/100)+"."+(Math.floor(n/10)%10)+"."+(n%10); e.title="build "+n; })();</script>
@@ -12362,49 +12287,6 @@ boot();
 </script>
 <!-- ==/FL-V2-JS== -->
 <script>
-/* XMAS-THEME: Christmas 1–25 Dec 2026, New Year 2027 from 26 Dec to 1 Jan 2027 only (shortened by the owner), then switches itself off; all theme code is removed on 2 Jan 2027. Purely visual. */
-(function(){
-  var HAT = '<svg class="xm-hat" viewBox="0 0 26 24" aria-hidden="true"><path d="M3 20 C4 10 10 3 20 4 C19 9 21 15 24 20 Z" fill="#E11D2E"/><path d="M2 19.5 h22 a2 2 0 0 1 0 4 H2 a2 2 0 0 1 0 -4z" fill="#fff"/><circle cx="21" cy="4" r="3.2" fill="#fff"/></svg>';
-  function ymd(){ var d = new Date(); return {y:d.getFullYear(), m:d.getMonth(), d:d.getDate()}; }
-  function isNY(){ var x = ymd(); return (x.y === 2026 && x.m === 11 && x.d >= 26) || (x.y === 2027 && x.m === 0 && x.d <= 1); }
-  function inSeason(){ var x = ymd(); return (x.y === 2026 && x.m === 11) || (x.y === 2027 && x.m === 0 && x.d <= 1); }
-  function build(){
-    var h = document.querySelector(".app-header"); if(!h) return;
-    var on = inSeason();
-    if(on){
-      document.documentElement.setAttribute("data-season","xmas");
-      var ny = isNY();
-      if(ny) document.documentElement.setAttribute("data-newyear","1"); else document.documentElement.removeAttribute("data-newyear");
-      if(!h.querySelector(".xm-snow")){
-        var sn = document.createElement("div"); sn.className = "xm-snow"; sn.innerHTML = "<i></i><i></i>"; h.insertBefore(sn, h.firstChild);
-      }
-      var n = Math.max(12, Math.min(60, Math.round(h.clientWidth / 22)));
-      var li = h.querySelector(".xm-lights");
-      if(!li){ li = document.createElement("div"); li.className = "xm-lights"; h.appendChild(li); }
-      if(li.children.length !== n){ li.innerHTML = new Array(n+1).join("<b></b>"); }
-      var br = h.querySelector(".brand");
-      if(br){
-        if(ny){
-          [].forEach.call(br.querySelectorAll(".xm-hat"), function(e){ e.remove(); });
-          if(!h.querySelector(".xm-ny")) h.insertAdjacentHTML("beforeend", '<div class="xm-ny" aria-hidden="true"><i>✦</i><span class="en"><em>HAPPY NEW YEAR</em><b>2027</b></span><span class="ar"><em>سنة جديدة سعيدة</em><b>2027</b></span><i>✦</i></div>');
-        } else {
-          [].forEach.call(h.querySelectorAll(".xm-ny"), function(e){ e.remove(); });
-          if(!br.querySelector(".xm-hat")) br.insertAdjacentHTML("beforeend", HAT);
-        }
-      }
-    } else {
-      document.documentElement.removeAttribute("data-season");
-      document.documentElement.removeAttribute("data-newyear");
-      [].forEach.call(h.querySelectorAll(".xm-snow,.xm-lights,.xm-hat,.xm-ny"), function(e){ e.remove(); });
-    }
-  }
-  build();
-  document.addEventListener("visibilitychange", function(){ if(!document.hidden) build(); });
-  var rt; window.addEventListener("resize", function(){ clearTimeout(rt); rt = setTimeout(build, 200); });
-  try{ window.dispatchEvent(new Event("resize")); }catch(e){}
-})();
-</script>
-<script>
 /* Section hero (greeting + brand art). Purely visual: inserted above whatever the app rendered into #main. */
 (function(){
   var ART = {
@@ -12434,13 +12316,12 @@ boot();
     var h = new Date().getHours();
     var name = (chip.title || chip.textContent || "").trim().split(/\s+/)[0] || "";
     var greet = ar ? (h < 12 ? "صباح الخير" : "مساء الخير") : (h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening");
-    var xm = document.documentElement.getAttribute("data-season") === "xmas";
     var date = ""; try{ date = new Date().toLocaleDateString(ar ? "ar-LB" : "en-GB", {weekday:"long", day:"numeric", month:"long"}); }catch(e){}
     var label = (act.textContent || "").replace(/\d+\s*$/, "").trim();
     var el = document.createElement("section"); el.className = "fl-hero";
     el.innerHTML = '<small>' + date + '</small><h2></h2><p></p>' + (ART[act.id] || "");
     el.querySelector("h2").textContent = greet + (name ? (document.documentElement.dir === "rtl" ? "، " : ", ") + name : "");
-    el.querySelector("p").textContent = label + (xm ? (document.documentElement.hasAttribute("data-newyear") ? (ar ? " · سنة جديدة سعيدة 2027" : " · Happy New Year 2027") : (ar ? " · كل عام وأنتم بخير" : " · Merry Christmas")) : "");
+    el.querySelector("p").textContent = label;
     main.insertBefore(el, first);
     try{ var bd = window.flBirthdayHtml ? window.flBirthdayHtml() : ""; if(bd) el.insertAdjacentHTML("beforebegin", bd); }catch(e){}
   }
